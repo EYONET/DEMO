@@ -95,9 +95,9 @@ export default async function Home() {
                 <h2>Find the right clean<br /><span>for your space.</span></h2>
               </div>
               <p>
-                Explore Car Detailing, Carpet Cleaning, Upholstery Cleaning,
-                Move-in / Move-out Cleaning, Residential Deep Cleaning, and
-                Post-Construction Cleaning.
+                Explore Commercial Cleaning, Carpet Cleaning, Upholstery
+                Cleaning, Move-in / Move-out Cleaning, Residential Deep
+                Cleaning, Post-Construction Cleaning, and Car Detailing.
               </p>
             </div>
             {services.length > 0 ? (
@@ -147,10 +147,10 @@ export default async function Home() {
               <p>
                 Crown Cleaning Solutions serves customers in Aurora and Denver,
                 Colorado, with other areas considered after ZIP-code
-                confirmation. The listed services include Car Detailing,
+                confirmation. The listed services include Commercial Cleaning,
                 Carpet Cleaning, Upholstery Cleaning, Move-in / Move-out
-                Cleaning, Residential Deep Cleaning, and Post-Construction
-                Cleaning.
+                Cleaning, Residential Deep Cleaning, Post-Construction
+                Cleaning, and Car Detailing.
               </p>
               <p>
                 A team member can follow up to discuss your request, clarify

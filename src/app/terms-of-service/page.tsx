@@ -33,10 +33,11 @@ export default function TermsOfServicePage() {
           <section>
             <h2>Services and service area</h2>
             <p>
-              Crown lists Car Detailing, Carpet Cleaning, Upholstery Cleaning,
-              Move-in / Move-out Cleaning, Residential Deep Cleaning, and
-              Post-Construction Cleaning. Light and Deep Cleaning are also
-              described as informational options on a separate page.
+              Crown lists Commercial Cleaning, Carpet Cleaning, Upholstery
+              Cleaning, Move-in / Move-out Cleaning, Residential Deep Cleaning,
+              Post-Construction Cleaning, and Car Detailing. Light and Deep
+              Cleaning are also described as informational options on a
+              separate page.
             </p>
             <p>
               Crown serves Aurora and Denver, Colorado. Other locations may be

@@ -59,7 +59,7 @@ The implementation should use the Supabase public/publishable client key only in
 Provide five agreed page templates/areas:
 
 1. **Home:** Hero and estimate CTA; services; service expectations; about/cleaning approach; optional project gallery and before-and-after sections; inquiry process; genuine-review placeholder; confirmed service area; estimate form; and the guided FAQ chatbot. Keep project-photo sections hidden until genuine Crown project photos are approved for publication. Do not display prices or substitute fabricated reviews, statistics, or trust claims.
-2. **Services:** Service hub for Car Detailing, Carpet Cleaning, Upholstery Cleaning, Move-in / Move-out Cleaning, Residential Deep Cleaning, and Post-Construction Cleaning. Individual service detail routes use a shared template. Light and Deep Cleaning are described separately on the homepage and are not selectable inquiry services; their recommendations, inclusions, and add-ons are based on client-provided details.
+2. **Services:** Commercial Cleaning, Carpet Cleaning, Upholstery Cleaning, Move-in / Move-out Cleaning, Residential Deep Cleaning, Post-Construction Cleaning, and Car Detailing, in that order. Individual service detail routes use a shared template. Light and Deep Cleaning are described separately on the homepage and are not selectable inquiry services; their recommendations, inclusions, and add-ons are based on client-provided details.
 3. **About:** Company information, confirmed local service coverage, and an interactive map or map link.
 4. **Quote / booking request:** A clear, validated form for collecting customer inquiries.
 5. **Contact:** Contact channels and relevant service/contact information.

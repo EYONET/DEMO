@@ -54,14 +54,14 @@ Do not invent real testimonials, certifications, customer counts, prices, respon
 The proposal calls for a responsive website with:
 
 - **Homepage:** clear hero and inquiry CTA; services; service expectations; cleaning approach/about; optional project gallery and before-and-after sections; inquiry process; genuine-review placeholder; confirmed Aurora/Denver coverage; estimate form; and the existing guided FAQ chatbot. Keep project-photo sections hidden until approved Crown project photos are added. Do not display prices or unsupported statistics, testimonials, credentials, or trust claims.
-- **Services:** Car Detailing, Carpet Cleaning, Upholstery Cleaning, Move-in / Move-out Cleaning, Residential Deep Cleaning, and Post-Construction Cleaning, in the company-provided order. Link directly to each service detail page through a nested All Services menu under Solutions; do not provide a standalone `/services` hub. Light and Deep Cleaning are informational options with a separate homepage section, not inquiry service choices; their scope is based on the client-provided checklist.
+- **Services:** Commercial Cleaning, Carpet Cleaning, Upholstery Cleaning, Move-in / Move-out Cleaning, Residential Deep Cleaning, Post-Construction Cleaning, and Car Detailing, in the company-provided order. Link directly to each service detail page through a nested All Services menu under Solutions; do not provide a standalone `/services` hub. Light and Deep Cleaning are informational options with a separate homepage section, not inquiry service choices; their scope is based on the client-provided checklist.
 - **Quote and booking system:** custom, multi-step estimate request form.
 - **Company information:** About Us, Addis Ababa service coverage, interactive map, and contact points.
 
 For this U.S.-based project, “Addis Ababa” is replaced with a **verified U.S. service area** once supplied. The proposal's “5 custom pages” phrase is ambiguous because the service list can create extra detail pages. For planning, use these templates:
 
 1. Home (`/`)
-2. Service detail (`/services/[slug]`, shared template for the six selectable company-provided services, linked directly from the nested Solutions menu)
+2. Service detail (`/services/[slug]`, shared template for the seven selectable company-provided services, linked directly from the nested Solutions menu)
 3. About and service area (`/about`)
 4. Estimate request (`/quote`)
 5. Contact (`/contact`)
@@ -130,7 +130,7 @@ These are Ethiopia/ETB proposal figures. **They are not a U.S. project quote, U.
 ### In scope for the MVP
 
 - Responsive public pages for all confirmed page templates.
-- The company-approved selectable service list supersedes the proposal categories: Car Detailing, Carpet Cleaning, Upholstery Cleaning, Move-in / Move-out Cleaning, Residential Deep Cleaning, and Post-Construction Cleaning. Light and Deep Cleaning are informational homepage content, not inquiry choices. Use client-provided scope details for those options only; keep pricing unpublished until confirmed.
+- The company-approved selectable service list supersedes the proposal categories: Commercial Cleaning, Carpet Cleaning, Upholstery Cleaning, Move-in / Move-out Cleaning, Residential Deep Cleaning, Post-Construction Cleaning, and Car Detailing. Light and Deep Cleaning are informational homepage content, not inquiry choices. Use client-provided scope details for those options only; keep pricing unpublished until confirmed.
 - A multi-step quote/booking **inquiry** form with validation and a reliable persisted result.
 - Customer confirmation after successful persistence and understandable failure handling.
 - Staff sign-in, CMS, media management, inquiries dashboard, and statuses.
@@ -309,7 +309,7 @@ Keep the form short enough to complete, show progress, and let visitors go back 
 
 **Step 1 — Service**
 
-- Requested service: one of the six selectable company-provided services, or “not sure.”
+- Requested service: one of the seven selectable company-provided services, or “not sure.”
 - Conditional home/business type or other short scope information, only if necessary to prepare an estimate.
 - Do not ask for an exact price assumption or suggest an appointment is reserved.
 
@@ -471,7 +471,7 @@ Publishing should be transactional or versioned so visitors never receive a half
 
 Initial CMS seed should cover, with owner-approved responses:
 
-- Which of the six selectable company-provided services would the visitor like to discuss?
+- Which of the seven selectable company-provided services would the visitor like to discuss?
 - What is included in each service?
 - How can a visitor submit an estimate request and receive staff follow-up?
 - What U.S. cities/ZIP codes are served?
@@ -498,7 +498,7 @@ The following is a logical initial model, not executable migration SQL. Implemen
 |---|---|
 | `id` | UUID primary key |
 | `slug` | Unique, URL-safe slug |
-| `category` | Constrained type for the six selectable company-provided services; legacy categories remain only on archived records. |
+| `category` | Constrained type for the seven selectable company-provided services; legacy categories remain only on archived records. |
 | `title`, `summary`, `description` | Non-empty approved copy |
 | `inclusions`, `exclusions` | Structured JSON/text array after schema validation |
 | `pricing_display` | Legacy nullable field retained for data compatibility; not editable and excluded from public and staff API reads. |
@@ -711,7 +711,7 @@ RLS policies that allow anonymous insert are a deliberate public surface. Restri
 ### 14.2 MVP acceptance checklist
 
 - [ ] All approved proposal sections are available: home/hero, service pages, service area/about/map, quote request, contact, CMS, inquiry dashboard, media editor, and Option A FAQ.
-- [ ] The six selectable company-provided services can be represented and displayed in the specified order. Light/Deep Cleaning details are presented separately and not selectable in inquiries.
+- [ ] The seven selectable company-provided services can be represented and displayed in the specified order. Light/Deep Cleaning details are presented separately and not selectable in inquiries.
 - [ ] Staff can sign in; no public staff registration exists.
 - [ ] Unauthorized users cannot open admin pages/actions or read private inquiries.
 - [ ] The form validates on the server and stores a successful inquiry exactly once per accepted submission.
@@ -781,7 +781,7 @@ Each slice should be reviewed in the running app before moving on.
 - Add responsive content and metadata.
 - Keep U.S. location/pricing placeholders unpublished until approved.
 
-**Exit checks:** All proposal content areas exist, including the six company-approved selectable services; no unsupported claims display.
+**Exit checks:** All proposal content areas exist, including the seven company-approved selectable services; no unsupported claims display.
 
 ### Slice 4 — Secure quote/booking inquiry
 

@@ -1,4 +1,5 @@
 export const serviceCategoryValues = [
+  "commercial",
   "car_detailing",
   "carpet_cleaning",
   "upholstery_cleaning",
@@ -9,7 +10,6 @@ export const serviceCategoryValues = [
 
 export const legacyServiceCategoryValues = [
   "residential",
-  "commercial",
   "deep",
   "move_in",
   "light_cleaning",
@@ -17,6 +17,7 @@ export const legacyServiceCategoryValues = [
 ] as const;
 
 export const serviceCategoryOptions = [
+  { value: "commercial", label: "Commercial Cleaning" },
   { value: "car_detailing", label: "Car Detailing" },
   { value: "carpet_cleaning", label: "Carpet Cleaning" },
   { value: "upholstery_cleaning", label: "Upholstery Cleaning" },

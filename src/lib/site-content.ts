@@ -32,7 +32,7 @@ const defaultHomeCopy: PublicHomeCopy = {
   eyebrow: "Serving Aurora and Denver, Colorado",
   headline: "The right clean for your space.",
   introduction:
-    "Explore Car Detailing, Carpet Cleaning, Upholstery Cleaning, Move-in / Move-out Cleaning, Residential Deep Cleaning, and Post-Construction Cleaning. Share your request with the team to discuss service details.",
+    "Explore Commercial Cleaning, Carpet Cleaning, Upholstery Cleaning, Move-in / Move-out Cleaning, Residential Deep Cleaning, Post-Construction Cleaning, and Car Detailing. Share your request with the team to discuss service details.",
   galleryEnabled: false,
   beforeAfterEnabled: false,
 };

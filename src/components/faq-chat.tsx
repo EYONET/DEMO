@@ -25,7 +25,7 @@ const demoFaqTree: Record<string, FaqNode> = {
   main: {
     prompt: "What would you like to know about?",
     options: [
-      { label: "Cleaning services", answer: "I can help you explore the six services listed by the company.", next: "services" },
+      { label: "Cleaning services", answer: "I can help you explore the seven services listed by the company.", next: "services" },
       { label: "Scheduling & booking", answer: "I can explain how an estimate request works and what happens next.", next: "booking" },
       { label: "Service area", answer: "The team can confirm service coverage when you share your ZIP code.", next: "area" },
       { label: "Preparing for a clean", answer: "Let’s go over a few common preparation questions.", next: "preparation" },
@@ -35,12 +35,13 @@ const demoFaqTree: Record<string, FaqNode> = {
   services: {
     prompt: "Which service would you like to learn about?",
     options: [
-      { label: "Car Detailing", answer: "Share what you need for this service. The team can discuss the requested scope and availability.", next: "booking" },
+      { label: "Commercial Cleaning", answer: "Share what you need for this service. The team can discuss the requested scope and availability.", next: "booking" },
       { label: "Carpet Cleaning", answer: "Share what you need for this service. The team can discuss the requested scope and availability.", next: "booking" },
       { label: "Upholstery Cleaning", answer: "Share what you need for this service. The team can discuss the requested scope and availability.", next: "booking" },
       { label: "Move-in / Move-out Cleaning", answer: "Share what you need for this service. The team can discuss the requested scope and availability.", next: "booking" },
       { label: "Residential Deep Cleaning", answer: "Share what you need for this service. The team can discuss the requested scope and availability.", next: "booking" },
       { label: "Post-Construction Cleaning", answer: "Share what you need for this service. The team can discuss the requested scope and availability.", next: "booking" },
+      { label: "Car Detailing", answer: "Share what you need for this service. The team can discuss the requested scope and availability.", next: "booking" },
     ],
   },
   booking: {

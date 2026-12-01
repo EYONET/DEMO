@@ -7,7 +7,7 @@ import { getActiveServiceAreas } from "@/lib/site-content";
 export const metadata: Metadata = {
   title: "About | Crown Cleaning Solutions",
   description:
-    "Learn about Crown Cleaning Solutions and its six services in Aurora and Denver. ZIP-code confirmation required.",
+    "Learn about Crown Cleaning Solutions and its seven services in Aurora and Denver. ZIP-code confirmation required.",
 };
 
 export default async function AboutPage() {
@@ -35,9 +35,9 @@ export default async function AboutPage() {
               <div className="eyebrow">Company-listed services</div>
               <h2>Cleaning services for different needs.</h2>
               <p>
-                The company lists Car Detailing, Carpet Cleaning, Upholstery
-                Cleaning, Move-in / Move-out Cleaning, Residential Deep
-                Cleaning, and Post-Construction Cleaning.
+                The company lists Commercial Cleaning, Carpet Cleaning,
+                Upholstery Cleaning, Move-in / Move-out Cleaning, Residential
+                Deep Cleaning, Post-Construction Cleaning, and Car Detailing.
               </p>
               <p>
                 Contact the team to discuss the service scope, coverage, and

@@ -19,12 +19,13 @@ export default async function SiteFooter() {
         </div>
         <nav className="crown-footer-column" aria-label="Cleaning services">
           <h2>Services</h2>
-          <Link href="/services/car-detailing">Car Detailing</Link>
+          <Link href="/services/commercial-cleaning">Commercial Cleaning</Link>
           <Link href="/services/carpet-cleaning">Carpet Cleaning</Link>
           <Link href="/services/upholstery-cleaning">Upholstery Cleaning</Link>
           <Link href="/services/move-in-move-out-cleaning">Move-in / Move-out Cleaning</Link>
           <Link href="/services/residential-deep-cleaning">Residential Deep Cleaning</Link>
           <Link href="/services/post-construction-cleaning">Post-Construction Cleaning</Link>
+          <Link href="/services/car-detailing">Car Detailing</Link>
         </nav>
         <nav className="crown-footer-column" aria-label="Company information">
           <h2>Company</h2>

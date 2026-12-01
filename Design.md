@@ -109,12 +109,13 @@ The design is a single scrolling landing page with anchor navigation.
 
 The current company-provided service list, in order, is:
 
-1. Car Detailing.
+1. Commercial Cleaning.
 2. Carpet Cleaning.
 3. Upholstery Cleaning.
 4. Move-in / Move-out Cleaning.
 5. Residential Deep Cleaning.
 6. Post-Construction Cleaning.
+7. Car Detailing.
 
 Use the approved service names without implying unconfirmed inclusions, availability, or prices. The earlier three-card service lineup below is historical static-demo content, not the current catalog.
 
