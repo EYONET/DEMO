@@ -33,41 +33,33 @@ design and project instructions define the implementation constraints.
 - The user is concerned about remaining agent usage and wants to be able to
   continue with another free agent if needed.
 
-## Work in progress at handoff
+## Current repository state
 
-The workspace has uncommitted changes. Inspect `git status` and the full diff
-before editing; do not discard or overwrite user changes. The changes include:
+The ZIP inquiry changes, Move-In / Move-Out updates, migrations, activity-check
+workflow, and this handoff were committed as `4625708` on
+`fix/next-1646-security` and pushed to `origin`. The Next.js security patch and
+those changes are on the feature branch, not necessarily merged to `main` or
+deployed. Inspect `git status` and the branch before continuing; never discard
+user changes or force-push.
 
-- Required ZIP collection and server validation on all shared inquiry forms,
-  plus staff display and focused tests.
-- Move-In / Move-Out page and inquiry updates.
-- Related docs and database types.
-- Two new Move-In / Move-Out Supabase migrations.
-- A scheduled, best-effort Supabase Free activity-check GitHub workflow. It
-  needs repository Actions secrets and must be merged to the default branch
-  before scheduled runs; it does not guarantee uptime.
-
-Do not assume these changes are committed, pushed, or deployed. Always inspect
-the current Git state first. If requested work remains uncommitted, review the
-diff and tests before committing; never force-push. A pushed feature branch is
-not the same as a production deployment or a merge to `main`.
+The latest follow-up updates only `package-lock.json`: compatible development
+dependency versions address the `cross-spawn` and `minimatch` advisories. The
+full `npm audit` now reports zero vulnerabilities, and lint, type-check, tests,
+and production build pass. Verify the commit/push state before using another
+checkout.
 
 ## Next steps
 
-1. Review the complete diff and ensure no secrets, local environment values,
-   or backup files are included.
-2. If code has changed since its last successful validation, run lint,
-   type-check, tests, and a production build before committing.
-3. If the user has asked to publish pending work, commit and push the current
-   branch without force-pushing. Confirm the worktree is clean and synchronized.
-4. After the user creates the Vercel development project, help deploy a preview
-   from the latest pushed code. The Vercel CLI was not installed at handoff.
-   Never display environment variable values; configure only the development
-   Supabase URL and publishable key in Vercel's private project settings.
-5. Test the preview: public routes, inquiry success and failure, ZIP
+1. Keep branch commits distinct from merges and deployments; do not force-push.
+2. The user has not created the Vercel development project yet. Once created,
+   help deploy a preview from the latest pushed code. The Vercel CLI was not
+   installed at handoff. Never display environment variable values; configure
+   only the development Supabase URL and publishable key in Vercel's private
+   project settings.
+3. Test the preview: public routes, inquiry success and failure, ZIP
    validation, staff sign-in/access, CMS changes, FAQ interactions, and mobile
    layouts. Use synthetic inquiries and clean them up if created.
-6. Continue launch readiness separately: client-approved content and legal
+4. Continue launch readiness separately: client-approved content and legal
    wording, production account/hosting decisions, production migrations and
    authorization checks, abuse controls, backup ownership and restore test,
    monitoring, production smoke tests, and handover.
