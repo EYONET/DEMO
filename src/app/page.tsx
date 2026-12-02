@@ -323,11 +323,11 @@ export default async function Home() {
           <div className="crown-container crown-coverage-grid">
             <div>
               <p className="crown-eyebrow">{String(processSectionNumber + 1).padStart(2, "0")} / Service area</p>
-              <h2>Serving Aurora,<br /><span>Denver, and more.</span></h2>
+              <h2>Serving Aurora<br /><span>and Denver.</span></h2>
               <p>
-                We serve Aurora and Denver, Colorado, and may serve more areas.
-                Please share your ZIP code so we can confirm whether your
-                location is within our service area.
+                Crown serves Aurora and Denver, Colorado. Please share your ZIP
+                code so the team can confirm whether your location is within
+                the service area.
               </p>
             </div>
             <div className="crown-city-list" aria-label="Service areas listed by Crown">
@@ -388,7 +388,7 @@ export default async function Home() {
                 )}
                 <div>
                   <dt>Service area</dt>
-                  <dd>Aurora, Denver, and more areas may be available. ZIP-code confirmation required.</dd>
+                  <dd>Aurora and Denver, Colorado. ZIP-code confirmation required.</dd>
                 </div>
               </dl>
             </div>

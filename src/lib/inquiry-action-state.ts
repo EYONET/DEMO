@@ -3,6 +3,10 @@ export type InquiryField =
   | "email"
   | "phone"
   | "city"
+  | "postal_code"
+  | "property_type"
+  | "size_or_room_count"
+  | "move_cleaning_type"
   | "service_id"
   | "message";
 

@@ -197,6 +197,7 @@ export type Database = {
           email: string
           id: string
           message: string | null
+          move_cleaning_type: string | null
           phone: string | null
           postal_code: string | null
           preferred_date: string | null
@@ -218,6 +219,7 @@ export type Database = {
           email: string
           id?: string
           message?: string | null
+          move_cleaning_type?: string | null
           phone?: string | null
           postal_code?: string | null
           preferred_date?: string | null
@@ -239,6 +241,7 @@ export type Database = {
           email?: string
           id?: string
           message?: string | null
+          move_cleaning_type?: string | null
           phone?: string | null
           postal_code?: string | null
           preferred_date?: string | null

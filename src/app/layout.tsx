@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Crown Cleaning Solutions | Aurora, Denver & More",
+  title: "Crown Cleaning Solutions | Aurora and Denver, Colorado",
   description:
-    "Explore six cleaning services in Aurora and Denver.",
+    "Explore seven cleaning services in Aurora and Denver, Colorado.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

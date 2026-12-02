@@ -2,7 +2,10 @@
 
 import { z } from "zod";
 import type { InquiryActionState } from "@/lib/inquiry-action-state";
-import { inquirySchema } from "@/lib/inquiry-validation";
+import {
+  inquirySchema,
+  moveCleaningInquiryDetailsSchema,
+} from "@/lib/inquiry-validation";
 import { createClient } from "@/lib/supabase/server";
 
 function getTextField(formData: FormData, name: string) {
@@ -25,6 +28,10 @@ export async function submitInquiry(
     email: getTextField(formData, "email"),
     phone: getTextField(formData, "phone"),
     city: getTextField(formData, "city"),
+    postal_code: getTextField(formData, "postal_code"),
+    property_type: getTextField(formData, "property_type"),
+    size_or_room_count: getTextField(formData, "size_or_room_count"),
+    move_cleaning_type: getTextField(formData, "move_cleaning_type"),
     service_id: getTextField(formData, "service_id"),
     message: getTextField(formData, "message"),
   });
@@ -38,11 +45,12 @@ export async function submitInquiry(
 
   const supabase = await createClient();
   const serviceId = result.data.service_id || null;
+  let serviceSlug: string | null = null;
 
   if (serviceId) {
     const { data: service, error: serviceError } = await supabase
       .from("services")
-      .select("id")
+      .select("id, slug")
       .eq("id", serviceId)
       .eq("status", "published")
       .maybeSingle();
@@ -64,6 +72,23 @@ export async function submitInquiry(
         message: "Please check the highlighted fields and try again.",
       };
     }
+
+    serviceSlug = service.slug;
+  }
+
+  if (serviceSlug === "move-in-move-out-cleaning") {
+    const details = moveCleaningInquiryDetailsSchema.safeParse({
+      property_type: result.data.property_type,
+      size_or_room_count: result.data.size_or_room_count,
+      move_cleaning_type: result.data.move_cleaning_type,
+    });
+
+    if (!details.success) {
+      return {
+        fieldErrors: z.flattenError(details.error).fieldErrors,
+        message: "Please check the highlighted fields and try again.",
+      };
+    }
   }
 
   const { error } = await supabase.from("inquiries").insert({
@@ -71,6 +96,19 @@ export async function submitInquiry(
     email: result.data.email,
     phone: result.data.phone || null,
     city: result.data.city || null,
+    postal_code: result.data.postal_code,
+    property_type:
+      serviceSlug === "move-in-move-out-cleaning"
+        ? result.data.property_type || null
+        : null,
+    size_or_room_count:
+      serviceSlug === "move-in-move-out-cleaning"
+        ? result.data.size_or_room_count || null
+        : null,
+    move_cleaning_type:
+      serviceSlug === "move-in-move-out-cleaning"
+        ? result.data.move_cleaning_type || null
+        : null,
     service_id: serviceId,
     message: result.data.message || null,
     privacy_notice_version: "inquiry-notice-2026-10-15-v1",

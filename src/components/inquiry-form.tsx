@@ -12,6 +12,10 @@ type InquiryFormValues = {
   email: string;
   phone: string;
   city: string;
+  postal_code: string;
+  property_type: string;
+  size_or_room_count: string;
+  move_cleaning_type: string;
   service_id: string;
   message: string;
   website: string;
@@ -22,6 +26,10 @@ const initialValues: InquiryFormValues = {
   email: "",
   phone: "",
   city: "",
+  postal_code: "",
+  property_type: "",
+  size_or_room_count: "",
+  move_cleaning_type: "",
   service_id: "",
   message: "",
   website: "",
@@ -30,11 +38,13 @@ const initialValues: InquiryFormValues = {
 type InquiryFormProps = {
   services: PublishedService[];
   defaultServiceId?: string;
+  moveDetails?: boolean;
 };
 
 export default function InquiryForm({
   services,
   defaultServiceId = "",
+  moveDetails = false,
 }: InquiryFormProps) {
   const [values, setValues] = useState(() => ({
     ...initialValues,
@@ -67,6 +77,32 @@ export default function InquiryForm({
 
   const fieldError = (name: keyof NonNullable<InquiryActionState["fieldErrors"]>) =>
     state.fieldErrors?.[name]?.[0];
+  const postalCodeField = (
+    <label>
+      ZIP code
+      <input
+        autoComplete="postal-code"
+        inputMode="numeric"
+        name="postal_code"
+        required
+        pattern="[0-9]{5}(-[0-9]{4})?"
+        maxLength={10}
+        value={values.postal_code}
+        onChange={(event) =>
+          updateField("postal_code", event.currentTarget.value)
+        }
+        aria-invalid={Boolean(fieldError("postal_code"))}
+        aria-describedby={
+          fieldError("postal_code") ? "postal-code-error" : undefined
+        }
+      />
+      {fieldError("postal_code") && (
+        <span className="field-error" id="postal-code-error">
+          {fieldError("postal_code")}
+        </span>
+      )}
+    </label>
+  );
 
   return (
     <div className="quote-form" aria-labelledby="estimate-heading">
@@ -118,7 +154,97 @@ export default function InquiryForm({
             )}
           </label>
         </div>
-        <div className="form-row">
+        <div className={`form-row${moveDetails ? "" : " form-row-single"}`}>
+          {postalCodeField}
+          {moveDetails && (
+            <label>
+              Square footage <span className="optional">(optional)</span>
+              <input
+                inputMode="numeric"
+                type="number"
+                min={1}
+                max={99999999}
+                name="size_or_room_count"
+                value={values.size_or_room_count}
+                onChange={(event) =>
+                  updateField("size_or_room_count", event.currentTarget.value)
+                }
+                aria-invalid={Boolean(fieldError("size_or_room_count"))}
+                aria-describedby={
+                  fieldError("size_or_room_count")
+                    ? "size-error"
+                    : undefined
+                }
+              />
+              {fieldError("size_or_room_count") && (
+                <span className="field-error" id="size-error">
+                  {fieldError("size_or_room_count")}
+                </span>
+              )}
+            </label>
+          )}
+        </div>
+        {moveDetails && (
+          <>
+            <div className="form-row">
+              <label>
+                Property type <span className="optional">(optional)</span>
+                <select
+                  name="property_type"
+                  value={values.property_type}
+                  onChange={(event) =>
+                    updateField("property_type", event.currentTarget.value)
+                  }
+                  aria-invalid={Boolean(fieldError("property_type"))}
+                  aria-describedby={
+                    fieldError("property_type")
+                      ? "property-type-error"
+                      : undefined
+                  }
+                >
+                  <option value="">Choose a property type</option>
+                  <option value="house">House</option>
+                  <option value="apartment">Apartment</option>
+                  <option value="condo">Condo</option>
+                  <option value="other">Other</option>
+                </select>
+                {fieldError("property_type") && (
+                  <span className="field-error" id="property-type-error">
+                    {fieldError("property_type")}
+                  </span>
+                )}
+              </label>
+              <label>
+                Cleaning type
+                <select
+                  name="move_cleaning_type"
+                  required
+                  value={values.move_cleaning_type}
+                  onChange={(event) =>
+                    updateField("move_cleaning_type", event.currentTarget.value)
+                  }
+                  aria-invalid={Boolean(fieldError("move_cleaning_type"))}
+                  aria-describedby={
+                    fieldError("move_cleaning_type")
+                      ? "cleaning-type-error"
+                      : undefined
+                  }
+                >
+                  <option value="">Choose a cleaning type</option>
+                  <option value="move_out">Move-out</option>
+                  <option value="move_in">Move-in</option>
+                  <option value="both">Move-in and move-out</option>
+                </select>
+                {fieldError("move_cleaning_type") && (
+                  <span className="field-error" id="cleaning-type-error">
+                    {fieldError("move_cleaning_type")}
+                  </span>
+                )}
+              </label>
+            </div>
+          </>
+        )}
+        <div className={`form-row${moveDetails ? " form-row-single" : ""}`}>
           <label>
             Phone <span className="optional">(optional)</span>
             <input
@@ -137,50 +263,56 @@ export default function InquiryForm({
               </span>
             )}
           </label>
+          {!moveDetails && (
+            <label>
+              City <span className="optional">(optional)</span>
+              <input
+                autoComplete="address-level2"
+                name="city"
+                maxLength={120}
+                value={values.city}
+                onChange={(event) => updateField("city", event.currentTarget.value)}
+                aria-invalid={Boolean(fieldError("city"))}
+                aria-describedby={fieldError("city") ? "city-error" : undefined}
+              />
+              {fieldError("city") && (
+                <span className="field-error" id="city-error">
+                  {fieldError("city")}
+                </span>
+              )}
+            </label>
+          )}
+        </div>
+        {moveDetails ? (
+          <input type="hidden" name="service_id" value={values.service_id} />
+        ) : (
           <label>
-            City <span className="optional">(optional)</span>
-            <input
-              autoComplete="address-level2"
-              name="city"
-              maxLength={120}
-              value={values.city}
-              onChange={(event) => updateField("city", event.currentTarget.value)}
-              aria-invalid={Boolean(fieldError("city"))}
-              aria-describedby={fieldError("city") ? "city-error" : undefined}
-            />
-            {fieldError("city") && (
-              <span className="field-error" id="city-error">
-                {fieldError("city")}
+            Service <span className="optional">(optional)</span>
+            <select
+              name="service_id"
+              value={values.service_id}
+              onChange={(event) =>
+                updateField("service_id", event.currentTarget.value)
+              }
+              aria-invalid={Boolean(fieldError("service_id"))}
+              aria-describedby={
+                fieldError("service_id") ? "service-error" : undefined
+              }
+            >
+              <option value="">Choose a service (optional)</option>
+              {services.map((service) => (
+                <option key={service.id} value={service.id}>
+                  {service.title}
+                </option>
+              ))}
+            </select>
+            {fieldError("service_id") && (
+              <span className="field-error" id="service-error">
+                {fieldError("service_id")}
               </span>
             )}
           </label>
-        </div>
-        <label>
-          Service <span className="optional">(optional)</span>
-          <select
-            name="service_id"
-            value={values.service_id}
-            onChange={(event) =>
-              updateField("service_id", event.currentTarget.value)
-            }
-            aria-invalid={Boolean(fieldError("service_id"))}
-            aria-describedby={
-              fieldError("service_id") ? "service-error" : undefined
-            }
-          >
-            <option value="">Choose a service (optional)</option>
-            {services.map((service) => (
-              <option key={service.id} value={service.id}>
-                {service.title}
-              </option>
-            ))}
-          </select>
-          {fieldError("service_id") && (
-            <span className="field-error" id="service-error">
-              {fieldError("service_id")}
-            </span>
-          )}
-        </label>
+        )}
         <label>
           What would you like us to know?{" "}
           <span className="optional">(optional)</span>

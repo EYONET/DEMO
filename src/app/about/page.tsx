@@ -23,9 +23,9 @@ export default async function AboutPage() {
             <div className="eyebrow"><span className="eyebrow-dot" /> About Crown</div>
             <h1>A clean that fits<br /><span>what you need.</span></h1>
             <p className="page-lead">
-              Crown Cleaning Solutions serves Aurora and Denver, Colorado, and
-              may serve more areas. Share your ZIP code so the team can confirm
-              whether your location is within the service area.
+              Crown Cleaning Solutions serves Aurora and Denver, Colorado.
+              Share your ZIP code so the team can confirm whether your location
+              is within the service area.
             </p>
           </div>
         </section>
@@ -56,9 +56,9 @@ export default async function AboutPage() {
               <span className="eyebrow">Where we work</span>
               <h2 id="service-area-heading">Service areas</h2>
               <p>
-                We serve Aurora and Denver, Colorado, and may serve more areas.
-                Please share your ZIP code so we can confirm whether your
-                location is within our service area.
+                Crown serves Aurora and Denver, Colorado. Please share your ZIP
+                code so the team can confirm whether your location is within
+                the service area.
               </p>
               {serviceAreas.length > 0 ? (
                 <>

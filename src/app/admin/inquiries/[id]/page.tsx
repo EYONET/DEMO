@@ -19,6 +19,13 @@ function formatDate(value: string) {
   }).format(new Date(value));
 }
 
+function formatMoveCleaningType(value: string | null) {
+  if (value === "move_in") return "Move-in";
+  if (value === "move_out") return "Move-out";
+  if (value === "both") return "Move-in and move-out";
+  return value;
+}
+
 export default async function InquiryDetailPage({
   params,
 }: {
@@ -34,7 +41,7 @@ export default async function InquiryDetailPage({
   const { data: inquiry, error } = await supabase
     .from("inquiries")
     .select(
-      "id, customer_name, email, phone, city, state, postal_code, property_type, size_or_room_count, preferred_date, message, service_slug_snapshot, status, staff_notes, created_at, updated_at",
+      "id, customer_name, email, phone, city, state, postal_code, property_type, size_or_room_count, preferred_date, move_cleaning_type, message, service_slug_snapshot, status, staff_notes, created_at, updated_at",
     )
     .eq("id", id)
     .maybeSingle();
@@ -64,7 +71,8 @@ export default async function InquiryDetailPage({
     ["State", inquiry.state],
     ["Postal code", inquiry.postal_code],
     ["Property type", inquiry.property_type],
-    ["Size / rooms", inquiry.size_or_room_count],
+    ["Size / square footage / rooms", inquiry.size_or_room_count],
+    ["Cleaning type", formatMoveCleaningType(inquiry.move_cleaning_type)],
     ["Preferred date", inquiry.preferred_date],
     ["Service", inquiry.service_slug_snapshot],
   ].filter((item): item is [string, string] => Boolean(item[1]));

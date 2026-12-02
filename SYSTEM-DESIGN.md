@@ -315,7 +315,7 @@ Keep the form short enough to complete, show progress, and let visitors go back 
 
 **Step 2 — Property and location**
 
-- City and state or ZIP code (needed to check service area).
+- Required ZIP code (ZIP or ZIP+4 format) to support service-area confirmation; city/state may also be collected if useful.
 - Optional property size/rooms and service notes if approved as useful.
 - Optional preferred date or date range, explicitly a preference/request and not confirmed availability.
 
@@ -537,8 +537,10 @@ Optional explicit service-area list (city/state/ZIP coverage), sort order, activ
 | `customer_name` | Required, bounded text |
 | `email` | Required, normalized, validated |
 | `phone` | Nullable, if collected |
-| `city`, `state`, `postal_code` | Only fields needed to check service area; avoid exact street address at MVP |
-| `property_type`, `size_or_room_count` | Optional and only if approved/useful |
+| `postal_code` | Required for every inquiry to support ZIP-code confirmation; accept ZIP or ZIP+4 format |
+| `city`, `state` | Optional location details if useful; avoid exact street address at MVP |
+| `property_type`, `size_or_room_count` | Optional; collected by the approved move-in/move-out request form |
+| `move_cleaning_type` | Nullable constrained value (`move_in`, `move_out`, or `both`) for move-in/move-out requests |
 | `preferred_date` | Nullable requested preference, never reservation |
 | `message` | Optional bounded text |
 | `privacy_notice_version` | Version of notice/consent copy presented at submission |
@@ -614,7 +616,7 @@ Exact SQL policies require testing with anonymous, ordinary-authenticated, and e
 
 ### 11.4 Inquiry abuse boundary
 
-RLS policies that allow anonymous insert are a deliberate public surface. Restrict inserts to only necessary inquiry fields; status, staff notes, roles, `created_at`, and `updated_by` must be set by trusted code/database defaults and not accepted from the visitor. Validate server-side and apply rate limits/abuse controls. Public `select`, `update`, and `delete` must always be denied.
+RLS policies that allow anonymous insert are a deliberate public surface. Restrict column-level insert grants to only necessary inquiry fields; the validated move-in/move-out path additionally requires `move_cleaning_type`. Status, staff notes, roles, `created_at`, and `updated_by` must be set by trusted code/database defaults and not accepted from the visitor. Validate server-side and apply rate limits/abuse controls. Public `select`, `update`, and `delete` must always be denied.
 
 ---
 

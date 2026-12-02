@@ -13,8 +13,8 @@ export default async function SiteFooter() {
             <span>Crown <span className="brand-light">Cleaning Solutions</span></span>
           </Link>
           <p>
-            Service information for Aurora and Denver, with more areas
-            potentially available. ZIP-code confirmation is required.
+            Service information for Aurora and Denver, Colorado. ZIP-code
+            confirmation is required.
           </p>
         </div>
         <nav className="crown-footer-column" aria-label="Cleaning services">
