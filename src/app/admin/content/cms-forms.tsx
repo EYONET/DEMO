@@ -15,8 +15,10 @@ import {
   saveContactSettings,
   saveFaqNode,
   saveFaqOption,
+  restoreDefaultHomepageHeroImage,
   saveHomepageBeforeAfterPair,
   saveHomepageGalleryImage,
+  saveHomepageHeroImage,
   saveHomeCopy,
   saveService,
   saveServiceArea,
@@ -24,6 +26,7 @@ import {
   type ContentActionState,
 } from "@/app/admin/content/actions";
 import { ToastResult } from "@/app/admin/cms-feedback";
+import type { HomepageHeroSettings } from "@/lib/homepage-hero";
 
 const emptyState: ContentActionState = {};
 type ServiceRow = Omit<Database["public"]["Tables"]["services"]["Row"], "pricing_display">;
@@ -296,6 +299,101 @@ function HomeCopyForm({
   );
 }
 
+function HomepageHeroImageForm({
+  hero,
+  imageUrl,
+}: {
+  hero: HomepageHeroSettings;
+  imageUrl: string;
+}) {
+  const [state, action, pending] = useActionState(
+    saveHomepageHeroImage,
+    emptyState,
+  );
+  const [resetState, resetAction, resetPending] = useActionState(
+    restoreDefaultHomepageHeroImage,
+    emptyState,
+  );
+
+  return (
+    <div className="cms-project-photo-editor">
+      <div>
+        <Image
+          className="cms-project-photo-preview"
+          src={imageUrl}
+          alt={hero.imageAlt}
+          width={720}
+          height={450}
+          sizes="(max-width: 760px) 100vw, 600px"
+        />
+        <span className="status-pill">
+          {hero.isProjectPhoto
+            ? "Approved Crown project photo"
+            : "Illustrative stock image"}
+        </span>
+      </div>
+      <form className="cms-form" action={action}>
+        <label>
+          Hero image
+          <input
+            type="file"
+            name="image"
+            accept="image/jpeg,image/png,image/webp,image/avif"
+            required
+          />
+        </label>
+        <label>
+          Descriptive alt text
+          <input
+            name="image_alt"
+            required
+            maxLength={300}
+            defaultValue={hero.imageAlt}
+          />
+        </label>
+        <label className="cms-checkbox">
+          <input
+            type="checkbox"
+            name="is_project_photo"
+            defaultChecked={hero.isProjectPhoto}
+          />
+          Approved Crown project photo; permission to publish is confirmed
+        </label>
+        <p className="cms-help">
+          JPEG, PNG, WebP, or AVIF; maximum 5 MB. Without the approval box, the
+          image is labeled as illustrative stock, not Crown project work. Upload
+          only licensed or permission-approved images and remove location
+          metadata first.
+        </p>
+        <Result state={state} />
+        <button className="button button-small button-outline" disabled={pending}>
+          {pending ? "Uploading…" : "Upload hero image"}
+        </button>
+      </form>
+      {hero.imagePath && (
+        <form
+          action={resetAction}
+          onSubmit={(event) => {
+            if (
+              !window.confirm(
+                "Restore the licensed stock hero image and remove the current CMS image?",
+              )
+            ) {
+              event.preventDefault();
+            }
+          }}
+        >
+          <input type="hidden" name="restore_default" value="true" />
+          <button className="cms-delete-button" disabled={resetPending}>
+            {resetPending ? "Restoring…" : "Restore licensed stock image"}
+          </button>
+          <Result state={resetState} />
+        </form>
+      )}
+    </div>
+  );
+}
+
 function AreaEditor({ area }: { area: AreaRow | null }) {
   const [state, action, pending] = useActionState(saveServiceArea, emptyState);
   return (
@@ -436,6 +534,13 @@ export function HomeCopySettingsForm(props: {
   beforeAfterEnabled: boolean;
 }) {
   return <HomeCopyForm {...props} />;
+}
+
+export function HomepageHeroImageSettingsForm(props: {
+  hero: HomepageHeroSettings;
+  imageUrl: string;
+}) {
+  return <HomepageHeroImageForm {...props} />;
 }
 
 export function ServiceAreaForm({ area }: { area: AreaRow | null }) {

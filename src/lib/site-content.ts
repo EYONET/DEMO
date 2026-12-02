@@ -1,4 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
+import {
+  defaultHomepageHeroSettings,
+  parseHomepageHeroSettings,
+} from "@/lib/homepage-hero";
+import type { HomepageHeroSettings } from "@/lib/homepage-hero";
 import type { Database, Json } from "@/lib/supabase/database.types";
 
 export type ActiveServiceArea = Pick<
@@ -27,6 +32,25 @@ export type PublicHomeCopy = {
   galleryEnabled: boolean;
   beforeAfterEnabled: boolean;
 };
+
+export async function getPublicHomeHero(): Promise<HomepageHeroSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", "home_hero")
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the public homepage hero image.", {
+      cause: error,
+    });
+  }
+
+  return data
+    ? parseHomepageHeroSettings(data.value)
+    : defaultHomepageHeroSettings;
+}
 
 const defaultHomeCopy: PublicHomeCopy = {
   eyebrow: "Serving Denver and the Metro Area",

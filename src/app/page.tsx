@@ -13,17 +13,20 @@ import {
   getHomepageImageUrl,
 } from "@/lib/homepage-media";
 import { getPublishedServices } from "@/lib/services";
+import { DEFAULT_HOMEPAGE_HERO_IMAGE_URL } from "@/lib/homepage-hero";
 import {
   getActiveServiceAreas,
   getPublicContactDetails,
   getPublicHomeCopy,
+  getPublicHomeHero,
 } from "@/lib/site-content";
 
 export default async function Home() {
-  const [services, faqNodes, homeCopy, activeServiceAreas, contact] = await Promise.all([
+  const [services, faqNodes, homeCopy, homeHero, activeServiceAreas, contact] = await Promise.all([
     getPublishedServices(),
     getPublishedFaqTree(),
     getPublicHomeCopy(),
+    getPublicHomeHero(),
     getActiveServiceAreas(),
     getPublicContactDetails(),
   ]);
@@ -78,13 +81,21 @@ export default async function Home() {
           </div>
           <div className="crown-hero-visual">
             <Image
-              src="https://static.vecteezy.com/system/resources/thumbnails/027/484/635/small_2x/man-cleaning-and-detailing-luxury-car-with-microfiber-cloth-car-wash-service-man-hand-holding-blue-microfiber-cloth-polish-red-car-after-cleaning-auto-care-service-business-concept-generative-ai-photo.jpg"
-              alt="Licensed illustrative stock image of a person polishing a car; not a Crown Cleaning Solutions project"
+              src={
+                homeHero.imagePath
+                  ? getHomepageImageUrl(homeHero.imagePath)
+                  : DEFAULT_HOMEPAGE_HERO_IMAGE_URL
+              }
+              alt={homeHero.imageAlt}
               fill
-              priority
+              preload
               sizes="(max-width: 900px) 100vw, 50vw"
             />
-            <span className="crown-image-label">Illustrative stock image · not a Crown project</span>
+            <span className="crown-image-label">
+              {homeHero.isProjectPhoto
+                ? "Crown project photo · shared with permission"
+                : "Illustrative stock image · not a Crown project"}
+            </span>
           </div>
         </section>
 

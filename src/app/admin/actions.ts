@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { InquiryActionState } from "@/lib/inquiry-action-state";
 import { getStaffSession, requireAdminStaff, requireInquiryStaff } from "@/lib/staff-auth";
+import { createClient } from "@/lib/supabase/server";
 
 const credentialsSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email().max(320)),
@@ -40,12 +41,16 @@ export async function signInStaff(
     return { message: "Enter a valid email address and password." };
   }
 
-  const { supabase } = await getStaffSession();
+  const supabase = await createClient();
   const { error: signInError } = await supabase.auth.signInWithPassword(
     credentials.data,
   );
 
   if (signInError) {
+    console.error("Staff sign-in failed.", {
+      code: signInError.code,
+      status: signInError.status,
+    });
     return {
       message: "Sign-in failed. Check your credentials and try again.",
     };

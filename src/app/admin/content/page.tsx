@@ -6,12 +6,18 @@ import {
   FaqNodeForm,
   HomepageBeforeAfterPairForm,
   HomepageGalleryImageForm,
+  HomepageHeroImageSettingsForm,
   HomeCopySettingsForm,
   NewFaqNodeForm,
   ServiceAreaForm,
   ServiceForm,
 } from "@/app/admin/content/cms-forms";
-import { getPublicContactDetails, getPublicHomeCopy } from "@/lib/site-content";
+import {
+  getPublicContactDetails,
+  getPublicHomeCopy,
+  getPublicHomeHero,
+} from "@/lib/site-content";
+import { DEFAULT_HOMEPAGE_HERO_IMAGE_URL } from "@/lib/homepage-hero";
 import { getHomepageImageUrl } from "@/lib/homepage-media";
 import { requireContentStaff } from "@/lib/staff-auth";
 
@@ -50,6 +56,7 @@ export default async function ContentManagementPage({
     { data: beforeAfterPairs, error: beforeAfterError },
     contact,
     homeCopy,
+    homeHero,
   ] = await Promise.all([
     supabase
       .from("services")
@@ -63,6 +70,7 @@ export default async function ContentManagementPage({
     supabase.from("homepage_before_after_pairs").select("*").order("sort_order").order("created_at"),
     getPublicContactDetails(),
     getPublicHomeCopy(),
+    getPublicHomeHero(),
   ]);
 
   if (serviceError) throw new Error("Unable to load editable services.", { cause: serviceError });
@@ -113,11 +121,25 @@ export default async function ContentManagementPage({
         <section className="cms-section" id="homepage">
           <div className="cms-section-heading">
             <div><span className="eyebrow">Homepage</span><h2>Homepage settings</h2></div>
-            <p>Edit hero copy and control whether the project gallery sections are shown publicly.</p>
+            <p>Update the landing-page hero image and copy, and control optional project photo sections.</p>
           </div>
-          <article className="cms-card cms-narrow">
-            <HomeCopySettingsForm {...homeCopy} />
-          </article>
+          <div className="cms-grid">
+            <article className="cms-card">
+              <div className="cms-card-heading"><h3>Hero image</h3></div>
+              <HomepageHeroImageSettingsForm
+                hero={homeHero}
+                imageUrl={
+                  homeHero.imagePath
+                    ? getHomepageImageUrl(homeHero.imagePath)
+                    : DEFAULT_HOMEPAGE_HERO_IMAGE_URL
+                }
+              />
+            </article>
+            <article className="cms-card cms-narrow">
+              <div className="cms-card-heading"><h3>Hero copy &amp; sections</h3></div>
+              <HomeCopySettingsForm {...homeCopy} />
+            </article>
+          </div>
         </section>
 
         <section className="cms-section" id="contact">

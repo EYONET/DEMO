@@ -104,6 +104,7 @@ Run this only after Parts 1–3 are complete. Use a private browser window for p
 - [ ] While logged out, `/admin` redirects to the staff sign-in page.
 - [ ] Public account registration is disabled; do not create an account through a public sign-up flow.
 - [ ] Sign in with the owner's authorized admin account and confirm the inquiry dashboard and CMS load.
+- [ ] In CMS Homepage settings, replace the hero with a clearly synthetic test image, confirm its alt text and stock/project label on the public homepage, then restore the licensed stock image and confirm the test upload is removed.
 - [ ] Sign out and confirm protected pages again require sign-in.
 - [ ] If separate inquiry-manager or content-editor accounts exist, verify each can access only its intended area. Do not create or promote staff accounts as part of this test.
 

@@ -4,6 +4,12 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import {
+  DEFAULT_HOMEPAGE_HERO_IMAGE_ALT,
+  defaultHomepageHeroSettings,
+  parseHomepageHeroSettings,
+} from "@/lib/homepage-hero";
+import type { HomepageHeroSettings } from "@/lib/homepage-hero";
 import { requireContentStaff } from "@/lib/staff-auth";
 import {
   legacyServiceCategoryValues,
@@ -95,6 +101,11 @@ const homepageBeforeAfterPairSchema = z.object({
   after_image_alt: z.string().trim().min(1).max(300),
   caption: z.string().trim().min(1).max(160),
   sort_order: z.coerce.number().int().min(0).max(10000),
+});
+
+const homepageHeroImageSchema = z.object({
+  image_alt: z.string().trim().min(1).max(300),
+  is_project_photo: z.boolean(),
 });
 
 const homeCopySchema = z.object({
@@ -724,7 +735,7 @@ async function validateImageFile(
 
 async function uploadHomepageImage(
   supabase: Awaited<ReturnType<typeof requireContentStaff>>["supabase"],
-  folder: "gallery" | "before-after",
+  folder: "gallery" | "before-after" | "hero",
   image: ValidatedImage,
 ) {
   const path = `homepage/${folder}/${randomUUID()}.${image.extension}`;
@@ -732,7 +743,7 @@ async function uploadHomepageImage(
     .from("site-media")
     .upload(path, image.file, { contentType: image.file.type, upsert: false });
   if (error) {
-    console.error("Unable to upload homepage project photo.", { message: error.message });
+    console.error("Unable to upload homepage media.", { message: error.message });
     return { path: null, error: "Image upload failed. Please try again." };
   }
   return { path, error: null };
@@ -744,10 +755,159 @@ async function removeHomepageImage(
 ) {
   const { error } = await supabase.storage.from("site-media").remove(paths);
   if (error) {
-    console.error("Unable to remove homepage project photo files.", { message: error.message });
+    console.error("Unable to remove homepage media files.", { message: error.message });
     return false;
   }
   return true;
+}
+
+export async function saveHomepageHeroImage(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const parsed = homepageHeroImageSchema.safeParse({
+    image_alt: value(formData, "image_alt"),
+    is_project_photo: formData.get("is_project_photo") === "on",
+  });
+  if (!parsed.success) {
+    return {
+      message: parsed.error.issues[0]?.message ?? "Review the hero image details.",
+    };
+  }
+
+  const { supabase, user } = await requireContentStaff();
+  const { data: currentSettings, error: settingsError } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", "home_hero")
+    .maybeSingle();
+  if (settingsError) {
+    console.error("Unable to read current homepage hero settings.", {
+      code: settingsError.code,
+    });
+    return { message: "Unable to verify the current hero image." };
+  }
+
+  let currentHero: HomepageHeroSettings = defaultHomepageHeroSettings;
+  if (currentSettings) {
+    try {
+      currentHero = parseHomepageHeroSettings(currentSettings.value);
+    } catch (error) {
+      console.error("Stored homepage hero settings are invalid.", {
+        message: error instanceof Error ? error.message : "Invalid hero settings",
+      });
+      return { message: "The current hero settings are invalid. No changes were made." };
+    }
+  }
+
+  const imageResult = await validateImageFile(formData, "image", true);
+  if (imageResult.error || !imageResult.image) {
+    return { message: imageResult.error ?? "Choose a hero image." };
+  }
+
+  const upload = await uploadHomepageImage(supabase, "hero", imageResult.image);
+  if (upload.error || !upload.path) {
+    return { message: upload.error ?? "Image upload failed." };
+  }
+
+  const { error: saveError } = await supabase.from("site_settings").upsert({
+    key: "home_hero",
+    value: {
+      image_path: upload.path,
+      image_alt: parsed.data.image_alt,
+      is_project_photo: parsed.data.is_project_photo,
+    },
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (saveError) {
+    const cleanupSucceeded = await removeHomepageImage(supabase, [upload.path]);
+    if (!cleanupSucceeded) {
+      console.error("Unable to clean up an unreferenced homepage hero image.", {
+        path: upload.path,
+      });
+    }
+    console.error("Unable to save homepage hero settings.", { code: saveError.code });
+    return { message: "The image uploaded, but its homepage settings could not be saved." };
+  }
+
+  const oldImageRemoved = !currentHero.imagePath ||
+    await removeHomepageImage(supabase, [currentHero.imagePath]);
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/content");
+
+  return {
+    success: true,
+    message: oldImageRemoved
+      ? "Homepage hero image saved."
+      : "Hero image saved, but the previous file could not be removed from storage.",
+  };
+}
+
+export async function restoreDefaultHomepageHeroImage(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  if (value(formData, "restore_default") !== "true") {
+    return { message: "Confirm restoring the default hero image and try again." };
+  }
+
+  const { supabase, user } = await requireContentStaff();
+  const { data: currentSettings, error: settingsError } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", "home_hero")
+    .maybeSingle();
+  if (settingsError) {
+    console.error("Unable to read current homepage hero settings.", {
+      code: settingsError.code,
+    });
+    return { message: "Unable to verify the current hero image." };
+  }
+  if (!currentSettings) {
+    return { success: true, message: "The default hero image is already active." };
+  }
+
+  let currentHero;
+  try {
+    currentHero = parseHomepageHeroSettings(currentSettings.value);
+  } catch (error) {
+    console.error("Stored homepage hero settings are invalid.", {
+      message: error instanceof Error ? error.message : "Invalid hero settings",
+    });
+    return { message: "The current hero settings are invalid. No changes were made." };
+  }
+  if (!currentHero.imagePath) {
+    return { success: true, message: "The default hero image is already active." };
+  }
+
+  const { error: saveError } = await supabase.from("site_settings").upsert({
+    key: "home_hero",
+    value: {
+      image_path: null,
+      image_alt: DEFAULT_HOMEPAGE_HERO_IMAGE_ALT,
+      is_project_photo: false,
+    },
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (saveError) {
+    console.error("Unable to restore the default homepage hero image.", {
+      code: saveError.code,
+    });
+    return { message: "Unable to restore the default hero image." };
+  }
+
+  const oldImageRemoved = await removeHomepageImage(supabase, [currentHero.imagePath]);
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/content");
+
+  return {
+    success: true,
+    message: oldImageRemoved
+      ? "Licensed stock hero image restored."
+      : "Default hero image restored, but the previous file could not be removed from storage.",
+  };
 }
 
 export async function saveHomepageGalleryImage(

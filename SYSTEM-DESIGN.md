@@ -81,6 +81,7 @@ System interpretation:
 
 - Staff authenticate before any admin page or data is available.
 - Authorized staff edit structured content and images, preview it, then publish it.
+- The homepage hero image is replaceable in CMS settings through validated image uploads with descriptive alt text. It defaults to the licensed illustrative stock image, labels stock versus permission-approved Crown project photos accurately, and can be restored to the default. Public hero images use Next.js image optimization.
 - The homepage gallery and before-and-after sections use separate CMS-managed collections. Content staff can upload, replace, caption, reorder, and remove genuine Crown project photos; before-and-after content must be stored as complete pairs. These sections default to hidden and remain hidden if their corresponding collection is empty. Do not use stock images as project evidence; upload only photos approved for public use.
 - Authorized staff view inquiry records, inspect details, and update their workflow status.
 - Admin users can view backup configuration/status and the documented recovery procedure. Supabase performs the underlying database backups according to the selected plan; the app must not falsely claim to create or restore backups itself.
