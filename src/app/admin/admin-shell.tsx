@@ -1,0 +1,188 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import SignOutButton from "@/app/admin/sign-out-button";
+import type { StaffRole } from "@/lib/staff-auth";
+import { CmsToastProvider, ToastOnMount, type ToastTone } from "./cms-feedback";
+import { signOutStaff } from "./actions";
+
+const contentSections = [
+  { href: "/admin/content#services", label: "Services", marker: "01" },
+  { href: "/admin/content#homepage", label: "Homepage", marker: "02" },
+  { href: "/admin/content#contact", label: "Contact details", marker: "03" },
+  { href: "/admin/content#homepage-gallery", label: "Project gallery", marker: "04" },
+  { href: "/admin/content#homepage-before-after", label: "Before & after", marker: "05" },
+  { href: "/admin/content#service-areas", label: "Service areas", marker: "06" },
+  { href: "/admin/content#faq", label: "FAQ decision tree", marker: "07" },
+] as const;
+
+export default function AdminShell({
+  children,
+  userEmail,
+  role,
+  toast,
+}: {
+  children: ReactNode;
+  userEmail: string;
+  role: StaffRole;
+  toast?: { message: string; tone: ToastTone };
+}) {
+  const pathname = usePathname();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const wasDrawerOpen = useRef(false);
+  const isContentPage = pathname.startsWith("/admin/content");
+  const canViewInquiries = role === "admin" || role === "inquiry_manager";
+  const canViewContent = role === "admin" || role === "content_editor";
+
+  useEffect(() => {
+    if (!drawerOpen) {
+      if (wasDrawerOpen.current) menuButtonRef.current?.focus();
+      wasDrawerOpen.current = false;
+      return;
+    }
+    wasDrawerOpen.current = true;
+    const getFocusableItems = () =>
+      sidebarRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled])',
+      );
+    getFocusableItems()?.[0]?.focus();
+
+    function handleDrawerKeys(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setDrawerOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = getFocusableItems();
+      if (!items?.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    window.addEventListener("keydown", handleDrawerKeys);
+    return () => window.removeEventListener("keydown", handleDrawerKeys);
+  }, [drawerOpen]);
+
+  function closeDrawer() {
+    setDrawerOpen(false);
+    menuButtonRef.current?.focus();
+  }
+
+  return (
+    <CmsToastProvider>
+      {toast && <ToastOnMount message={toast.message} tone={toast.tone} />}
+      <div className="admin-shell">
+        {drawerOpen && (
+          <button
+            className="admin-drawer-backdrop"
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={closeDrawer}
+          />
+        )}
+        <aside
+          ref={sidebarRef}
+          className={`admin-sidebar${drawerOpen ? " is-open" : ""}`}
+          id="admin-navigation"
+          aria-label="Staff workspace navigation"
+        >
+          <Link className="admin-sidebar-brand" href="/admin" onClick={closeDrawer}>
+            <span className="admin-brand-mark" aria-hidden="true">C</span>
+            <span>
+              <strong>Crown Cleaning</strong>
+              <small>STAFF WORKSPACE</small>
+            </span>
+          </Link>
+          <div className="admin-sidebar-label">WORKSPACE</div>
+          <nav className="admin-sidebar-nav" aria-label="Main">
+            {canViewInquiries && (
+              <Link
+                className={`admin-nav-link${!isContentPage ? " is-active" : ""}`}
+                href="/admin"
+                onClick={closeDrawer}
+                aria-current={!isContentPage ? "page" : undefined}
+              >
+                <span className="admin-nav-icon" aria-hidden="true">↳</span>
+                <span>Inquiries</span>
+              </Link>
+            )}
+            {canViewContent && (
+              <>
+                <Link
+                  className={`admin-nav-link${isContentPage ? " is-active" : ""}`}
+                  href="/admin/content"
+                  onClick={closeDrawer}
+                  aria-current={isContentPage ? "page" : undefined}
+                >
+                  <span className="admin-nav-icon" aria-hidden="true">▤</span>
+                  <span>Site content</span>
+                </Link>
+                {isContentPage && (
+                  <nav className="admin-subnav" aria-label="Site content sections">
+                    {contentSections.map((section) => (
+                      <Link
+                        key={section.href}
+                        href={section.href}
+                        onClick={closeDrawer}
+                      >
+                        <span>{section.marker}</span>{section.label}
+                      </Link>
+                    ))}
+                  </nav>
+                )}
+              </>
+            )}
+          </nav>
+          <div className="admin-sidebar-spacer" />
+          <a className="admin-sidebar-public-link" href="/" target="_blank" rel="noreferrer">
+            <span aria-hidden="true">↗</span> View public website
+          </a>
+          <div className="admin-sidebar-account">
+            <span className="admin-account-avatar" aria-hidden="true">
+              {(userEmail[0] ?? "C").toUpperCase()}
+            </span>
+            <span className="admin-account-details">
+              <strong>{userEmail}</strong>
+              <small>{role.replace("_", " ")}</small>
+            </span>
+            <SignOutButton action={signOutStaff} />
+          </div>
+        </aside>
+        <div className="admin-shell-main">
+          <header className="admin-topbar">
+            <button
+              ref={menuButtonRef}
+              className="admin-menu-toggle"
+              type="button"
+              aria-expanded={drawerOpen}
+              aria-controls="admin-navigation"
+              onClick={() => setDrawerOpen((open) => !open)}
+            >
+              <span aria-hidden="true">{drawerOpen ? "×" : "☰"}</span>
+              <span className="sr-only">{drawerOpen ? "Close menu" : "Open menu"}</span>
+            </button>
+            <div className="admin-breadcrumb">
+              <span>Staff workspace</span>
+              <span aria-hidden="true">/</span>
+              <strong>{isContentPage ? "Site content" : pathname.includes("/inquiries/") ? "Inquiry details" : "Inquiries"}</strong>
+            </div>
+            <span className="admin-topbar-role">{role.replace("_", " ")}</span>
+          </header>
+          <main id="main" className="admin-content">{children}</main>
+        </div>
+      </div>
+    </CmsToastProvider>
+  );
+}

@@ -9,7 +9,7 @@ export default async function SiteHeader() {
     <>
       <div className="crown-ticker">
         <div className="container crown-ticker-inner">
-          <span>Aurora and Denver, Colorado · ZIP-code confirmation required</span>
+          <span>Denver and the Metro Area · ZIP-code confirmation required</span>
           <Link href="/#quote">Request an estimate <span aria-hidden="true">↗</span></Link>
         </div>
       </div>

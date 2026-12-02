@@ -9,7 +9,7 @@
 
 ## 1. Product summary
 
-Build a trustworthy, mobile-friendly website for Crown Cleaning Solutions. The owner has confirmed Aurora and Denver, Colorado as the general service area, with ZIP-code confirmation required. Visitors can learn about cleaning services, request an estimate or booking, and get immediate answers through a guided, button-based FAQ chatbot. Authorized staff can update site content and images and manage submitted inquiries.
+Build a trustworthy, mobile-friendly website for Crown Cleaning Solutions. The client-approved general service-area wording is Denver and the surrounding metro area, with ZIP-code confirmation required. Visitors can learn about cleaning services, request an estimate or booking, and get immediate answers through a guided, button-based FAQ chatbot. Authorized staff can update site content and images and manage submitted inquiries.
 
 The agreed chatbot scope is **Option A only**: a predefined decision tree with clickable choices and answers. The product will not include the proposal's Option B AI conversational chatbot.
 
@@ -48,7 +48,7 @@ Can sign in, manage approved website content and images, view and update inquiry
 - **Authorization:** Supabase Auth for staff sign-in; PostgreSQL Row Level Security (RLS) for protected data.
 - **Hosting:** To be selected. The proposal estimates annual domain and hosting charges; provider and deployment approach remain to be confirmed.
 - **Configuration:** Local secrets belong in ignored `.env.local`; share only placeholder names and values in `.env.example`.
-- **Initial localization assumption:** U.S.-oriented English copy. Aurora and Denver, Colorado are owner-approved coverage wording, but ZIP codes and exact coverage boundaries still require confirmation. Prices, legal entity details, and applicable policies must be supplied by the business before launch.
+- **Initial localization assumption:** U.S.-oriented English copy. Denver and the surrounding metro area are the client-approved general coverage wording; exact ZIP-code coverage still requires confirmation. Prices, legal entity details, and applicable policies must be supplied by the business before launch.
 
 The implementation should use the Supabase public/publishable client key only in browser-safe configuration. Do not expose a Supabase service-role/secret key in client code or commit credentials.
 
@@ -114,6 +114,7 @@ The proposal says “5 custom pages” but separately describes several service 
 - Allow authorized staff to edit homepage/promotional text, service descriptions, and images used by the site.
 - Let content staff manage homepage gallery images and complete before-and-after pairs, including captions, alt text, ordering, replacement, and removal. Show each section only when enabled and when it contains media; require customer permission for project photos.
 - Provide an inquiry dashboard with relevant customer details, submission time, and a manageable status (for example: new, contacted, closed).
+- Allow administrators to permanently delete an inquiry after an explicit confirmation; ordinary inquiry managers cannot delete inquiries.
 - Support secure image upload and replacement if Supabase Storage is used.
 - Apply RLS policies so unauthenticated visitors cannot access admin content or inquiry records.
 - Include a practical backup and recovery approach for database/content data; exact ownership and schedule must be confirmed.

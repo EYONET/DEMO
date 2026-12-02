@@ -69,6 +69,23 @@ export async function requireInquiryStaff() {
   };
 }
 
+export async function requireAdminStaff() {
+  const session = await getStaffSession();
+
+  if (!session.user) {
+    redirect("/admin/login");
+  }
+
+  if (session.role !== "admin") {
+    redirect("/admin/login?error=access");
+  }
+
+  return {
+    supabase: session.supabase,
+    user: session.user,
+  };
+}
+
 export async function requireContentStaff() {
   const session = await getStaffSession();
 

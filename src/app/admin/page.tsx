@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import SignOutButton from "@/app/admin/sign-out-button";
-import { signOutStaff } from "@/app/admin/actions";
+import AdminShell from "@/app/admin/admin-shell";
 import { requireInquiryStaff } from "@/lib/staff-auth";
 
 export const metadata: Metadata = {
@@ -28,10 +27,14 @@ function formatDate(value: string) {
 export default async function AdminDashboard({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; page?: string }>;
+  searchParams: Promise<{ status?: string; page?: string; notice?: string | string[] }>;
 }) {
   const { supabase, user, role } = await requireInquiryStaff();
   const params = await searchParams;
+  const notice = Array.isArray(params.notice) ? "" : params.notice;
+  const toast = notice === "inquiry-deleted"
+    ? { message: "Inquiry and its activity history permanently deleted.", tone: "delete" as const }
+    : undefined;
   const selectedStatus = statuses.find((status) => status === params.status);
   const parsedPage = Number.parseInt(params.page ?? "1", 10);
   const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
@@ -63,18 +66,7 @@ export default async function AdminDashboard({
   }
 
   return (
-    <main id="main" className="admin-page">
-      <header className="admin-header">
-        <Link className="brand" href="/">
-          Crown Cleaning Solutions <span className="brand-light">staff</span>
-        </Link>
-        <div className="admin-user">
-          <span>{user.email} · {role.replace("_", " ")}</span>
-          {role === "admin" && <Link className="button button-small button-outline" href="/admin/content">Manage site content</Link>}
-          <SignOutButton action={signOutStaff} />
-        </div>
-      </header>
-      <section className="admin-content">
+    <AdminShell userEmail={user.email ?? ""} role={role} toast={toast}>
         <div className="admin-title-row">
           <div>
             <div className="eyebrow">Staff workspace</div>
@@ -123,10 +115,10 @@ export default async function AdminDashboard({
                       {inquiry.phone && <a href={`tel:${inquiry.phone}`}>{inquiry.phone}</a>}
                       {inquiry.city && <span>{inquiry.city}</span>}
                     </td>
-                    <td>{inquiry.service_slug_snapshot ?? "Not specified"}</td>
-                    <td><span className={`status-pill status-${inquiry.status}`}>{inquiry.status}</span></td>
-                    <td>{formatDate(inquiry.created_at)}</td>
-                    <td>
+                    <td data-label="Service">{inquiry.service_slug_snapshot ?? "Not specified"}</td>
+                    <td data-label="Status"><span className={`status-pill status-${inquiry.status}`}>{inquiry.status}</span></td>
+                    <td data-label="Received">{formatDate(inquiry.created_at)}</td>
+                    <td data-label="Open">
                       <Link
                         className="text-link"
                         href={`/admin/inquiries/${inquiry.id}`}
@@ -162,7 +154,6 @@ export default async function AdminDashboard({
             )}
           </nav>
         )}
-      </section>
-    </main>
+    </AdminShell>
   );
 }

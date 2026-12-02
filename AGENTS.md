@@ -8,7 +8,7 @@
 - Use the company-provided service list, in order: Commercial Cleaning, Carpet Cleaning, Upholstery Cleaning, Move-in / Move-out Cleaning, Residential Deep Cleaning, Post-Construction Cleaning, and Car Detailing. Light and Deep Cleaning are informational options with a separate homepage section, not inquiry service choices.
 - Keep the chatbot within Option A: predefined, button-guided FAQ decision tree only. Do not add LLM or paid AI API integration.
 - Treat quote/booking submissions as inquiries that require staff follow-up, not confirmed appointments.
-- The approved service-area wording is Aurora and Denver, Colorado, with ZIP-code confirmation required. The client confirmed Crown brings cleaning supplies and provided the Light/Deep Cleaning checklist and add-ons; do not extend those details to other services. Keep prices, testimonials, credentials, hours, and other operating claims unpublished unless confirmed.
+- The approved service-area wording is Denver and the surrounding metro area, with ZIP-code confirmation required. Standard and Deep are options only for residential cleaning and car detailing; the confirmed checklist, supplies, and add-ons apply to residential cleaning only. Keep prices, testimonials, credentials, hours, and other operating claims unpublished unless confirmed.
 - Clearly identify stock photos as illustrative and not Crown project work. Do not present stock imagery as before-and-after evidence; use real project photos only after approval and permission.
 
 ## Security and data handling

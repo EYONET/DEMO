@@ -37,7 +37,7 @@ export default function MoveInMoveOutCleaningPage({
             <h1>
               Move-In / Move-Out
               <span>Cleaning Services</span>
-              <small>Aurora &amp; Denver, Colorado</small>
+              <small>Denver &amp; Metro Area</small>
             </h1>
             <p>
               Moving brings enough to organize. Whether you’re preparing to
@@ -156,7 +156,8 @@ export default function MoveInMoveOutCleaningPage({
           <div className="crown-move-about-copy">
             <p>
               Crown Cleaning Solutions offers move-in and move-out cleaning
-              requests in Aurora and Denver, Colorado. Share the type of move,
+              requests in Denver and the surrounding metro area. Share the type
+              of move,
               property details, and areas you’d like to discuss.
             </p>
             <p>
@@ -224,14 +225,13 @@ export default function MoveInMoveOutCleaningPage({
               <span>the Denver area?</span>
             </h2>
             <p>
-              Crown serves Aurora and Denver, Colorado. Share your ZIP code so
-              the team can confirm whether your location is within the service
-              area.
+              Crown serves Denver and the surrounding metro area. Share your
+              ZIP code so the team can confirm whether your location is within
+              the service area.
             </p>
           </div>
           <div className="crown-city-list">
-            <span>Aurora, Colorado</span>
-            <span>Denver, Colorado</span>
+            <span>Denver and the Metro Area, Colorado</span>
             <p>ZIP-code confirmation required</p>
           </div>
         </div>

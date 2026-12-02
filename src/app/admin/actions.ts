@@ -1,9 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { InquiryActionState } from "@/lib/inquiry-action-state";
-import { getStaffSession, requireInquiryStaff } from "@/lib/staff-auth";
+import { getStaffSession, requireAdminStaff, requireInquiryStaff } from "@/lib/staff-auth";
 
 const credentialsSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email().max(320)),
@@ -148,4 +149,40 @@ export async function updateInquiry(
   }
 
   return { success: true, message: "Inquiry updated." };
+}
+
+export async function deleteInquiry(
+  _previousState: InquiryActionState,
+  formData: FormData,
+): Promise<InquiryActionState> {
+  const id = z.uuid().safeParse(getFormValue(formData, "id"));
+
+  if (!id.success) {
+    return { message: "This inquiry could not be identified. Refresh and try again." };
+  }
+
+  const { supabase } = await requireAdminStaff();
+  const { data: deletedInquiry, error } = await supabase
+    .from("inquiries")
+    .delete()
+    .eq("id", id.data)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    console.error("Unable to delete an inquiry.", { code: error.code });
+    return {
+      message: "The inquiry could not be deleted. Please try again.",
+    };
+  }
+
+  if (!deletedInquiry) {
+    return {
+      message: "This inquiry is unavailable or you no longer have permission to delete it.",
+    };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath(`/admin/inquiries/${id.data}`);
+  redirect("/admin?notice=inquiry-deleted");
 }

@@ -1,30 +1,32 @@
+import Link from "next/link";
+
 export default function CleaningOptionsDetails() {
   return (
     <>
       <p className="crown-supplies-note">
         <span aria-hidden="true">✦</span>
-        Crown brings its own cleaning supplies.
+        For residential Standard and Deep Cleaning, Crown brings its own cleaning supplies.
       </p>
 
       <div className="crown-cleaning-includes">
         <div>
-          <span className="crown-cleaning-includes-label">Compare what’s included</span>
-          <h2>Cleaning checklist</h2>
+          <span className="crown-cleaning-includes-label">Residential cleaning only</span>
+          <h2>Home cleaning checklist</h2>
         </div>
         <div
           className="crown-cleaning-table-scroll"
           role="region"
-          aria-label="Light and Deep Cleaning task comparison"
+          aria-label="Residential Standard and Deep Cleaning task comparison"
           tabIndex={0}
         >
           <table className="crown-cleaning-table">
             <caption className="sr-only">
-              Tasks included with Light Cleaning and Deep Cleaning
+              Tasks included with residential Standard and Deep Cleaning
             </caption>
             <thead>
               <tr>
                 <th scope="col">Service</th>
-                <th scope="col">Light Cleaning</th>
+                <th scope="col">Standard Cleaning</th>
                 <th scope="col">Deep Cleaning</th>
               </tr>
             </thead>
@@ -61,13 +63,28 @@ export default function CleaningOptionsDetails() {
       </div>
 
       <div className="crown-cleaning-addons">
-        <strong>Not included, but available by request</strong>
+        <strong>Residential add-ons: not included, but available by request</strong>
         <span>Laundry</span>
         <span>Patio sweeping</span>
         <span>Walls</span>
         <span>Garage cleaning</span>
         <span>Carpet cleaning</span>
       </div>
+
+      <aside className="crown-cleaning-vehicle-note">
+        <div>
+          <span className="crown-cleaning-includes-label">Car detailing</span>
+          <h2>Standard and Deep options for vehicles</h2>
+          <p>
+            The home checklist above does not describe vehicle detailing tasks.
+            Share your preferred level and vehicle needs on the Car Detailing
+            page so the team can confirm the requested scope.
+          </p>
+        </div>
+        <Link className="crown-button crown-button-primary" href="/services/car-detailing">
+          Explore Car Detailing <span aria-hidden="true">↗</span>
+        </Link>
+      </aside>
     </>
   );
 }

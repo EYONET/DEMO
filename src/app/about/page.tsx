@@ -7,11 +7,14 @@ import { getActiveServiceAreas } from "@/lib/site-content";
 export const metadata: Metadata = {
   title: "About | Crown Cleaning Solutions",
   description:
-    "Learn about Crown Cleaning Solutions and its seven services in Aurora and Denver. ZIP-code confirmation required.",
+    "Learn about Crown Cleaning Solutions and its seven services in Denver and the metro area. ZIP-code confirmation required.",
 };
 
 export default async function AboutPage() {
   const serviceAreas = await getActiveServiceAreas();
+  const additionalServiceAreas = serviceAreas.filter(
+    ({ city }) => !["aurora", "denver"].includes(city.trim().toLowerCase()),
+  );
 
   return (
     <div className="crown-site">
@@ -23,9 +26,9 @@ export default async function AboutPage() {
             <div className="eyebrow"><span className="eyebrow-dot" /> About Crown</div>
             <h1>A clean that fits<br /><span>what you need.</span></h1>
             <p className="page-lead">
-              Crown Cleaning Solutions serves Aurora and Denver, Colorado.
-              Share your ZIP code so the team can confirm whether your location
-              is within the service area.
+              Crown Cleaning Solutions serves Denver and the surrounding metro
+              area. Share your ZIP code so the team can confirm whether your
+              location is within the service area.
             </p>
           </div>
         </section>
@@ -56,15 +59,15 @@ export default async function AboutPage() {
               <span className="eyebrow">Where we work</span>
               <h2 id="service-area-heading">Service areas</h2>
               <p>
-                Crown serves Aurora and Denver, Colorado. Please share your ZIP
-                code so the team can confirm whether your location is within
-                the service area.
+                Crown serves Denver and the surrounding metro area. Please
+                share your ZIP code so the team can confirm whether your
+                location is within the service area.
               </p>
-              {serviceAreas.length > 0 ? (
+              {additionalServiceAreas.length > 0 ? (
                 <>
                   <p>Additional currently listed locations:</p>
                   <ul className="area-list">
-                    {serviceAreas.map((area) => (
+                    {additionalServiceAreas.map((area) => (
                       <li key={area.id}>
                         <span>{area.city}, {area.state}</span>
                         {area.postal_codes.length > 0 && (

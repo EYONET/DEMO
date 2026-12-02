@@ -7,7 +7,7 @@ import { getPublicContactDetails } from "@/lib/site-content";
 export const metadata: Metadata = {
   title: "Contact | Crown Cleaning Solutions",
   description:
-    "Contact Crown Cleaning Solutions about its seven cleaning services in Aurora and Denver, Colorado.",
+    "Contact Crown Cleaning Solutions about its seven cleaning services in Denver and the metro area.",
 };
 
 export default async function ContactPage() {
@@ -25,7 +25,7 @@ export default async function ContactPage() {
             <p className="page-lead">
               Ask about one of the listed cleaning services, or share your ZIP
               code so the team can confirm whether your location is within
-              Aurora or Denver, Colorado.
+              Denver and the surrounding metro area.
             </p>
           </div>
         </section>

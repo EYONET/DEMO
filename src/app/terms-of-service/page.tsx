@@ -35,13 +35,12 @@ export default function TermsOfServicePage() {
             <p>
               Crown lists Commercial Cleaning, Carpet Cleaning, Upholstery
               Cleaning, Move-in / Move-out Cleaning, Residential Deep Cleaning,
-              Post-Construction Cleaning, and Car Detailing. Light and Deep
-              Cleaning are also described as informational options on a
-              separate page.
+              Post-Construction Cleaning, and Car Detailing. Standard and Deep
+              options are described for residential cleaning and car detailing.
             </p>
             <p>
-              Crown serves Aurora and Denver, Colorado. Other locations may be
-              considered after ZIP-code confirmation. Service scope and
+              Crown serves Denver and the surrounding metro area. Please
+              provide your ZIP code to confirm coverage. Service scope and
               availability are discussed with the team.
             </p>
           </section>
@@ -63,13 +62,14 @@ export default function TermsOfServicePage() {
           </section>
 
           <section>
-            <h2>Light and Deep Cleaning information</h2>
+            <h2>Standard and Deep Cleaning information</h2>
             <p>
-              The separate Light and Deep Cleaning page describes the
-              recommendations and task checklist provided by Crown. These are
-              informational options and are not separate choices in the
-              estimate inquiry service list. Any requested work is discussed
-              with Crown before service.
+              The separate Standard and Deep Cleaning page describes
+              residential recommendations and the home task checklist provided
+              by Crown. The checklist and residential add-ons do not describe
+              car detailing tasks. These levels are informational options,
+              not separate choices in the estimate inquiry service list. Any
+              requested work is discussed with Crown before service.
             </p>
           </section>
 

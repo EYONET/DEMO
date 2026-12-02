@@ -23,6 +23,7 @@ import {
   uploadServiceImage,
   type ContentActionState,
 } from "@/app/admin/content/actions";
+import { ToastResult } from "@/app/admin/cms-feedback";
 
 const emptyState: ContentActionState = {};
 type ServiceRow = Omit<Database["public"]["Tables"]["services"]["Row"], "pricing_display">;
@@ -33,13 +34,14 @@ type GalleryImageRow = Database["public"]["Tables"]["homepage_gallery_images"]["
 type BeforeAfterPairRow = Database["public"]["Tables"]["homepage_before_after_pairs"]["Row"];
 const legacyServiceCategorySet: ReadonlySet<string> = new Set(legacyServiceCategoryValues);
 
-function Result({ state }: { state: ContentActionState }) {
-  if (!state.message) return null;
-  return (
-    <p className={`form-status${state.success ? "" : " form-error"}`} role={state.success ? "status" : "alert"}>
-      {state.message}
-    </p>
-  );
+function Result({
+  state,
+  tone,
+}: {
+  state: ContentActionState;
+  tone?: "success" | "delete";
+}) {
+  return <ToastResult state={state} tone={tone} />;
 }
 
 function ServiceEditor({
@@ -100,7 +102,7 @@ function ServiceEditor({
         <button className="cms-delete-button" type="submit" disabled={deletePending}>
           {deletePending ? "Deleting…" : "Permanently delete service"}
         </button>
-        <Result state={deleteState} />
+        <Result state={deleteState} tone="delete" />
       </form>
     )}
     </div>
@@ -165,7 +167,7 @@ function GalleryImageForm({
         }}>
           <input type="hidden" name="id" value={image.id} />
           <button className="cms-delete-button" type="submit" disabled={deletePending}>{deletePending ? "Deleting…" : "Delete image"}</button>
-          <Result state={deleteState} />
+          <Result state={deleteState} tone="delete" />
         </form>
       )}
     </div>
@@ -230,7 +232,7 @@ function BeforeAfterPairForm({
         }}>
           <input type="hidden" name="id" value={pair.id} />
           <button className="cms-delete-button" type="submit" disabled={deletePending}>{deletePending ? "Deleting…" : "Delete pair"}</button>
-          <Result state={deleteState} />
+          <Result state={deleteState} tone="delete" />
         </form>
       )}
     </div>
@@ -363,6 +365,10 @@ function FaqOptionEditor({
   isAdmin: boolean;
 }) {
   const [state, action, pending] = useActionState(saveFaqOption, emptyState);
+  const [deleteState, deleteAction, deletePending] = useActionState(
+    deleteFaqOption,
+    emptyState,
+  );
   const destination = option?.next_node_id
     ? `node:${option.next_node_id}`
     : option?.action ?? "quote";
@@ -384,11 +390,14 @@ function FaqOptionEditor({
         <button className="button button-small button-outline" disabled={pending}>{pending ? "Saving…" : option ? "Save choice" : "Add choice"}</button>
       </form>
       {option && isAdmin && (
-        <form action={deleteFaqOption} onSubmit={(event) => {
+        <form action={deleteAction} onSubmit={(event) => {
           if (!window.confirm("Delete this FAQ choice?")) event.preventDefault();
         }}>
           <input type="hidden" name="id" value={option.id} />
-          <button className="cms-delete-button" type="submit">Delete choice</button>
+          <button className="cms-delete-button" type="submit" disabled={deletePending}>
+            {deletePending ? "Deleting…" : "Delete choice"}
+          </button>
+          <Result state={deleteState} tone="delete" />
         </form>
       )}
     </div>

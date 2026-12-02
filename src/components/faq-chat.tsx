@@ -55,7 +55,7 @@ const demoFaqTree: Record<string, FaqNode> = {
   area: {
     prompt: "How can I check whether service is available where I live?",
     options: [
-      { label: "Which cities do you serve?", answer: "We serve Aurora and Denver, Colorado. Please share your ZIP code so we can confirm whether your location is within our service area.", next: "area" },
+      { label: "Which areas do you serve?", answer: "We serve Denver and the surrounding metro area. Please share your ZIP code so we can confirm whether your location is within our service area.", next: "area" },
       { label: "Can I check by ZIP code?", answer: "Please share your ZIP code in an estimate request so the team can confirm whether your location is within our service area.", next: "booking" },
       { label: "Is the map available?", answer: "The map will be added after the service area is confirmed.", next: "area" },
     ],

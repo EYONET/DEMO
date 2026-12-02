@@ -47,7 +47,7 @@ export default function MobileNavigation({
                 <Link href="/services/car-detailing" onClick={closeMenu}>Car Detailing</Link>
               </div>
             </details>
-            <Link href="/light-and-deep-cleaning" onClick={closeMenu}>Light &amp; Deep Cleaning</Link>
+            <Link href="/light-and-deep-cleaning" onClick={closeMenu}>Standard &amp; Deep Cleaning</Link>
           </div>
         </details>
         {showBeforeAfter && <Link href="/#before-after" onClick={closeMenu}>Before &amp; after</Link>}

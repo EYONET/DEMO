@@ -33,7 +33,7 @@ These defaults allow implementation to start, but should be replaced or explicit
 | Topic | Working assumption | Needs confirmation before launch |
 |---|---|---|
 | Business identity | Crown Cleaning Solutions is the owner-approved brand name. | Confirm the legal entity name and approved logo/assets before legal or operational use. |
-| Location | Owner-approved coverage wording: Aurora and Denver, Colorado; confirm ZIP codes with each inquiry. | Exact ZIP codes/neighborhoods, travel radius, and any additional cities. |
+| Location | Client-approved general coverage wording: Denver and the surrounding metro area; confirm ZIP codes with each inquiry. | Exact ZIP codes/neighborhoods and metro-area boundary. |
 | Language | English. | Additional languages, if any. |
 | Public pricing | No prices displayed on public pages. | Staff discusses prices directly with customers after inquiry. |
 | Satisfaction guarantee | Crown confirms a 100% satisfaction promise: customers should contact Crown within 48 hours if dissatisfied, and Crown will return to touch up the areas of concern. | Confirm contact channel and any exclusions before expanding or qualifying this promise. |
@@ -53,7 +53,7 @@ Do not invent real testimonials, certifications, customer counts, prices, respon
 
 The proposal calls for a responsive website with:
 
-- **Homepage:** clear hero and inquiry CTA; services; service expectations; cleaning approach/about; optional project gallery and before-and-after sections; inquiry process; genuine-review placeholder; confirmed Aurora/Denver coverage; estimate form; and the existing guided FAQ chatbot. Keep project-photo sections hidden until approved Crown project photos are added. Do not display prices or unsupported statistics, testimonials, credentials, or trust claims.
+- **Homepage:** clear hero and inquiry CTA; services; service expectations; cleaning approach/about; optional project gallery and before-and-after sections; inquiry process; genuine-review placeholder; Denver and metro-area coverage with ZIP confirmation; estimate form; and the existing guided FAQ chatbot. Keep project-photo sections hidden until approved Crown project photos are added. Do not display prices or unsupported statistics, testimonials, credentials, or trust claims.
 - **Services:** Commercial Cleaning, Carpet Cleaning, Upholstery Cleaning, Move-in / Move-out Cleaning, Residential Deep Cleaning, Post-Construction Cleaning, and Car Detailing, in the company-provided order. Link directly to each service detail page through a nested All Services menu under Solutions; do not provide a standalone `/services` hub. Light and Deep Cleaning are informational options with a separate homepage section, not inquiry service choices; their scope is based on the client-provided checklist.
 - **Quote and booking system:** custom, multi-step estimate request form.
 - **Company information:** About Us, Addis Ababa service coverage, interactive map, and contact points.
@@ -418,7 +418,7 @@ Features:
 - Search/filter by status, service, and date; pagination for larger lists.
 - Sort by submitted time and show newest first.
 - Detail view with submitted data, contact actions, status selector, internal notes, and history timestamps.
-- Confirm destructive actions such as deletion; restrict deletion to owner/admin and retain according to policy.
+- Confirm destructive actions such as deletion; restrict deletion to admins. Permanent inquiry deletion also removes its associated activity history and cannot be undone from the CMS.
 - Empty, loading, stale-session, and error states.
 - Avoid exposing sensitive record fields to unauthorized UI components or logs.
 
@@ -607,7 +607,7 @@ Application route checks provide clear UX; database RLS is the actual data bound
 | Inquiry list/detail | No select | No select | Select within assigned staff scope |
 | Inquiry insert | Only through validated inquiry path and narrowly constrained insert policy | No extra rights | May insert if needed |
 | Inquiry update/status | No access | No access | Inquiry manager/admin only |
-| Inquiry delete/export | No access | No access | Owner/admin only, with policy and audit |
+| Inquiry delete/export | No access | No access | Admin-only delete, protected by RLS; deletion also cascades to associated history |
 | Public media reads | Published media only | Same | Read |
 | Media upload/delete | No access | No access | Editors/admins per bucket policy |
 | Role management | No access | No access | Admin only |

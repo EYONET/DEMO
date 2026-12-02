@@ -12,18 +12,18 @@ import { getStockServiceImageUrl, type PublishedService } from "@/lib/services";
 
 const residentialServices = [
   {
-    title: "Light Cleaning",
+    title: "Standard Cleaning",
     image: residentialImageOne,
     alt: "A cleaner wiping a bathroom faucet with a cloth",
     description:
-      "When your home needs a lighter refresh, this option can help with everyday upkeep. A typical light clean includes sweeping and mopping, dusting, and cleaning bathrooms, the kitchen, and more. It can be a good fit for homes that receive recurring service.",
+      "When your home needs a refresh, this option can help with everyday upkeep. A typical Standard clean includes sweeping and mopping, dusting, and cleaning bathrooms, the kitchen, and more. It can be a good fit for homes that receive recurring service.",
   },
   {
     title: "Deep Cleaning",
     image: residentialImageTwo,
     alt: "A bright living room with a sofa and large windows",
     description:
-      "For a more thorough clean, deep cleaning covers the areas in a light clean, with added attention to baseboards, windows and window sills, and the interiors of appliances.",
+      "For a more thorough home clean, Deep Cleaning covers the areas in a Standard clean, with added attention to baseboards, windows and window sills, and the interiors of appliances.",
   },
   {
     title: "Move-In / Move-Out Cleaning",
@@ -122,16 +122,15 @@ function ServiceArea({
             <span>closer to you.</span>
           </h2>
           <p>
-            Crown Cleaning Solutions serves Aurora and Denver, Colorado.
-            Share your ZIP code with the team to confirm whether your location
-            is within the service area.
+            Crown Cleaning Solutions serves Denver and the surrounding metro
+            area. Share your ZIP code with the team to confirm whether your
+            location is within the service area.
           </p>
         </div>
         <div className="crown-residential-area-card">
           <span className="crown-residential-area-label">Currently listed</span>
           <ul>
-            <li>Aurora, Colorado</li>
-            <li>Denver, Colorado</li>
+            <li>Denver and the Metro Area, Colorado</li>
             {additionalAreas.map((area) => (
               <li key={area.id}>
                 <span>{area.city}, {area.state}</span>
@@ -177,15 +176,15 @@ export default function ResidentialDeepCleaningPage({
             <p className="crown-eyebrow">Residential cleaning</p>
             <h1>
               Residential Deep Cleaning
-              <span>Aurora &amp; Denver, Colorado</span>
+              <span>Denver &amp; Metro Area</span>
             </h1>
             <p>
               A busy schedule can make it hard to keep up with cleaning. Crown
               is a phone call away, and our experienced cleaners can handle the
-              work while you relax or get on with your day. With an affordable
-              price, keeping your home looking spotless can feel easier. Request
-              a free estimate to discuss the costs for your space, then explore
-              the options below to see what a typical visit may include.
+              work while you relax or get on with your day. Explore Standard,
+              Deep, and move-in / move-out options below to discuss what a
+              visit may include. Send an estimate request and the team will
+              follow up about your space and service needs.
             </p>
             <div className="crown-residential-hero-actions">
               <Link className="crown-button crown-button-primary" href="#residential-services">
@@ -217,9 +216,9 @@ export default function ResidentialDeepCleaningPage({
               </h2>
             </div>
             <p>
-              From a lighter recurring clean to a more detailed deep clean or
-              help around a move, explore the options and discuss what your home
-              needs with Crown.
+              For residential cleaning, compare Standard and Deep options or
+              ask about help around a move. Car detailing has its own Standard
+              and Deep options with a separate vehicle-specific scope.
             </p>
           </div>
           <div className="crown-residential-card-grid">

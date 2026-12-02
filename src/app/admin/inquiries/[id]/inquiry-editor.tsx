@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { updateInquiry } from "@/app/admin/actions";
+import { deleteInquiry, updateInquiry } from "@/app/admin/actions";
+import { ToastResult } from "@/app/admin/cms-feedback";
 import type { InquiryActionState } from "@/lib/inquiry-action-state";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -45,16 +46,38 @@ export default function InquiryEditor({
           defaultValue={staffNotes ?? ""}
         />
       </label>
-      {state.message && (
-        <p
-          className={`form-status${state.success ? "" : " form-error"}`}
-          role={state.success ? "status" : "alert"}
-        >
-          {state.message}
-        </p>
-      )}
+      <ToastResult state={state} />
       <button className="button button-dark" type="submit" disabled={isPending}>
         {isPending ? "Saving…" : "Save changes"}
+      </button>
+    </form>
+  );
+}
+
+export function InquiryDeleteForm({ id }: { id: string }) {
+  const [state, formAction, isPending] = useActionState(
+    deleteInquiry,
+    initialState,
+  );
+
+  return (
+    <form
+      className="inquiry-delete-form"
+      action={formAction}
+      onSubmit={(event) => {
+        if (
+          !window.confirm(
+            "Permanently delete this inquiry and its activity history? This cannot be undone.",
+          )
+        ) {
+          event.preventDefault();
+        }
+      }}
+    >
+      <input type="hidden" name="id" value={id} />
+      <ToastResult state={state} tone="delete" />
+      <button className="button button-danger" type="submit" disabled={isPending}>
+        {isPending ? "Deleting…" : "Delete inquiry"}
       </button>
     </form>
   );

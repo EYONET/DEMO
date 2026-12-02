@@ -29,7 +29,7 @@ export type PublicHomeCopy = {
 };
 
 const defaultHomeCopy: PublicHomeCopy = {
-  eyebrow: "Serving Aurora and Denver, Colorado",
+  eyebrow: "Serving Denver and the Metro Area",
   headline: "The right clean for your space.",
   introduction:
     "Explore Commercial Cleaning, Carpet Cleaning, Upholstery Cleaning, Move-in / Move-out Cleaning, Residential Deep Cleaning, Post-Construction Cleaning, and Car Detailing. Share your request with the team to discuss service details.",
@@ -178,7 +178,8 @@ export async function getPublicHomeCopy(): Promise<PublicHomeCopy> {
 
   return {
     eyebrow:
-      eyebrow === legacyDemoHomeCopy.eyebrow
+      eyebrow === legacyDemoHomeCopy.eyebrow ||
+      eyebrow === "Serving Aurora and Denver, Colorado"
         ? defaultHomeCopy.eyebrow
         : eyebrow ?? defaultHomeCopy.eyebrow,
     headline:

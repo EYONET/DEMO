@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import InquiryEditor from "@/app/admin/inquiries/[id]/inquiry-editor";
-import SignOutButton from "@/app/admin/sign-out-button";
-import { signOutStaff } from "@/app/admin/actions";
+import AdminShell from "@/app/admin/admin-shell";
+import InquiryEditor, { InquiryDeleteForm } from "@/app/admin/inquiries/[id]/inquiry-editor";
 import { requireInquiryStaff } from "@/lib/staff-auth";
 import { z } from "zod";
 
@@ -31,7 +30,7 @@ export default async function InquiryDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { supabase, user } = await requireInquiryStaff();
+  const { supabase, user, role } = await requireInquiryStaff();
   const { id } = await params;
 
   if (!z.uuid().safeParse(id).success) {
@@ -78,17 +77,7 @@ export default async function InquiryDetailPage({
   ].filter((item): item is [string, string] => Boolean(item[1]));
 
   return (
-    <main id="main" className="admin-page">
-      <header className="admin-header">
-        <Link className="brand" href="/">
-          Crown Cleaning Solutions <span className="brand-light">staff</span>
-        </Link>
-        <div className="admin-user">
-          <span>{user.email}</span>
-          <SignOutButton action={signOutStaff} />
-        </div>
-      </header>
-      <section className="admin-content">
+    <AdminShell userEmail={user.email ?? ""} role={role}>
         <Link className="back-link" href="/admin">← Back to inquiries</Link>
         <div className="inquiry-detail-grid">
           <article className="admin-card">
@@ -117,6 +106,9 @@ export default async function InquiryDetailPage({
               status={inquiry.status}
               staffNotes={inquiry.staff_notes}
             />
+            {role === "admin" && (
+              <InquiryDeleteForm id={inquiry.id} />
+            )}
           </aside>
         </div>
         <section className="admin-card inquiry-history">
@@ -140,7 +132,6 @@ export default async function InquiryDetailPage({
             <p>No activity recorded.</p>
           )}
         </section>
-      </section>
-    </main>
+    </AdminShell>
   );
 }

@@ -13,7 +13,7 @@ export default async function SiteFooter() {
             <span>Crown <span className="brand-light">Cleaning Solutions</span></span>
           </Link>
           <p>
-            Service information for Aurora and Denver, with more areas
+            Service information for Denver and the metro area, with more areas
             potentially available. ZIP-code confirmation is required.
           </p>
         </div>
@@ -30,7 +30,7 @@ export default async function SiteFooter() {
         <nav className="crown-footer-column" aria-label="Company information">
           <h2>Company</h2>
           <Link href="/about">About Crown</Link>
-          <Link href="/light-and-deep-cleaning">Light &amp; Deep Cleaning</Link>
+          <Link href="/light-and-deep-cleaning">Standard &amp; Deep Cleaning</Link>
           {homeCopy.galleryEnabled && <Link href="/#gallery">Evidence of Craft</Link>}
           {homeCopy.beforeAfterEnabled && <Link href="/#before-after">Before &amp; after</Link>}
           <Link href="/#testimonials">Customer feedback</Link>

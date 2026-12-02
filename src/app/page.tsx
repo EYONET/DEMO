@@ -32,9 +32,10 @@ export default async function Home() {
     homeCopy.beforeAfterEnabled ? getHomepageBeforeAfterPairs() : Promise.resolve([]),
   ]);
   const serviceLocations = [
-    { city: "Aurora", state: "Colorado" },
-    { city: "Denver", state: "Colorado" },
-    ...activeServiceAreas.map(({ city, state }) => ({ city, state })),
+    { city: "Denver and the Metro Area", state: "Colorado" },
+    ...activeServiceAreas
+      .filter(({ city }) => !["aurora", "denver"].includes(city.trim().toLowerCase()))
+      .map(({ city, state }) => ({ city, state })),
   ].filter(
     (area, index, areas) =>
       areas.findIndex(
@@ -145,9 +146,9 @@ export default async function Home() {
               <p className="crown-eyebrow">02 / About Crown</p>
               <h2>Cleaning that starts<br /><span>with a conversation.</span></h2>
               <p>
-                Crown Cleaning Solutions serves customers in Aurora and Denver,
-                Colorado, with other areas considered after ZIP-code
-                confirmation. The listed services include Commercial Cleaning,
+                Crown Cleaning Solutions serves Denver and the surrounding
+                metro area, with coverage confirmed by ZIP code. The listed
+                services include Commercial Cleaning,
                 Carpet Cleaning, Upholstery Cleaning, Move-in / Move-out
                 Cleaning, Residential Deep Cleaning, Post-Construction
                 Cleaning, and Car Detailing.
@@ -250,12 +251,13 @@ export default async function Home() {
           <div className="crown-container">
             <div className="crown-section-heading crown-standard-heading">
               <div>
-                <p className="crown-eyebrow">{String(cleaningOptionsSectionNumber).padStart(2, "0")} / Light &amp; Deep Cleaning</p>
+                <p className="crown-eyebrow">{String(cleaningOptionsSectionNumber).padStart(2, "0")} / Standard &amp; Deep Cleaning</p>
                 <h2>Choose the clean<br /><span>that fits your routine.</span></h2>
               </div>
               <p>
-                Two customizable cleaning options, with a clear checklist of
-                what each includes.
+                Standard and Deep options are available for residential
+                cleaning and car detailing. The task scope differs by service;
+                the checklist is for home cleaning.
               </p>
             </div>
 
@@ -263,10 +265,10 @@ export default async function Home() {
               <article className="crown-cleaning-option">
                 <div className="crown-cleaning-option-header">
                   <span className="crown-cleaning-option-number">01</span>
-                  <span className="crown-cleaning-option-label">Light Cleaning</span>
+                  <span className="crown-cleaning-option-label">Standard Cleaning</span>
                 </div>
-                <h3>Made for regular upkeep</h3>
-                <p>Recommended for recurring cleanings.</p>
+                <h3>A practical starting point</h3>
+                <p>Recommended for recurring residential cleanings; ask the team about vehicle-care scope.</p>
                 <span className="crown-cleaning-recommendation">Customizable to your needs</span>
               </article>
               <article className="crown-cleaning-option crown-cleaning-option-deep">
@@ -275,13 +277,16 @@ export default async function Home() {
                   <span className="crown-cleaning-option-label">Deep Cleaning</span>
                 </div>
                 <h3>A more detailed clean</h3>
-                <p>Recommended for move-out services or when you want a more thorough clean.</p>
-                <span className="crown-cleaning-recommendation">Includes the Light Cleaning tasks plus additional detail.</span>
+                <p>Recommended for residential move-out services or when you want a more thorough clean.</p>
+                <span className="crown-cleaning-recommendation">For homes, adds detail beyond Standard; car scope is confirmed separately.</span>
               </article>
             </div>
             <div className="crown-cleaning-more">
               <Link className="crown-button crown-button-primary" href="/light-and-deep-cleaning">
-                Read more <span aria-hidden="true">↗</span>
+                Residential checklist <span aria-hidden="true">↗</span>
+              </Link>
+              <Link className="crown-button crown-button-secondary" href="/services/car-detailing">
+                Car detailing options <span aria-hidden="true">↗</span>
               </Link>
             </div>
           </div>
@@ -323,11 +328,11 @@ export default async function Home() {
           <div className="crown-container crown-coverage-grid">
             <div>
               <p className="crown-eyebrow">{String(processSectionNumber + 1).padStart(2, "0")} / Service area</p>
-              <h2>Serving Aurora<br /><span>and Denver.</span></h2>
+              <h2>Serving Denver<br /><span>and the Metro Area.</span></h2>
               <p>
-                Crown serves Aurora and Denver, Colorado. Please share your ZIP
-                code so the team can confirm whether your location is within
-                the service area.
+                Crown serves Denver and the surrounding metro area. Please
+                share your ZIP code so the team can confirm whether your
+                location is within the service area.
               </p>
             </div>
             <div className="crown-city-list" aria-label="Service areas listed by Crown">
@@ -388,7 +393,7 @@ export default async function Home() {
                 )}
                 <div>
                   <dt>Service area</dt>
-                  <dd>Aurora and Denver, Colorado. ZIP-code confirmation required.</dd>
+                  <dd>Denver and the surrounding metro area. ZIP-code confirmation required.</dd>
                 </div>
               </dl>
             </div>

@@ -586,15 +586,34 @@ export async function saveFaqOption(
   return { success: true, message: "FAQ choice saved." };
 }
 
-export async function deleteFaqOption(formData: FormData) {
+export async function deleteFaqOption(
+  _previousState: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
   const id = value(formData, "id");
-  if (!z.uuid().safeParse(id).success) throw new Error("Invalid FAQ choice.");
+  if (!z.uuid().safeParse(id).success) {
+    return { message: "This FAQ choice could not be identified. Refresh and try again." };
+  }
   const { supabase, role } = await requireContentStaff();
-  if (role !== "admin") throw new Error("Only administrators can delete FAQ choices.");
-  const { error } = await supabase.from("faq_options").delete().eq("id", id);
-  if (error) throw new Error("Unable to delete FAQ choice.", { cause: error });
+  if (role !== "admin") {
+    return { message: "Only administrators can delete FAQ choices." };
+  }
+  const { data: deleted, error } = await supabase
+    .from("faq_options")
+    .delete()
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
+  if (error) {
+    console.error("Unable to delete FAQ choice.", { code: error.code });
+    return { message: "Unable to delete this FAQ choice. Please try again." };
+  }
+  if (!deleted) {
+    return { message: "This FAQ choice is unavailable or has already been removed." };
+  }
   revalidatePath("/");
   revalidatePath("/admin/content");
+  return { success: true, message: "FAQ choice deleted." };
 }
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;

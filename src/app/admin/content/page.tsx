@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import SignOutButton from "@/app/admin/sign-out-button";
-import { signOutStaff } from "@/app/admin/actions";
+import AdminShell from "@/app/admin/admin-shell";
 import {
   ContactSettingsForm,
   FaqNodeForm,
@@ -31,15 +30,13 @@ export default async function ContentManagementPage({
   const deletionNotice =
     notice === "service-deleted"
       ? {
-          message:
-            "Service permanently deleted. Existing inquiries retain their saved service name, but are no longer linked to this service.",
-          warning: false,
+            message: "Service permanently deleted. Existing inquiries retain the saved service name.",
+            tone: "delete" as const,
         }
       : notice === "service-image-cleanup"
         ? {
-            message:
-              "Service deleted, but its image could not be removed. Ask the administrator to clean it up in Supabase Storage.",
-            warning: true,
+              message: "Service deleted, but its image could not be removed. Ask the administrator to clean it up in Supabase Storage.",
+              tone: "error" as const,
           }
         : null;
 
@@ -76,18 +73,12 @@ export default async function ContentManagementPage({
   if (beforeAfterError) throw new Error("Unable to load homepage before-and-after photos.", { cause: beforeAfterError });
 
   return (
-    <main id="main" className="admin-page">
-      <header className="admin-header">
-        <Link className="brand" href="/">
-          Crown Cleaning Solutions <span className="brand-light">staff</span>
-        </Link>
-        <div className="admin-user">
-          <span>{user.email} · {role.replace("_", " ")}</span>
-          {role !== "content_editor" && <Link className="button button-small button-outline" href="/admin">Inquiries</Link>}
-          <SignOutButton action={signOutStaff} />
-        </div>
-      </header>
-      <section className="admin-content cms-page">
+    <AdminShell
+      userEmail={user.email ?? ""}
+      role={role}
+      toast={deletionNotice ?? undefined}
+    >
+      <div className="cms-page">
         <div className="admin-title-row">
           <div>
             <div className="eyebrow">Staff workspace</div>
@@ -96,19 +87,11 @@ export default async function ContentManagementPage({
           </div>
           <Link className="button button-small button-outline" href="/" target="_blank">View website ↗</Link>
         </div>
-        {deletionNotice && (
-          <p
-            className={`cms-action-notice${deletionNotice.warning ? " cms-action-notice-warning" : ""}`}
-            role={deletionNotice.warning ? "alert" : "status"}
-          >
-            {deletionNotice.message}
-          </p>
-        )}
 
         <section className="cms-section" id="services">
           <div className="cms-section-heading">
             <div><span className="eyebrow">Public service pages</span><h2>Services</h2></div>
-            <p>The six company-provided service categories are available below. Draft services stay private; publishing makes service details visible on the site.</p>
+            <p>The seven company-provided service categories are available below. Draft services stay private; publishing makes service details visible on the site.</p>
           </div>
           <div className="cms-grid">
             {services.map((service) => (
@@ -256,7 +239,7 @@ export default async function ContentManagementPage({
             <p>Backup schedules and recovery guarantees depend on the current Supabase project plan and owner configuration. Confirm these in the Supabase dashboard; this app does not independently create or verify backups.</p>
           </article>
         </section>
-      </section>
-    </main>
+      </div>
+    </AdminShell>
   );
 }
