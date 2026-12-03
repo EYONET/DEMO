@@ -364,8 +364,7 @@ export default function InquiryForm({
       <p className="form-privacy">
         We use these details to respond to your request. Your submission is
         visible to authorized staff; please don’t include sensitive
-        information. This development preview uses test data only. Privacy and
-        retention terms need business approval before launch.
+        information.
       </p>
     </div>
   );
