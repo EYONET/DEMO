@@ -63,6 +63,13 @@ Deployment approval requires the business owner to accept operational ownership 
    ```
 
    Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to those dashboard values. Do not use a secret/service-role key in either variable, and never paste credentials into chat.
+   The example file also includes Cloudflare's published Turnstile test keys for
+   local use. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, server-only
+   `TURNSTILE_SECRET_KEY`, and comma-separated `TURNSTILE_HOSTNAMES`; for the
+   local test keys, use `localhost,127.0.0.1`. Replace both keys with the site's
+   Cloudflare Turnstile keys in hosted environments, and set the allowlist to
+   the exact production hostnames only. Production allowlists must not contain
+   `localhost` or `127.0.0.1`.
 3. Confirm that `.env.local` is ignored by Git:
 
    ```powershell

@@ -1,11 +1,32 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import Script from "next/script";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { submitInquiry } from "@/app/actions";
 import type { InquiryActionState } from "@/lib/inquiry-action-state";
 import type { PublishedService } from "@/lib/services";
 
 const initialState: InquiryActionState = {};
+const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
+
+type TurnstileOptions = {
+  sitekey: string;
+  action: "inquiry";
+  size: "flexible";
+  callback: (token: string) => void;
+  "error-callback": () => void;
+  "expired-callback": () => void;
+};
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (container: HTMLElement, options: TurnstileOptions) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId: string) => void;
+    };
+  }
+}
 
 type InquiryFormValues = {
   customer_name: string;
@@ -54,6 +75,72 @@ export default function InquiryForm({
     submitInquiry,
     initialState,
   );
+  const [turnstileReady, setTurnstileReady] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileMessage, setTurnstileMessage] = useState("");
+  const turnstileContainer = useRef<HTMLDivElement>(null);
+  const turnstileWidgetId = useRef<string | null>(null);
+  const wasPending = useRef(false);
+
+  useEffect(() => {
+    const turnstile = window.turnstile;
+    const container = turnstileContainer.current;
+    if (
+      !turnstileReady ||
+      !turnstileSiteKey ||
+      !turnstile ||
+      !container ||
+      turnstileWidgetId.current
+    ) {
+      return;
+    }
+
+    try {
+      turnstileWidgetId.current = turnstile.render(container, {
+        sitekey: turnstileSiteKey,
+        action: "inquiry",
+        size: "flexible",
+        callback: (token) => {
+          setTurnstileToken(token);
+          setTurnstileMessage("");
+        },
+        "error-callback": () => {
+          setTurnstileToken("");
+          setTurnstileMessage(
+            "The security check could not be completed. Please try again.",
+          );
+        },
+        "expired-callback": () => {
+          setTurnstileToken("");
+          setTurnstileMessage("The security check expired. Please try again.");
+        },
+      });
+    } catch {
+      setTurnstileToken("");
+      setTurnstileMessage(
+        "The security check could not be loaded. Please try again later.",
+      );
+    }
+
+    return () => {
+      const widgetId = turnstileWidgetId.current;
+      if (widgetId && window.turnstile) {
+        window.turnstile.remove(widgetId);
+        turnstileWidgetId.current = null;
+      }
+    };
+  }, [turnstileReady]);
+
+  useEffect(() => {
+    if (wasPending.current && !isPending) {
+      setTurnstileToken("");
+      setTurnstileMessage("");
+      if (turnstileWidgetId.current && window.turnstile) {
+        window.turnstile.reset(turnstileWidgetId.current);
+      }
+    }
+    wasPending.current = isPending;
+  }, [isPending]);
 
   function updateField<Field extends keyof InquiryFormValues>(
     field: Field,
@@ -343,10 +430,48 @@ export default function InquiryForm({
             onChange={(event) => updateField("website", event.currentTarget.value)}
           />
         </label>
+        <input
+          type="hidden"
+          name="turnstile_token"
+          value={turnstileToken}
+        />
+        <div className="turnstile-field">
+          <div
+            ref={turnstileContainer}
+            className="turnstile-widget"
+            data-action="inquiry"
+          />
+          {!turnstileSiteKey ? (
+            <p className="form-status form-error" role="alert">
+              The security check is unavailable. Please try again later.
+            </p>
+          ) : turnstileMessage ? (
+            <p className="form-status form-error" role="alert">
+              {turnstileMessage}
+            </p>
+          ) : !turnstileToken ? (
+            <p className="form-status" role="status">
+              Complete the security check to send your request.
+            </p>
+          ) : null}
+        </div>
+        {turnstileSiteKey && (
+          <Script
+            src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+            strategy="afterInteractive"
+            onReady={() => setTurnstileReady(true)}
+            onError={() => {
+              setTurnstileToken("");
+              setTurnstileMessage(
+                "The security check could not be loaded. Please try again later.",
+              );
+            }}
+          />
+        )}
         <button
           className="button button-dark submit-button"
           type="submit"
-          disabled={isPending}
+          disabled={isPending || !turnstileToken || !turnstileSiteKey}
         >
           {isPending ? "Sending request…" : "Send estimate request"}
           {!isPending && <span aria-hidden="true"> ↗</span>}

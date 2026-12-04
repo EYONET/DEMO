@@ -184,6 +184,8 @@ h2 { margin: 13px 0 0; font-size: clamp(38px, 4.4vw, 54px); line-height: 1.16; f
 .form-status { margin: 10px 0 0; color: var(--green-dark); text-align: center; font-size: 12px; font-weight: 600; line-height: 1.6; }.quote-form .form-status { font-size: 14px; }.form-error { color: #a3362e; }
 .field-error { display: block; margin-top: 5px; color: #a3362e; font-size: 13px; font-weight: 500; }.quote-form [aria-invalid="true"] { border-color: #a3362e; }
 .honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.turnstile-field { min-width: 0; margin: 4px 0 14px; }
+.turnstile-widget { max-width: 100%; min-width: 0; overflow-x: auto; }
 
 .about-band { padding: 54px 0; color: white; background: var(--green-dark); }
 .about-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }

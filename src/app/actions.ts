@@ -7,6 +7,7 @@ import {
   moveCleaningInquiryDetailsSchema,
 } from "@/lib/inquiry-validation";
 import { createClient } from "@/lib/supabase/server";
+import { checkInquiryProtection } from "@/lib/turnstile";
 
 function getTextField(formData: FormData, name: string) {
   const value = formData.get(name);
@@ -17,9 +18,16 @@ export async function submitInquiry(
   _previousState: InquiryActionState,
   formData: FormData,
 ): Promise<InquiryActionState> {
-  if (getTextField(formData, "website").trim()) {
+  const protection = await checkInquiryProtection(formData);
+  if (protection === "honeypot") {
     return {
       message: "We couldn't submit your request. Please refresh the page and try again.",
+    };
+  }
+
+  if (protection === "captcha") {
+    return {
+      message: "Please complete the security check and try again.",
     };
   }
 
