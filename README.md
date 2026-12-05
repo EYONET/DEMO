@@ -70,6 +70,14 @@ Deployment approval requires the business owner to accept operational ownership 
    Cloudflare Turnstile keys in hosted environments, and set the allowlist to
    the exact production hostnames only. Production allowlists must not contain
    `localhost` or `127.0.0.1`.
+   To enable staff inquiry email, configure server-only `RESEND_API_KEY`,
+   `INQUIRY_EMAIL_FROM`, comma-separated `INQUIRY_EMAIL_TO`, and `SITE_URL`.
+   `SITE_URL` is the canonical site origin used to build the admin inquiry
+   link. Before verifying a sending domain, Resend only delivers messages sent
+   from `onboarding@resend.dev` to the Resend account owner's address. For
+   production delivery, verify a domain in Resend and use a sender address on
+   that verified domain. The implementation uses Resend's
+   [Send Email API](https://resend.com/docs/api-reference/emails/send-email).
 3. Confirm that `.env.local` is ignored by Git:
 
    ```powershell

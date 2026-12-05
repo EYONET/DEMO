@@ -8,6 +8,7 @@ import {
 } from "@/lib/inquiry-validation";
 import { createClient } from "@/lib/supabase/server";
 import { checkInquiryProtection } from "@/lib/turnstile";
+import { sendInquiryNotification } from "@/lib/inquiry-notification";
 
 function getTextField(formData: FormData, name: string) {
   const value = formData.get(name);
@@ -54,11 +55,12 @@ export async function submitInquiry(
   const supabase = await createClient();
   const serviceId = result.data.service_id || null;
   let serviceSlug: string | null = null;
+  let serviceName = "Not specified";
 
   if (serviceId) {
     const { data: service, error: serviceError } = await supabase
       .from("services")
-      .select("id, slug")
+      .select("id, slug, title")
       .eq("id", serviceId)
       .eq("status", "published")
       .maybeSingle();
@@ -82,6 +84,7 @@ export async function submitInquiry(
     }
 
     serviceSlug = service.slug;
+    serviceName = service.title;
   }
 
   if (serviceSlug === "move-in-move-out-cleaning") {
@@ -136,6 +139,16 @@ export async function submitInquiry(
         "We couldn't save your request right now. Please try again later.",
     };
   }
+
+  await sendInquiryNotification({
+    status: "saved",
+    inquiry: {
+      createdAt: new Date().toISOString(),
+      customerName: result.data.customer_name,
+      serviceName,
+      postalCode: result.data.postal_code,
+    },
+  });
 
   return {
     success: true,
