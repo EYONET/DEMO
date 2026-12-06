@@ -1472,3 +1472,53 @@ h2 { margin: 13px 0 0; font-size: clamp(38px, 4.4vw, 54px); line-height: 1.16; f
     margin-left: auto;
   }
 }
+/* ---- Standard & Deep checklist: fit phone screens without side-scrolling ----
+   Append at the END of src/app/globals.css (it must come after the existing
+   .crown-cleaning-table rules). */
+@media (max-width: 640px) {
+  .crown-cleaning-table-scroll {
+    overflow-x: visible;
+  }
+
+  .crown-cleaning-table {
+    min-width: 0;
+    table-layout: fixed;
+    font-size: 13px;
+  }
+
+  .crown-cleaning-table th,
+  .crown-cleaning-table td {
+    padding: 9px 8px;
+  }
+
+  .crown-cleaning-table thead th:not(:first-child),
+  .crown-cleaning-table td {
+    width: 74px;
+  }
+
+  .crown-cleaning-table thead th {
+    font-size: 9px;
+    letter-spacing: 0.03em;
+    overflow-wrap: anywhere;
+  }
+
+  .crown-cleaning-table tbody tr:not(.crown-cleaning-table-group) th {
+    padding-left: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .crown-cleaning-table .crown-cleaning-table-group th {
+    letter-spacing: 0.03em;
+  }
+}
+
+@media (max-width: 360px) {
+  .crown-cleaning-table thead th:not(:first-child),
+  .crown-cleaning-table td {
+    width: 62px;
+  }
+
+  .crown-cleaning-table thead th {
+    font-size: 8px;
+  }
+}
