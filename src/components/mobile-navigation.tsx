@@ -1,7 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FocusEvent, KeyboardEvent, MouseEvent } from "react";
+
+// The full desktop menu is shown above 1200px (see globals.css).
+const HOVER_QUERY = "(min-width: 1201px) and (hover: hover)";
+const HOVER_CLOSE_DELAY_MS = 180;
+
+function canHover() {
+  return typeof window !== "undefined" && window.matchMedia(HOVER_QUERY).matches;
+}
 
 export default function MobileNavigation({
   showBeforeAfter,
@@ -9,9 +18,72 @@ export default function MobileNavigation({
   showBeforeAfter: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [solutionsOpen, setSolutionsOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const solutionsTimer = useRef<number | undefined>(undefined);
+  const servicesTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(solutionsTimer.current);
+      window.clearTimeout(servicesTimer.current);
+    };
+  }, []);
 
   function closeMenu() {
     setIsOpen(false);
+    setSolutionsOpen(false);
+    setServicesOpen(false);
+  }
+
+  // Hover opens the dropdowns on desktop with a mouse; leaving closes them
+  // after a short delay so the menu doesn't flicker.
+  function hoverOpen(
+    timer: { current: number | undefined },
+    setOpen: (open: boolean) => void,
+  ) {
+    if (!canHover()) return;
+    window.clearTimeout(timer.current);
+    setOpen(true);
+  }
+
+  function hoverClose(
+    timer: { current: number | undefined },
+    setOpen: (open: boolean) => void,
+    alsoClose?: () => void,
+  ) {
+    if (!canHover()) return;
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      setOpen(false);
+      alsoClose?.();
+    }, HOVER_CLOSE_DELAY_MS);
+  }
+
+  // Click/tap and keyboard (Enter/Space) still work. With a mouse on desktop
+  // the menu is already open from hovering, so a click keeps it open.
+  function summaryClick(
+    event: MouseEvent<HTMLElement>,
+    setOpen: (update: (open: boolean) => boolean) => void,
+  ) {
+    event.preventDefault();
+    if (canHover()) setOpen(() => true);
+    else setOpen((open) => !open);
+  }
+
+  function closeOnEscape(event: KeyboardEvent<HTMLElement>) {
+    if (event.key !== "Escape") return;
+    setServicesOpen(false);
+    setSolutionsOpen(false);
+    event.currentTarget.querySelector<HTMLElement>("summary")?.focus();
+  }
+
+  function closeWhenFocusLeaves(event: FocusEvent<HTMLElement>) {
+    if (!canHover()) return;
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setSolutionsOpen(false);
+      setServicesOpen(false);
+    }
   }
 
   return (
@@ -32,11 +104,25 @@ export default function MobileNavigation({
         id="primary-nav"
         aria-label="Main navigation"
       >
-        <details className="nav-dropdown">
-          <summary>Solutions</summary>
+        <details
+          className="nav-dropdown"
+          open={solutionsOpen}
+          onMouseEnter={() => hoverOpen(solutionsTimer, setSolutionsOpen)}
+          onMouseLeave={() =>
+            hoverClose(solutionsTimer, setSolutionsOpen, () => setServicesOpen(false))
+          }
+          onKeyDown={closeOnEscape}
+          onBlur={closeWhenFocusLeaves}
+        >
+          <summary onClick={(event) => summaryClick(event, setSolutionsOpen)}>Solutions</summary>
           <div className="nav-dropdown-menu">
-            <details className="nav-subdropdown">
-              <summary>All Services</summary>
+            <details
+              className="nav-subdropdown"
+              open={servicesOpen}
+              onMouseEnter={() => hoverOpen(servicesTimer, setServicesOpen)}
+              onMouseLeave={() => hoverClose(servicesTimer, setServicesOpen)}
+            >
+              <summary onClick={(event) => summaryClick(event, setServicesOpen)}>All Services</summary>
               <div className="nav-submenu">
                 <Link href="/services/commercial-cleaning" onClick={closeMenu}>Commercial Cleaning</Link>
                 <Link href="/services/carpet-cleaning" onClick={closeMenu}>Carpet Cleaning</Link>

@@ -1522,3 +1522,16 @@ h2 { margin: 13px 0 0; font-size: clamp(38px, 4.4vw, 54px); line-height: 1.16; f
     font-size: 8px;
   }
 }
+/* ---- Desktop hover dropdowns — append at the END of src/app/globals.css ---- */
+@media (min-width: 1201px) {
+  /* Invisible bridge so the menu stays open while the mouse crosses the gap
+     between "Solutions" and the dropdown. */
+  .crown-site .nav-dropdown-menu::before {
+    position: absolute;
+    top: -20px;
+    right: 0;
+    left: 0;
+    height: 20px;
+    content: "";
+  }
+}
