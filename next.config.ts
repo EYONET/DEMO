@@ -35,6 +35,15 @@ const nextConfig: NextConfig = {
       ...(supabaseImagePattern ? [supabaseImagePattern] : []),
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: "/about",
+        destination: "/#about",
+        permanent: true,
+      },
+    ];
+  },
   experimental: {
     agentUpgrade: "security",
     serverActions: {

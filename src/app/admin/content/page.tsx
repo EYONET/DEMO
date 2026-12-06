@@ -6,17 +6,23 @@ import {
   FaqNodeForm,
   HomepageBeforeAfterPairForm,
   HomepageGalleryImageForm,
+  HomepageAboutImageSettingsForm,
   HomepageHeroImageSettingsForm,
+  HomeAboutCopySettingsForm,
   HomeCopySettingsForm,
+  LightDeepPageForm,
   NewFaqNodeForm,
   ServiceAreaForm,
   ServiceForm,
 } from "@/app/admin/content/cms-forms";
 import {
   getPublicContactDetails,
+  getPublicHomeAbout,
   getPublicHomeCopy,
   getPublicHomeHero,
+  getPublicLightDeepPage,
 } from "@/lib/site-content";
+import { DEFAULT_HOMEPAGE_ABOUT_IMAGE_URL } from "@/lib/homepage-about";
 import { DEFAULT_HOMEPAGE_HERO_IMAGE_URL } from "@/lib/homepage-hero";
 import { getHomepageImageUrl } from "@/lib/homepage-media";
 import { requireContentStaff } from "@/lib/staff-auth";
@@ -57,6 +63,8 @@ export default async function ContentManagementPage({
     contact,
     homeCopy,
     homeHero,
+    homeAbout,
+    lightDeepPage,
   ] = await Promise.all([
     supabase
       .from("services")
@@ -71,6 +79,8 @@ export default async function ContentManagementPage({
     getPublicContactDetails(),
     getPublicHomeCopy(),
     getPublicHomeHero(),
+    getPublicHomeAbout(),
+    getPublicLightDeepPage(),
   ]);
 
   if (serviceError) throw new Error("Unable to load editable services.", { cause: serviceError });
@@ -121,7 +131,7 @@ export default async function ContentManagementPage({
         <section className="cms-section" id="homepage">
           <div className="cms-section-heading">
             <div><span className="eyebrow">Homepage</span><h2>Homepage settings</h2></div>
-            <p>Update the landing-page hero image and copy, and control optional project photo sections.</p>
+            <p>Update the landing-page hero and About Crown copy and images, and control optional project photo sections.</p>
           </div>
           <div className="cms-grid">
             <article className="cms-card">
@@ -139,7 +149,36 @@ export default async function ContentManagementPage({
               <div className="cms-card-heading"><h3>Hero copy &amp; sections</h3></div>
               <HomeCopySettingsForm {...homeCopy} />
             </article>
+            <article className="cms-card">
+              <div className="cms-card-heading"><h3>About Crown image</h3></div>
+              <HomepageAboutImageSettingsForm
+                about={homeAbout}
+                imageUrl={
+                  homeAbout.imagePath
+                    ? getHomepageImageUrl(homeAbout.imagePath)
+                    : DEFAULT_HOMEPAGE_ABOUT_IMAGE_URL
+                }
+              />
+            </article>
+            <article className="cms-card cms-narrow">
+              <div className="cms-card-heading"><h3>About Crown copy</h3></div>
+              <HomeAboutCopySettingsForm
+                eyebrow={homeAbout.eyebrow}
+                headline={homeAbout.headline}
+                body={homeAbout.body}
+              />
+            </article>
           </div>
+        </section>
+
+        <section className="cms-section" id="standard-deep-page">
+          <div className="cms-section-heading">
+            <div><span className="eyebrow">Public page</span><h2>Standard &amp; Deep Cleaning page</h2></div>
+            <p>Edit the heading text, the home cleaning checklist, add-ons, and the car detailing note shown on the Standard and Deep Cleaning page.</p>
+          </div>
+          <article className="cms-card">
+            <LightDeepPageForm settings={lightDeepPage} />
+          </article>
         </section>
 
         <section className="cms-section" id="contact">

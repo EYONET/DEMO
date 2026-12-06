@@ -3,6 +3,8 @@ import Link from "next/link";
 import CleaningOptionsDetails from "@/components/cleaning-options-details";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
+import { LIGHT_DEEP_CTA_HREF } from "@/lib/light-deep-page";
+import { getPublicLightDeepPage } from "@/lib/site-content";
 
 export const metadata: Metadata = {
   title: "Standard and Deep Cleaning | Crown Cleaning Solutions",
@@ -10,7 +12,10 @@ export const metadata: Metadata = {
     "Review Standard and Deep Cleaning options for residential cleaning and car detailing, including the residential checklist and add-ons.",
 };
 
-export default function CleaningOptionsPage() {
+export default async function CleaningOptionsPage() {
+  const settings = await getPublicLightDeepPage();
+  const { hero, cta } = settings;
+
   return (
     <div className="crown-site">
       <SiteHeader />
@@ -20,23 +25,18 @@ export default function CleaningOptionsPage() {
             <Link className="back-link" href="/#cleaning-options">
               ← Back to home
             </Link>
-            <div className="eyebrow"><span className="eyebrow-dot" /> Cleaning options</div>
-            <h1>Standard and Deep<br /><span>Cleaning.</span></h1>
-            <p className="page-lead">
-              Standard and Deep options are available for residential cleaning
-              and car detailing. The checklist and add-ons on this page apply
-              to residential cleaning only; vehicle tasks are discussed
-              separately with the team.
-            </p>
+            <div className="eyebrow"><span className="eyebrow-dot" /> {hero.eyebrow}</div>
+            <h1>{hero.titleLead}<br /><span>{hero.titleAccent}</span></h1>
+            <p className="page-lead">{hero.intro}</p>
           </div>
         </section>
         <section className="crown-section crown-cleaning-details-section">
           <div className="crown-container">
-            <CleaningOptionsDetails />
+            <CleaningOptionsDetails settings={settings} />
             <div className="page-cta">
-              <p>Have questions about residential Standard or Deep Cleaning?</p>
-              <Link className="button button-dark" href="/#quote">
-                Request an estimate <span aria-hidden="true">↗</span>
+              <p>{cta.text}</p>
+              <Link className="button button-dark" href={LIGHT_DEEP_CTA_HREF}>
+                {cta.buttonLabel} <span aria-hidden="true">↗</span>
               </Link>
             </div>
           </div>

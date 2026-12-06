@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { shouldRedirectUnauthenticatedAdminPath } from "@/lib/admin-path";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -55,8 +56,7 @@ export async function proxy(request: NextRequest) {
 
   if (
     !hasValidUser &&
-    request.nextUrl.pathname.startsWith("/admin/") &&
-    request.nextUrl.pathname !== "/admin/login"
+    shouldRedirectUnauthenticatedAdminPath(request.nextUrl.pathname)
   ) {
     const loginUrl = new URL("/admin/login", request.url);
     return NextResponse.redirect(loginUrl);

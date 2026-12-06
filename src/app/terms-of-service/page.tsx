@@ -19,7 +19,7 @@ export default function TermsOfServicePage() {
             <Link className="back-link" href="/">← Back to home</Link>
             <div className="eyebrow"><span className="eyebrow-dot" /> Legal information</div>
             <h1>Terms of<br /><span>Service.</span></h1>
-            <p className="page-lead">Last updated November 5, 2026</p>
+            <p className="page-lead">Last updated December 6, 2026</p>
           </div>
         </section>
         <article className="crown-legal-content">
@@ -33,7 +33,7 @@ export default function TermsOfServicePage() {
           <section>
             <h2>Services and service area</h2>
             <p>
-              Crown lists Commercial Cleaning, Carpet Cleaning, Upholstery
+              Crown offers Commercial Cleaning, Carpet Cleaning, Upholstery
               Cleaning, Move-in / Move-out Cleaning, Residential Deep Cleaning,
               Post-Construction Cleaning, and Car Detailing. Standard and Deep
               options are described for residential cleaning and car detailing.

@@ -1,8 +1,12 @@
 import Link from "next/link";
-import { getPublicHomeCopy } from "@/lib/site-content";
+import ContactStrip from "@/components/contact-strip";
+import { getPublicContactDetails, getPublicHomeCopy } from "@/lib/site-content";
 
 export default async function SiteFooter() {
-  const homeCopy = await getPublicHomeCopy();
+  const [homeCopy, contact] = await Promise.all([
+    getPublicHomeCopy(),
+    getPublicContactDetails(),
+  ]);
 
   return (
     <footer className="site-footer crown-footer">
@@ -16,6 +20,7 @@ export default async function SiteFooter() {
             Service information for Denver and the metro area. ZIP-code
             confirmation is required.
           </p>
+          <ContactStrip contact={contact} variant="footer" />
         </div>
         <nav className="crown-footer-column" aria-label="Cleaning services">
           <h2>Services</h2>
@@ -29,7 +34,7 @@ export default async function SiteFooter() {
         </nav>
         <nav className="crown-footer-column" aria-label="Company information">
           <h2>Company</h2>
-          <Link href="/about">About Crown</Link>
+          <Link href="/#about">About Crown</Link>
           <Link href="/light-and-deep-cleaning">Standard &amp; Deep Cleaning</Link>
           {homeCopy.galleryEnabled && <Link href="/#gallery">Evidence of Craft</Link>}
           {homeCopy.beforeAfterEnabled && <Link href="/#before-after">Before &amp; after</Link>}
@@ -37,7 +42,7 @@ export default async function SiteFooter() {
         </nav>
         <nav className="crown-footer-column" aria-label="Customer inquiries">
           <h2>Inquiries</h2>
-          <Link href="/#coverage">Service area</Link>
+          <Link href="/#service-area">Service area</Link>
           <Link href="/#protocol">How It Works</Link>
           <Link href="/contact">Contact</Link>
           <Link className="crown-footer-cta" href="/#quote">
@@ -47,8 +52,8 @@ export default async function SiteFooter() {
       </div>
       <div className="crown-container crown-footer-bottom">
         <span>© {new Date().getFullYear()} Crown Cleaning Solutions</span>
-                  <Link href="/privacy-policy">Privacy Policy</Link>
-          <Link href="/terms-of-service">Terms of Service</Link>
+        <Link href="/privacy-policy">Privacy Policy</Link>
+        <Link href="/terms-of-service">Terms of Service</Link>
         <span>Estimate requests require team follow-up and are not confirmed appointments.</span>
       </div>
     </footer>

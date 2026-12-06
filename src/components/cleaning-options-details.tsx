@@ -1,17 +1,41 @@
 import Link from "next/link";
+import {
+  LIGHT_DEEP_VEHICLE_HREF,
+  type LightDeepPageSettings,
+} from "@/lib/light-deep-page";
 
-export default function CleaningOptionsDetails() {
+function TickCell({ included }: { included: boolean }) {
+  return (
+    <td>
+      {included ? (
+        <span aria-label="Included">✓</span>
+      ) : (
+        <span aria-label="Not included">—</span>
+      )}
+    </td>
+  );
+}
+
+export default function CleaningOptionsDetails({
+  settings,
+}: {
+  settings: LightDeepPageSettings;
+}) {
+  const { suppliesNote, checklist, addons, vehicleNote } = settings;
+
   return (
     <>
-      <p className="crown-supplies-note">
-        <span aria-hidden="true">✦</span>
-        For residential Standard and Deep Cleaning, Crown brings its own cleaning supplies.
-      </p>
+      {suppliesNote && (
+        <p className="crown-supplies-note">
+          <span aria-hidden="true">✦</span>
+          {suppliesNote}
+        </p>
+      )}
 
       <div className="crown-cleaning-includes">
         <div>
-          <span className="crown-cleaning-includes-label">Residential cleaning only</span>
-          <h2>Home cleaning checklist</h2>
+          <span className="crown-cleaning-includes-label">{checklist.eyebrow}</span>
+          <h2>{checklist.heading}</h2>
         </div>
         <div
           className="crown-cleaning-table-scroll"
@@ -26,65 +50,61 @@ export default function CleaningOptionsDetails() {
             <thead>
               <tr>
                 <th scope="col">Service</th>
-                <th scope="col">Standard Cleaning</th>
-                <th scope="col">Deep Cleaning</th>
+                <th scope="col">{checklist.standardLabel}</th>
+                <th scope="col">{checklist.deepLabel}</th>
               </tr>
             </thead>
             <tbody>
-              <tr className="crown-cleaning-table-group"><th scope="rowgroup" colSpan={3}>Bathroom area</th></tr>
-              <tr><th scope="row">Bath and shower</th><td><span aria-label="Included">✓</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Toilet</th><td><span aria-label="Included">✓</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Sinks</th><td><span aria-label="Included">✓</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Mirror</th><td><span aria-label="Included">✓</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Vacuum all carpeted areas</th><td><span aria-label="Included">✓</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Take out trash and replace liners</th><td><span aria-label="Included">✓</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr className="crown-cleaning-table-group"><th scope="rowgroup" colSpan={3}>Dust all areas</th></tr>
-              <tr><th scope="row">Furniture surfaces</th><td><span aria-label="Included">✓</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Light fixtures</th><td><span aria-label="Included">✓</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Ceiling fans</th><td><span aria-label="Included">✓</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Sweeping</th><td><span aria-label="Included">✓</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Mopping</th><td><span aria-label="Included">✓</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr className="crown-cleaning-table-group"><th scope="rowgroup" colSpan={3}>Kitchen area</th></tr>
-              <tr><th scope="row">Clean sink area</th><td><span aria-label="Included">✓</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Outside of kitchen cabinets</th><td><span aria-label="Included">✓</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Clean stove</th><td><span aria-label="Included">✓</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Countertops</th><td><span aria-label="Included">✓</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Wipe down outside of appliances</th><td><span aria-label="Included">✓</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr className="crown-cleaning-table-group"><th scope="rowgroup" colSpan={3}>Clean inside of appliances</th></tr>
-              <tr><th scope="row">Microwave</th><td><span aria-label="Included">✓</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Refrigerator</th><td><span aria-label="Not included">—</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Dishwasher</th><td><span aria-label="Not included">—</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Oven</th><td><span aria-label="Not included">—</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Clean windows and window sills</th><td><span aria-label="Not included">—</span></td><td><span aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Baseboards</th><td><span aria-label="Not included">—</span></td><td><span aria-label="Included">✓</span></td></tr>
+              {checklist.groups.map((group, groupIndex) => (
+                <GroupRows key={`${groupIndex}-${group.title}`} group={group} />
+              ))}
             </tbody>
           </table>
         </div>
       </div>
 
-      <div className="crown-cleaning-addons">
-        <strong>Residential add-ons: not included, but available by request</strong>
-        <span>Laundry</span>
-        <span>Patio sweeping</span>
-        <span>Walls</span>
-        <span>Garage cleaning</span>
-        <span>Carpet cleaning</span>
-      </div>
-
-      <aside className="crown-cleaning-vehicle-note">
-        <div>
-          <span className="crown-cleaning-includes-label">Car detailing</span>
-          <h2>Standard and Deep options for vehicles</h2>
-          <p>
-            The home checklist above does not describe vehicle detailing tasks.
-            Share your preferred level and vehicle needs on the Car Detailing
-            page so the team can confirm the requested scope.
-          </p>
+      {addons.items.length > 0 && (
+        <div className="crown-cleaning-addons">
+          <strong>{addons.label}</strong>
+          {addons.items.map((item, index) => (
+            <span key={`${index}-${item}`}>{item}</span>
+          ))}
         </div>
-        <Link className="crown-button crown-button-primary" href="/services/car-detailing">
-          Explore Car Detailing <span aria-hidden="true">↗</span>
-        </Link>
-      </aside>
+      )}
+
+      {vehicleNote.enabled && (
+        <aside className="crown-cleaning-vehicle-note">
+          <div>
+            <span className="crown-cleaning-includes-label">{vehicleNote.eyebrow}</span>
+            <h2>{vehicleNote.heading}</h2>
+            <p>{vehicleNote.body}</p>
+          </div>
+          <Link className="crown-button crown-button-primary" href={LIGHT_DEEP_VEHICLE_HREF}>
+            {vehicleNote.buttonLabel} <span aria-hidden="true">↗</span>
+          </Link>
+        </aside>
+      )}
+    </>
+  );
+}
+
+function GroupRows({
+  group,
+}: {
+  group: LightDeepPageSettings["checklist"]["groups"][number];
+}) {
+  return (
+    <>
+      <tr className="crown-cleaning-table-group">
+        <th scope="rowgroup" colSpan={3}>{group.title}</th>
+      </tr>
+      {group.items.map((item, itemIndex) => (
+        <tr key={`${itemIndex}-${item.label}`}>
+          <th scope="row">{item.label}</th>
+          <TickCell included={item.standard} />
+          <TickCell included={item.deep} />
+        </tr>
+      ))}
     </>
   );
 }

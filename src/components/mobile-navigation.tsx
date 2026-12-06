@@ -52,14 +52,10 @@ export default function MobileNavigation({
         </details>
         {showBeforeAfter && <Link href="/#before-after" onClick={closeMenu}>Before &amp; after</Link>}
         <Link href="/#protocol" onClick={closeMenu}>How It Works</Link>
-        <details className="nav-dropdown">
-          <summary>About</summary>
-          <div className="nav-dropdown-menu">
-            <Link href="/about" onClick={closeMenu}>About Crown</Link>
-            <Link href="/about#service-area-heading" onClick={closeMenu}>Areas We Serve</Link>
-          </div>
-        </details>
+        <Link href="/#about" onClick={closeMenu}>About</Link>
+        <Link href="/#service-area" onClick={closeMenu}>Areas We Serve</Link>
         <Link href="/#testimonials" onClick={closeMenu}>Customer Feedback</Link>
+        <Link href="/#contact" onClick={closeMenu}>Contacts</Link>
         <Link className="button button-small button-dark nav-cta" href="/#quote" onClick={closeMenu}>
           Get a quote <span aria-hidden="true">↗</span>
         </Link>

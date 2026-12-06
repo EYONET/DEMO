@@ -19,7 +19,7 @@ export default function PrivacyPolicyPage() {
             <Link className="back-link" href="/">← Back to home</Link>
             <div className="eyebrow"><span className="eyebrow-dot" /> Legal information</div>
             <h1>Privacy<br /><span>Policy.</span></h1>
-            <p className="page-lead">Last updated November 5, 2026</p>
+            <p className="page-lead">Last updated December 6, 2026</p>
           </div>
         </section>
         <article className="crown-legal-content">
@@ -33,11 +33,13 @@ export default function PrivacyPolicyPage() {
           <section>
             <h2>Information you provide</h2>
             <p>
-              The estimate inquiry form asks for your name and email address.
-              Phone number, city, requested service, and message are optional.
-              Information you choose to include in your message may also be
-              collected. Please do not include payment details, access codes,
-              alarm codes, or other sensitive information in the form.
+              The estimate inquiry form requires your name, email address, and
+              ZIP code (and cleaning type on the Move-in / Move-out Cleaning
+              form). Phone number, city, requested service, property type,
+              square footage, and message are optional. Information you choose
+              to include in your message may also be collected. Please do not
+              include payment details, access codes, alarm codes, or other
+              sensitive information in the form.
             </p>
           </section>
 
@@ -53,8 +55,7 @@ export default function PrivacyPolicyPage() {
             </p>
             <p>
               We do not sell inquiry information. We do not use this website
-              to accept payments, sell gift certificates, or complete service
-              bookings.
+              to accept payments or complete service bookings.
             </p>
           </section>
 
@@ -62,12 +63,18 @@ export default function PrivacyPolicyPage() {
             <h2>Service providers and external resources</h2>
             <p>
               Supabase provides the database and staff authentication used by
-              this application. Public pages also request fonts and illustrative
-              images from third-party providers, including Google Fonts,
-              Unsplash, and Vecteezy. Those providers may receive technical
-              information, such as your IP address and browser details, when
-              your browser requests their resources. Their privacy practices
-              are governed by their own policies.
+              this application, and Vercel hosts the website. Cloudflare
+              Turnstile verifies inquiry submissions to help prevent automated
+              spam, and Resend delivers brief inquiry alert emails to
+              authorized staff (containing your name, requested service, ZIP
+              code, and submission time, without your email address, phone
+              number, or message). Public pages also request fonts and
+              illustrative images from third-party providers, including Google
+              Fonts, Unsplash, and Vecteezy. These providers may receive
+              technical information, such as your IP address and browser
+              details, when your browser interacts with their resources or when
+              pages are served. Their privacy practices are governed by their
+              own policies.
             </p>
           </section>
 

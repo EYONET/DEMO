@@ -12,11 +12,12 @@ import { signOutStaff } from "./actions";
 const contentSections = [
   { href: "/admin/content#services", label: "Services", marker: "01" },
   { href: "/admin/content#homepage", label: "Homepage", marker: "02" },
-  { href: "/admin/content#contact", label: "Contact details", marker: "03" },
-  { href: "/admin/content#homepage-gallery", label: "Project gallery", marker: "04" },
-  { href: "/admin/content#homepage-before-after", label: "Before & after", marker: "05" },
-  { href: "/admin/content#service-areas", label: "Service areas", marker: "06" },
-  { href: "/admin/content#faq", label: "FAQ decision tree", marker: "07" },
+  { href: "/admin/content#standard-deep-page", label: "Standard & Deep page", marker: "03" },
+  { href: "/admin/content#contact", label: "Contact details", marker: "04" },
+  { href: "/admin/content#homepage-gallery", label: "Project gallery", marker: "05" },
+  { href: "/admin/content#homepage-before-after", label: "Before & after", marker: "06" },
+  { href: "/admin/content#service-areas", label: "Service areas", marker: "07" },
+  { href: "/admin/content#faq", label: "FAQ decision tree", marker: "08" },
 ] as const;
 
 export default function AdminShell({

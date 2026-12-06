@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import type { Database } from "@/lib/supabase/database.types";
 import {
   legacyServiceCategoryValues,
@@ -12,21 +12,35 @@ import {
   deleteFaqOption,
   deleteHomepageBeforeAfterPair,
   deleteHomepageGalleryImage,
+  restoreDefaultHomepageAboutImage,
+  restoreDefaultHomepageHeroImage,
   saveContactSettings,
   saveFaqNode,
   saveFaqOption,
-  restoreDefaultHomepageHeroImage,
+  saveHomepageAboutCopy,
+  saveHomepageAboutImage,
   saveHomepageBeforeAfterPair,
   saveHomepageGalleryImage,
   saveHomepageHeroImage,
   saveHomeCopy,
+  saveLightDeepPage,
   saveService,
   saveServiceArea,
   uploadServiceImage,
   type ContentActionState,
 } from "@/app/admin/content/actions";
 import { ToastResult } from "@/app/admin/cms-feedback";
+import type { HomepageAboutSettings } from "@/lib/homepage-about";
 import type { HomepageHeroSettings } from "@/lib/homepage-hero";
+import {
+  LIGHT_DEEP_PAGE_LIMITS,
+  defaultLightDeepPageSettings,
+} from "@/lib/light-deep-page";
+import type {
+  ChecklistGroup,
+  ChecklistItem,
+  LightDeepPageSettings,
+} from "@/lib/light-deep-page";
 
 const emptyState: ContentActionState = {};
 type ServiceRow = Omit<Database["public"]["Tables"]["services"]["Row"], "pricing_display">;
@@ -299,19 +313,57 @@ function HomeCopyForm({
   );
 }
 
-function HomepageHeroImageForm({
-  hero,
-  imageUrl,
+function HomeAboutCopyForm({
+  eyebrow,
+  headline,
+  body,
 }: {
-  hero: HomepageHeroSettings;
-  imageUrl: string;
+  eyebrow: string;
+  headline: string;
+  body: string;
 }) {
-  const [state, action, pending] = useActionState(
-    saveHomepageHeroImage,
-    emptyState,
+  const [state, action, pending] = useActionState(saveHomepageAboutCopy, emptyState);
+  return (
+    <form className="cms-form" action={action}>
+      <p className="cms-help">
+        Plain-text copy for the homepage About Crown section. Separate paragraphs
+        with a blank line; do not add unapproved claims, prices, or HTML.
+      </p>
+      <label>Section eyebrow<input name="eyebrow" required maxLength={120} defaultValue={eyebrow} /></label>
+      <label>Section headline<input name="headline" required maxLength={240} defaultValue={headline} /></label>
+      <label>About text<textarea name="body" required rows={6} maxLength={2000} defaultValue={body} /></label>
+      <Result state={state} />
+      <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save About Crown copy"}</button>
+    </form>
   );
+}
+
+function HomepageSingleImageForm({
+  imagePath,
+  imageAlt,
+  isProjectPhoto,
+  imageUrl,
+  saveAction,
+  restoreAction,
+  fileLabel,
+  submitLabel,
+  restoreLabel,
+  restoreConfirm,
+}: {
+  imagePath: string | null;
+  imageAlt: string;
+  isProjectPhoto: boolean;
+  imageUrl: string;
+  saveAction: (previous: ContentActionState, formData: FormData) => Promise<ContentActionState>;
+  restoreAction: (previous: ContentActionState, formData: FormData) => Promise<ContentActionState>;
+  fileLabel: string;
+  submitLabel: string;
+  restoreLabel: string;
+  restoreConfirm: string;
+}) {
+  const [state, action, pending] = useActionState(saveAction, emptyState);
   const [resetState, resetAction, resetPending] = useActionState(
-    restoreDefaultHomepageHeroImage,
+    restoreAction,
     emptyState,
   );
 
@@ -321,20 +373,20 @@ function HomepageHeroImageForm({
         <Image
           className="cms-project-photo-preview"
           src={imageUrl}
-          alt={hero.imageAlt}
+          alt={imageAlt}
           width={720}
           height={450}
           sizes="(max-width: 760px) 100vw, 600px"
         />
         <span className="status-pill">
-          {hero.isProjectPhoto
+          {isProjectPhoto
             ? "Approved Crown project photo"
             : "Illustrative stock image"}
         </span>
       </div>
       <form className="cms-form" action={action}>
         <label>
-          Hero image
+          {fileLabel}
           <input
             type="file"
             name="image"
@@ -348,14 +400,14 @@ function HomepageHeroImageForm({
             name="image_alt"
             required
             maxLength={300}
-            defaultValue={hero.imageAlt}
+            defaultValue={imageAlt}
           />
         </label>
         <label className="cms-checkbox">
           <input
             type="checkbox"
             name="is_project_photo"
-            defaultChecked={hero.isProjectPhoto}
+            defaultChecked={isProjectPhoto}
           />
           Approved Crown project photo; permission to publish is confirmed
         </label>
@@ -367,30 +419,520 @@ function HomepageHeroImageForm({
         </p>
         <Result state={state} />
         <button className="button button-small button-outline" disabled={pending}>
-          {pending ? "Uploading…" : "Upload hero image"}
+          {pending ? "Uploading…" : submitLabel}
         </button>
       </form>
-      {hero.imagePath && (
+      {imagePath && (
         <form
           action={resetAction}
           onSubmit={(event) => {
-            if (
-              !window.confirm(
-                "Restore the licensed stock hero image and remove the current CMS image?",
-              )
-            ) {
+            if (!window.confirm(restoreConfirm)) {
               event.preventDefault();
             }
           }}
         >
           <input type="hidden" name="restore_default" value="true" />
           <button className="cms-delete-button" disabled={resetPending}>
-            {resetPending ? "Restoring…" : "Restore licensed stock image"}
+            {resetPending ? "Restoring…" : restoreLabel}
           </button>
           <Result state={resetState} />
         </form>
       )}
     </div>
+  );
+}
+
+type DraftItem = ChecklistItem & { key: string };
+type DraftGroup = { key: string; title: string; items: DraftItem[] };
+type DraftAddon = { key: string; label: string };
+
+type LightDeepTextFields = {
+  hero_eyebrow: string;
+  hero_title_lead: string;
+  hero_title_accent: string;
+  hero_intro: string;
+  supplies_note: string;
+  checklist_eyebrow: string;
+  checklist_heading: string;
+  standard_label: string;
+  deep_label: string;
+  addons_label: string;
+  vehicle_eyebrow: string;
+  vehicle_heading: string;
+  vehicle_body: string;
+  vehicle_button_label: string;
+  cta_text: string;
+  cta_button_label: string;
+};
+
+function lightDeepTextFields(settings: LightDeepPageSettings): LightDeepTextFields {
+  return {
+    hero_eyebrow: settings.hero.eyebrow,
+    hero_title_lead: settings.hero.titleLead,
+    hero_title_accent: settings.hero.titleAccent,
+    hero_intro: settings.hero.intro,
+    supplies_note: settings.suppliesNote,
+    checklist_eyebrow: settings.checklist.eyebrow,
+    checklist_heading: settings.checklist.heading,
+    standard_label: settings.checklist.standardLabel,
+    deep_label: settings.checklist.deepLabel,
+    addons_label: settings.addons.label,
+    vehicle_eyebrow: settings.vehicleNote.eyebrow,
+    vehicle_heading: settings.vehicleNote.heading,
+    vehicle_body: settings.vehicleNote.body,
+    vehicle_button_label: settings.vehicleNote.buttonLabel,
+    cta_text: settings.cta.text,
+    cta_button_label: settings.cta.buttonLabel,
+  };
+}
+
+function toDraftGroups(groups: ChecklistGroup[], prefix: string): DraftGroup[] {
+  return groups.map((group, groupIndex) => ({
+    key: `${prefix}-g${groupIndex}`,
+    title: group.title,
+    items: group.items.map((item, itemIndex) => ({
+      ...item,
+      key: `${prefix}-g${groupIndex}-i${itemIndex}`,
+    })),
+  }));
+}
+
+function toDraftAddons(items: string[], prefix: string): DraftAddon[] {
+  return items.map((label, index) => ({ key: `${prefix}-a${index}`, label }));
+}
+
+function moveEntry<T>(list: T[], from: number, to: number): T[] {
+  if (to < 0 || to >= list.length) return list;
+  const next = [...list];
+  const [entry] = next.splice(from, 1);
+  next.splice(to, 0, entry);
+  return next;
+}
+
+function CmsTextField({
+  label,
+  name,
+  value,
+  max,
+  rows,
+  required = true,
+  onChange,
+}: {
+  label: string;
+  name: keyof LightDeepTextFields;
+  value: string;
+  max: number;
+  rows?: number;
+  required?: boolean;
+  onChange: (name: keyof LightDeepTextFields, value: string) => void;
+}) {
+  return (
+    <label>
+      {label}
+      {rows ? (
+        <textarea
+          name={name}
+          rows={rows}
+          maxLength={max}
+          required={required}
+          value={value}
+          onChange={(event) => onChange(name, event.target.value)}
+        />
+      ) : (
+        <input
+          name={name}
+          maxLength={max}
+          required={required}
+          value={value}
+          onChange={(event) => onChange(name, event.target.value)}
+        />
+      )}
+    </label>
+  );
+}
+
+function RowControls({
+  label,
+  canMoveUp,
+  canMoveDown,
+  canRemove,
+  onMoveUp,
+  onMoveDown,
+  onRemove,
+}: {
+  label: string;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  canRemove: boolean;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
+  onRemove: () => void;
+}) {
+  return (
+    <span className="cms-row-controls">
+      <button
+        type="button"
+        className="cms-icon-button"
+        onClick={onMoveUp}
+        disabled={!canMoveUp}
+        aria-label={`Move ${label} up`}
+        title="Move up"
+      >
+        ↑
+      </button>
+      <button
+        type="button"
+        className="cms-icon-button"
+        onClick={onMoveDown}
+        disabled={!canMoveDown}
+        aria-label={`Move ${label} down`}
+        title="Move down"
+      >
+        ↓
+      </button>
+      <button
+        type="button"
+        className="cms-icon-button cms-icon-button-danger"
+        onClick={onRemove}
+        disabled={!canRemove}
+        aria-label={`Remove ${label}`}
+        title="Remove"
+      >
+        ✕
+      </button>
+    </span>
+  );
+}
+
+function LightDeepPageEditor({ settings }: { settings: LightDeepPageSettings }) {
+  const [state, action, pending] = useActionState(saveLightDeepPage, emptyState);
+  const [fields, setFields] = useState<LightDeepTextFields>(() =>
+    lightDeepTextFields(settings),
+  );
+  const [vehicleEnabled, setVehicleEnabled] = useState(settings.vehicleNote.enabled);
+  const [groups, setGroups] = useState<DraftGroup[]>(() =>
+    toDraftGroups(settings.checklist.groups, "saved"),
+  );
+  const [addons, setAddons] = useState<DraftAddon[]>(() =>
+    toDraftAddons(settings.addons.items, "saved"),
+  );
+
+  function setField(name: keyof LightDeepTextFields, value: string) {
+    setFields((previous) => ({ ...previous, [name]: value }));
+  }
+
+  function updateGroup(groupIndex: number, patch: Partial<Pick<DraftGroup, "title">>) {
+    setGroups((previous) =>
+      previous.map((group, index) =>
+        index === groupIndex ? { ...group, ...patch } : group,
+      ),
+    );
+  }
+
+  function updateItem(
+    groupIndex: number,
+    itemIndex: number,
+    patch: Partial<ChecklistItem>,
+  ) {
+    setGroups((previous) =>
+      previous.map((group, gIndex) =>
+        gIndex === groupIndex
+          ? {
+              ...group,
+              items: group.items.map((item, iIndex) =>
+                iIndex === itemIndex ? { ...item, ...patch } : item,
+              ),
+            }
+          : group,
+      ),
+    );
+  }
+
+  function addGroup() {
+    setGroups((previous) => [
+      ...previous,
+      {
+        key: crypto.randomUUID(),
+        title: "",
+        items: [{ key: crypto.randomUUID(), label: "", standard: true, deep: true }],
+      },
+    ]);
+  }
+
+  function removeGroup(groupIndex: number) {
+    const group = groups[groupIndex];
+    const name = group.title.trim() || "this group";
+    if (!window.confirm(`Remove ${name} and its ${group.items.length} item(s)?`)) return;
+    setGroups((previous) => previous.filter((_, index) => index !== groupIndex));
+  }
+
+  function addItem(groupIndex: number) {
+    setGroups((previous) =>
+      previous.map((group, index) =>
+        index === groupIndex
+          ? {
+              ...group,
+              items: [
+                ...group.items,
+                { key: crypto.randomUUID(), label: "", standard: true, deep: true },
+              ],
+            }
+          : group,
+      ),
+    );
+  }
+
+  function removeItem(groupIndex: number, itemIndex: number) {
+    setGroups((previous) =>
+      previous.map((group, gIndex) =>
+        gIndex === groupIndex
+          ? { ...group, items: group.items.filter((_, iIndex) => iIndex !== itemIndex) }
+          : group,
+      ),
+    );
+  }
+
+  function moveItem(groupIndex: number, itemIndex: number, delta: number) {
+    setGroups((previous) =>
+      previous.map((group, gIndex) =>
+        gIndex === groupIndex
+          ? { ...group, items: moveEntry(group.items, itemIndex, itemIndex + delta) }
+          : group,
+      ),
+    );
+  }
+
+  function resetToDefaults() {
+    if (
+      !window.confirm(
+        "Load the original approved content into this form? Nothing is changed on the website until you click Save.",
+      )
+    ) {
+      return;
+    }
+    setFields(lightDeepTextFields(defaultLightDeepPageSettings));
+    setVehicleEnabled(defaultLightDeepPageSettings.vehicleNote.enabled);
+    setGroups(toDraftGroups(defaultLightDeepPageSettings.checklist.groups, "default"));
+    setAddons(toDraftAddons(defaultLightDeepPageSettings.addons.items, "default"));
+  }
+
+  const checklistJson = JSON.stringify(
+    groups.map((group) => ({
+      title: group.title,
+      items: group.items.map(({ label, standard, deep }) => ({ label, standard, deep })),
+    })),
+  );
+  const addonsJson = JSON.stringify(addons.map((addon) => addon.label));
+
+  return (
+    <form className="cms-form cms-light-deep-form" action={action}>
+      <p className="cms-help">
+        Plain-text content for the public Standard and Deep Cleaning page. Do not
+        add unapproved claims, prices, or HTML. Changes appear on the website
+        after you save.
+      </p>
+      <input type="hidden" name="checklist_groups" value={checklistJson} />
+      <input type="hidden" name="addon_items" value={addonsJson} />
+
+      <fieldset className="cms-fieldset">
+        <legend>Page heading</legend>
+        <CmsTextField label="Small heading" name="hero_eyebrow" value={fields.hero_eyebrow} max={80} onChange={setField} />
+        <div className="form-row">
+          <CmsTextField label="Title (first line)" name="hero_title_lead" value={fields.hero_title_lead} max={80} onChange={setField} />
+          <CmsTextField label="Title (highlighted line)" name="hero_title_accent" value={fields.hero_title_accent} max={80} onChange={setField} />
+        </div>
+        <CmsTextField label="Introduction" name="hero_intro" value={fields.hero_intro} max={600} rows={4} onChange={setField} />
+      </fieldset>
+
+      <fieldset className="cms-fieldset">
+        <legend>Supplies note</legend>
+        <CmsTextField label="Note shown above the checklist (leave empty to hide)" name="supplies_note" value={fields.supplies_note} max={300} rows={2} required={false} onChange={setField} />
+      </fieldset>
+
+      <fieldset className="cms-fieldset">
+        <legend>Checklist table</legend>
+        <CmsTextField label="Small heading" name="checklist_eyebrow" value={fields.checklist_eyebrow} max={80} onChange={setField} />
+        <CmsTextField label="Heading" name="checklist_heading" value={fields.checklist_heading} max={120} onChange={setField} />
+        <div className="form-row">
+          <CmsTextField label="Standard column heading" name="standard_label" value={fields.standard_label} max={40} onChange={setField} />
+          <CmsTextField label="Deep column heading" name="deep_label" value={fields.deep_label} max={40} onChange={setField} />
+        </div>
+        <p className="cms-help">
+          Tick Standard and/or Deep for each item. An unticked box shows a dash on
+          the website. Use the arrows to reorder and ✕ to remove.
+        </p>
+        {groups.map((group, groupIndex) => (
+          <div className="cms-checklist-group" key={group.key}>
+            <div className="cms-checklist-row cms-checklist-group-head">
+              <label className="cms-checklist-grow">
+                Group heading
+                <input
+                  value={group.title}
+                  maxLength={120}
+                  required
+                  onChange={(event) => updateGroup(groupIndex, { title: event.target.value })}
+                />
+              </label>
+              <RowControls
+                label={`group ${group.title.trim() || groupIndex + 1}`}
+                canMoveUp={groupIndex > 0}
+                canMoveDown={groupIndex < groups.length - 1}
+                canRemove={groups.length > 1}
+                onMoveUp={() => setGroups((previous) => moveEntry(previous, groupIndex, groupIndex - 1))}
+                onMoveDown={() => setGroups((previous) => moveEntry(previous, groupIndex, groupIndex + 1))}
+                onRemove={() => removeGroup(groupIndex)}
+              />
+            </div>
+            {group.items.map((item, itemIndex) => (
+              <div className="cms-checklist-row" key={item.key}>
+                <label className="cms-checklist-grow">
+                  <span className="sr-only">Item name</span>
+                  <input
+                    value={item.label}
+                    maxLength={120}
+                    required
+                    placeholder="Item name"
+                    onChange={(event) =>
+                      updateItem(groupIndex, itemIndex, { label: event.target.value })
+                    }
+                  />
+                </label>
+                <label className="cms-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={item.standard}
+                    onChange={(event) =>
+                      updateItem(groupIndex, itemIndex, { standard: event.target.checked })
+                    }
+                  />{" "}
+                  Standard
+                </label>
+                <label className="cms-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={item.deep}
+                    onChange={(event) =>
+                      updateItem(groupIndex, itemIndex, { deep: event.target.checked })
+                    }
+                  />{" "}
+                  Deep
+                </label>
+                <RowControls
+                  label={`item ${item.label.trim() || itemIndex + 1}`}
+                  canMoveUp={itemIndex > 0}
+                  canMoveDown={itemIndex < group.items.length - 1}
+                  canRemove={group.items.length > 1}
+                  onMoveUp={() => moveItem(groupIndex, itemIndex, -1)}
+                  onMoveDown={() => moveItem(groupIndex, itemIndex, 1)}
+                  onRemove={() => removeItem(groupIndex, itemIndex)}
+                />
+              </div>
+            ))}
+            <button
+              type="button"
+              className="button button-small button-outline"
+              onClick={() => addItem(groupIndex)}
+              disabled={group.items.length >= LIGHT_DEEP_PAGE_LIMITS.maxItemsPerGroup}
+            >
+              Add item
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          className="button button-small button-outline"
+          onClick={addGroup}
+          disabled={groups.length >= LIGHT_DEEP_PAGE_LIMITS.maxGroups}
+        >
+          Add group
+        </button>
+      </fieldset>
+
+      <fieldset className="cms-fieldset">
+        <legend>Add-ons</legend>
+        <CmsTextField label="Label" name="addons_label" value={fields.addons_label} max={120} onChange={setField} />
+        <p className="cms-help">Remove every add-on to hide this row on the website.</p>
+        {addons.map((addon, addonIndex) => (
+          <div className="cms-checklist-row" key={addon.key}>
+            <label className="cms-checklist-grow">
+              <span className="sr-only">Add-on name</span>
+              <input
+                value={addon.label}
+                maxLength={60}
+                required
+                placeholder="Add-on name"
+                onChange={(event) =>
+                  setAddons((previous) =>
+                    previous.map((entry, index) =>
+                      index === addonIndex ? { ...entry, label: event.target.value } : entry,
+                    ),
+                  )
+                }
+              />
+            </label>
+            <RowControls
+              label={`add-on ${addon.label.trim() || addonIndex + 1}`}
+              canMoveUp={addonIndex > 0}
+              canMoveDown={addonIndex < addons.length - 1}
+              canRemove
+              onMoveUp={() => setAddons((previous) => moveEntry(previous, addonIndex, addonIndex - 1))}
+              onMoveDown={() => setAddons((previous) => moveEntry(previous, addonIndex, addonIndex + 1))}
+              onRemove={() =>
+                setAddons((previous) => previous.filter((_, index) => index !== addonIndex))
+              }
+            />
+          </div>
+        ))}
+        <button
+          type="button"
+          className="button button-small button-outline"
+          onClick={() =>
+            setAddons((previous) => [...previous, { key: crypto.randomUUID(), label: "" }])
+          }
+          disabled={addons.length >= LIGHT_DEEP_PAGE_LIMITS.maxAddons}
+        >
+          Add add-on
+        </button>
+      </fieldset>
+
+      <fieldset className="cms-fieldset">
+        <legend>Car detailing note</legend>
+        <label className="cms-checkbox">
+          <input
+            type="checkbox"
+            name="vehicle_enabled"
+            checked={vehicleEnabled}
+            onChange={(event) => setVehicleEnabled(event.target.checked)}
+          />{" "}
+          Show this note on the page
+        </label>
+        <CmsTextField label="Small heading" name="vehicle_eyebrow" value={fields.vehicle_eyebrow} max={80} onChange={setField} />
+        <CmsTextField label="Heading" name="vehicle_heading" value={fields.vehicle_heading} max={160} onChange={setField} />
+        <CmsTextField label="Text" name="vehicle_body" value={fields.vehicle_body} max={600} rows={3} onChange={setField} />
+        <CmsTextField label="Button label (links to the Car Detailing page)" name="vehicle_button_label" value={fields.vehicle_button_label} max={60} onChange={setField} />
+      </fieldset>
+
+      <fieldset className="cms-fieldset">
+        <legend>Estimate bar</legend>
+        <CmsTextField label="Text" name="cta_text" value={fields.cta_text} max={200} onChange={setField} />
+        <CmsTextField label="Button label (links to the estimate form)" name="cta_button_label" value={fields.cta_button_label} max={60} onChange={setField} />
+      </fieldset>
+
+      <Result state={state} />
+      <div className="cms-light-deep-actions">
+        <button className="button button-dark" disabled={pending}>
+          {pending ? "Saving…" : "Save Standard & Deep page"}
+        </button>
+        <button
+          type="button"
+          className="button button-small button-outline"
+          onClick={resetToDefaults}
+          disabled={pending}
+        >
+          Load original content
+        </button>
+      </div>
+    </form>
   );
 }
 
@@ -536,11 +1078,62 @@ export function HomeCopySettingsForm(props: {
   return <HomeCopyForm {...props} />;
 }
 
-export function HomepageHeroImageSettingsForm(props: {
+export function HomepageHeroImageSettingsForm({
+  hero,
+  imageUrl,
+}: {
   hero: HomepageHeroSettings;
   imageUrl: string;
 }) {
-  return <HomepageHeroImageForm {...props} />;
+  return (
+    <HomepageSingleImageForm
+      imagePath={hero.imagePath}
+      imageAlt={hero.imageAlt}
+      isProjectPhoto={hero.isProjectPhoto}
+      imageUrl={imageUrl}
+      saveAction={saveHomepageHeroImage}
+      restoreAction={restoreDefaultHomepageHeroImage}
+      fileLabel="Hero image"
+      submitLabel="Upload hero image"
+      restoreLabel="Restore licensed stock image"
+      restoreConfirm="Restore the licensed stock hero image and remove the current CMS image?"
+    />
+  );
+}
+
+export function HomeAboutCopySettingsForm(props: {
+  eyebrow: string;
+  headline: string;
+  body: string;
+}) {
+  return <HomeAboutCopyForm {...props} />;
+}
+
+export function HomepageAboutImageSettingsForm({
+  about,
+  imageUrl,
+}: {
+  about: HomepageAboutSettings;
+  imageUrl: string;
+}) {
+  return (
+    <HomepageSingleImageForm
+      imagePath={about.imagePath}
+      imageAlt={about.imageAlt}
+      isProjectPhoto={about.isProjectPhoto}
+      imageUrl={imageUrl}
+      saveAction={saveHomepageAboutImage}
+      restoreAction={restoreDefaultHomepageAboutImage}
+      fileLabel="About section image"
+      submitLabel="Upload about image"
+      restoreLabel="Restore illustrative stock image"
+      restoreConfirm="Restore the illustrative stock About image and remove the current CMS image?"
+    />
+  );
+}
+
+export function LightDeepPageForm({ settings }: { settings: LightDeepPageSettings }) {
+  return <LightDeepPageEditor settings={settings} />;
 }
 
 export function ServiceAreaForm({ area }: { area: AreaRow | null }) {

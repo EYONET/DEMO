@@ -1,9 +1,20 @@
 import { createClient } from "@/lib/supabase/server";
 import {
+  defaultHomepageAboutSettings,
+  parseHomepageAboutSettings,
+} from "@/lib/homepage-about";
+import type { HomepageAboutSettings } from "@/lib/homepage-about";
+import {
   defaultHomepageHeroSettings,
   parseHomepageHeroSettings,
 } from "@/lib/homepage-hero";
 import type { HomepageHeroSettings } from "@/lib/homepage-hero";
+import {
+  LIGHT_DEEP_PAGE_KEY,
+  defaultLightDeepPageSettings,
+  parseLightDeepPageSettings,
+} from "@/lib/light-deep-page";
+import type { LightDeepPageSettings } from "@/lib/light-deep-page";
 import type { Database, Json } from "@/lib/supabase/database.types";
 
 export type ActiveServiceArea = Pick<
@@ -50,6 +61,51 @@ export async function getPublicHomeHero(): Promise<HomepageHeroSettings> {
   return data
     ? parseHomepageHeroSettings(data.value)
     : defaultHomepageHeroSettings;
+}
+
+export async function getPublicHomeAbout(): Promise<HomepageAboutSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", "home_about")
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the public homepage about section.", {
+      cause: error,
+    });
+  }
+
+  return data
+    ? parseHomepageAboutSettings(data.value)
+    : defaultHomepageAboutSettings;
+}
+
+export async function getPublicLightDeepPage(): Promise<LightDeepPageSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", LIGHT_DEEP_PAGE_KEY)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the Standard and Deep Cleaning page.", {
+      cause: error,
+    });
+  }
+  if (!data) return defaultLightDeepPageSettings;
+
+  try {
+    return parseLightDeepPageSettings(data.value);
+  } catch (parseError) {
+    // Never take the public page down because of bad stored content.
+    console.error("Stored Standard and Deep Cleaning page settings are invalid.", {
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return defaultLightDeepPageSettings;
+  }
 }
 
 const defaultHomeCopy: PublicHomeCopy = {

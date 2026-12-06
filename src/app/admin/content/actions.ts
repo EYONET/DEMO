@@ -5,17 +5,27 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
+  DEFAULT_HOMEPAGE_ABOUT_IMAGE_ALT,
+  defaultHomepageAboutSettings,
+  parseHomepageAboutSettings,
+} from "@/lib/homepage-about";
+import type { HomepageAboutSettings } from "@/lib/homepage-about";
+import {
   DEFAULT_HOMEPAGE_HERO_IMAGE_ALT,
   defaultHomepageHeroSettings,
   parseHomepageHeroSettings,
 } from "@/lib/homepage-hero";
 import type { HomepageHeroSettings } from "@/lib/homepage-hero";
+import {
+  LIGHT_DEEP_PAGE_KEY,
+  parseLightDeepPageForm,
+} from "@/lib/light-deep-page";
 import { requireContentStaff } from "@/lib/staff-auth";
 import {
   legacyServiceCategoryValues,
   serviceCategoryValues,
 } from "@/lib/service-categories";
-import type { Database } from "@/lib/supabase/database.types";
+import type { Database, Json } from "@/lib/supabase/database.types";
 
 export type ContentActionState = {
   message?: string;
@@ -104,6 +114,17 @@ const homepageBeforeAfterPairSchema = z.object({
 });
 
 const homepageHeroImageSchema = z.object({
+  image_alt: z.string().trim().min(1).max(300),
+  is_project_photo: z.boolean(),
+});
+
+const homepageAboutCopySchema = z.object({
+  eyebrow: z.string().trim().min(1).max(120),
+  headline: z.string().trim().min(1).max(240),
+  body: z.string().trim().min(1).max(2000),
+});
+
+const homepageAboutImageSchema = z.object({
   image_alt: z.string().trim().min(1).max(300),
   is_project_photo: z.boolean(),
 });
@@ -488,7 +509,6 @@ export async function saveServiceArea(
   if (!result.data) return { message: "This service area is unavailable or you no longer have permission to edit it." };
 
   revalidatePath("/");
-  revalidatePath("/about");
   return { success: true, message: "Service area saved." };
 }
 
@@ -735,7 +755,7 @@ async function validateImageFile(
 
 async function uploadHomepageImage(
   supabase: Awaited<ReturnType<typeof requireContentStaff>>["supabase"],
-  folder: "gallery" | "before-after" | "hero",
+  folder: "gallery" | "before-after" | "hero" | "about",
   image: ValidatedImage,
 ) {
   const path = `homepage/${folder}/${randomUUID()}.${image.extension}`;
@@ -908,6 +928,230 @@ export async function restoreDefaultHomepageHeroImage(
       ? "Licensed stock hero image restored."
       : "Default hero image restored, but the previous file could not be removed from storage.",
   };
+}
+
+async function readCurrentHomepageAbout(
+  supabase: Awaited<ReturnType<typeof requireContentStaff>>["supabase"],
+): Promise<{ about: HomepageAboutSettings; hasStoredRow: boolean; error?: string }> {
+  const { data: currentSettings, error: settingsError } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", "home_about")
+    .maybeSingle();
+
+  if (settingsError) {
+    console.error("Unable to read current homepage about settings.", {
+      code: settingsError.code,
+    });
+    return {
+      about: defaultHomepageAboutSettings,
+      hasStoredRow: false,
+      error: "Unable to verify the current About Crown settings.",
+    };
+  }
+
+  if (!currentSettings) {
+    return {
+      about: defaultHomepageAboutSettings,
+      hasStoredRow: false,
+    };
+  }
+
+  try {
+    return {
+      about: parseHomepageAboutSettings(currentSettings.value),
+      hasStoredRow: true,
+    };
+  } catch (error) {
+    console.error("Stored homepage about settings are invalid.", {
+      message: error instanceof Error ? error.message : "Invalid about settings",
+    });
+    return {
+      about: defaultHomepageAboutSettings,
+      hasStoredRow: true,
+      error: "The current About Crown settings are invalid. No changes were made.",
+    };
+  }
+}
+
+export async function saveHomepageAboutCopy(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const parsed = homepageAboutCopySchema.safeParse({
+    eyebrow: value(formData, "eyebrow"),
+    headline: value(formData, "headline"),
+    body: value(formData, "body"),
+  });
+  if (!parsed.success) {
+    return {
+      message: parsed.error.issues[0]?.message ?? "Review the About Crown copy.",
+    };
+  }
+
+  const { supabase, user } = await requireContentStaff();
+  const current = await readCurrentHomepageAbout(supabase);
+  if (current.error) return { message: current.error };
+
+  const { error } = await supabase.from("site_settings").upsert({
+    key: "home_about",
+    value: {
+      eyebrow: parsed.data.eyebrow,
+      headline: parsed.data.headline,
+      body: parsed.data.body,
+      image_path: current.about.imagePath,
+      image_alt: current.about.imageAlt,
+      is_project_photo: current.about.isProjectPhoto,
+    },
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (error) {
+    console.error("Unable to save homepage about copy.", { code: error.code });
+    return { message: "Unable to save About Crown copy. Please try again." };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/admin/content");
+  return { success: true, message: "About Crown copy saved." };
+}
+
+export async function saveHomepageAboutImage(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const parsed = homepageAboutImageSchema.safeParse({
+    image_alt: value(formData, "image_alt"),
+    is_project_photo: formData.get("is_project_photo") === "on",
+  });
+  if (!parsed.success) {
+    return {
+      message: parsed.error.issues[0]?.message ?? "Review the About image details.",
+    };
+  }
+
+  const { supabase, user } = await requireContentStaff();
+  const current = await readCurrentHomepageAbout(supabase);
+  if (current.error) return { message: current.error };
+
+  const imageResult = await validateImageFile(formData, "image", true);
+  if (imageResult.error || !imageResult.image) {
+    return { message: imageResult.error ?? "Choose an About section image." };
+  }
+
+  const upload = await uploadHomepageImage(supabase, "about", imageResult.image);
+  if (upload.error || !upload.path) {
+    return { message: upload.error ?? "Image upload failed." };
+  }
+
+  const { error: saveError } = await supabase.from("site_settings").upsert({
+    key: "home_about",
+    value: {
+      eyebrow: current.about.eyebrow,
+      headline: current.about.headline,
+      body: current.about.body,
+      image_path: upload.path,
+      image_alt: parsed.data.image_alt,
+      is_project_photo: parsed.data.is_project_photo,
+    },
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (saveError) {
+    const cleanupSucceeded = await removeHomepageImage(supabase, [upload.path]);
+    if (!cleanupSucceeded) {
+      console.error("Unable to clean up an unreferenced homepage about image.", {
+        path: upload.path,
+      });
+    }
+    console.error("Unable to save homepage about image.", { code: saveError.code });
+    return { message: "The image uploaded, but its About Crown settings could not be saved." };
+  }
+
+  const oldImageRemoved = !current.about.imagePath ||
+    await removeHomepageImage(supabase, [current.about.imagePath]);
+  revalidatePath("/");
+  revalidatePath("/admin/content");
+
+  return {
+    success: true,
+    message: oldImageRemoved
+      ? "About Crown image saved."
+      : "About Crown image saved, but the previous file could not be removed from storage.",
+  };
+}
+
+export async function restoreDefaultHomepageAboutImage(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  if (value(formData, "restore_default") !== "true") {
+    return { message: "Confirm restoring the default About image and try again." };
+  }
+
+  const { supabase, user } = await requireContentStaff();
+  const current = await readCurrentHomepageAbout(supabase);
+  if (current.error) return { message: current.error };
+  if (!current.hasStoredRow || !current.about.imagePath) {
+    return { success: true, message: "The default About image is already active." };
+  }
+
+  const { error: saveError } = await supabase.from("site_settings").upsert({
+    key: "home_about",
+    value: {
+      eyebrow: current.about.eyebrow,
+      headline: current.about.headline,
+      body: current.about.body,
+      image_path: null,
+      image_alt: DEFAULT_HOMEPAGE_ABOUT_IMAGE_ALT,
+      is_project_photo: false,
+    },
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (saveError) {
+    console.error("Unable to restore the default homepage about image.", {
+      code: saveError.code,
+    });
+    return { message: "Unable to restore the default About image." };
+  }
+
+  const oldImageRemoved = await removeHomepageImage(supabase, [current.about.imagePath]);
+  revalidatePath("/");
+  revalidatePath("/admin/content");
+
+  return {
+    success: true,
+    message: oldImageRemoved
+      ? "Default illustrative About image restored."
+      : "Default About image restored, but the previous file could not be removed from storage.",
+  };
+}
+
+export async function saveLightDeepPage(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const { supabase, user } = await requireContentStaff();
+  const parsed = parseLightDeepPageForm((name) => value(formData, name));
+  if (!parsed.ok) return { message: parsed.message };
+
+  const { error } = await supabase.from("site_settings").upsert({
+    key: LIGHT_DEEP_PAGE_KEY,
+    value: parsed.data as unknown as Json,
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (error) {
+    console.error("Unable to save the Standard and Deep Cleaning page.", {
+      code: error.code,
+    });
+    return { message: "Unable to save the Standard and Deep Cleaning page. Please try again." };
+  }
+
+  revalidatePath("/light-and-deep-cleaning");
+  revalidatePath("/admin/content");
+  return { success: true, message: "Standard and Deep Cleaning page saved." };
 }
 
 export async function saveHomepageGalleryImage(

@@ -13,20 +13,39 @@ import {
   getHomepageImageUrl,
 } from "@/lib/homepage-media";
 import { getPublishedServices } from "@/lib/services";
+import {
+  DEFAULT_HOMEPAGE_ABOUT_IMAGE_URL,
+  splitAboutParagraphs,
+} from "@/lib/homepage-about";
 import { DEFAULT_HOMEPAGE_HERO_IMAGE_URL } from "@/lib/homepage-hero";
 import {
   getActiveServiceAreas,
   getPublicContactDetails,
+  getPublicHomeAbout,
   getPublicHomeCopy,
   getPublicHomeHero,
 } from "@/lib/site-content";
 
+function toTelHref(phone: string): string {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}
+
+function splitHeadline(headline: string) {
+  const words = headline.trim().split(/\s+/);
+  const splitIndex = Math.ceil(words.length / 2);
+  return {
+    lead: words.slice(0, splitIndex).join(" "),
+    emphasis: words.slice(splitIndex).join(" "),
+  };
+}
+
 export default async function Home() {
-  const [services, faqNodes, homeCopy, homeHero, activeServiceAreas, contact] = await Promise.all([
+  const [services, faqNodes, homeCopy, homeHero, homeAbout, activeServiceAreas, contact] = await Promise.all([
     getPublishedServices(),
     getPublishedFaqTree(),
     getPublicHomeCopy(),
     getPublicHomeHero(),
+    getPublicHomeAbout(),
     getActiveServiceAreas(),
     getPublicContactDetails(),
   ]);
@@ -47,10 +66,9 @@ export default async function Home() {
           candidate.state.trim().toLowerCase() === area.state.trim().toLowerCase(),
       ) === index,
   );
-  const headlineWords = homeCopy.headline.trim().split(/\s+/);
-  const headlineSplitIndex = Math.ceil(headlineWords.length / 2);
-  const headlineLead = headlineWords.slice(0, headlineSplitIndex).join(" ");
-  const headlineEmphasis = headlineWords.slice(headlineSplitIndex).join(" ");
+  const { lead: headlineLead, emphasis: headlineEmphasis } = splitHeadline(homeCopy.headline);
+  const aboutHeadline = splitHeadline(homeAbout.headline);
+  const aboutParagraphs = splitAboutParagraphs(homeAbout.body);
   const gallerySectionNumber = 4;
   const beforeAfterSectionNumber =
     gallerySectionNumber + Number(homeCopy.galleryEnabled);
@@ -99,6 +117,54 @@ export default async function Home() {
           </div>
         </section>
 
+        <section className="crown-contact-strip-section" id="contact" aria-labelledby="home-contact-heading">
+          <div className="crown-container crown-contact-strip-layout">
+            <div className="crown-contact-strip-copy">
+              <p className="crown-eyebrow">Direct contact</p>
+              <h2 id="home-contact-heading">Reach the team <span>directly.</span></h2>
+              <p>
+                Prefer to call or email? Reach out during business hours or{" "}
+                <Link href="#quote">send an estimate request below</Link>.
+              </p>
+            </div>
+            {contact.phone || contact.alternatePhone || contact.email || contact.businessHours ? (
+              <div className="crown-contact-strip-cards">
+                {contact.phone && (
+                  <div className="crown-contact-card">
+                    <span>Phone</span>
+                    <a href={toTelHref(contact.phone)}>{contact.phone}</a>
+                  </div>
+                )}
+                {contact.alternatePhone && (
+                  <div className="crown-contact-card">
+                    <span>Additional phone</span>
+                    <a href={toTelHref(contact.alternatePhone)}>{contact.alternatePhone}</a>
+                  </div>
+                )}
+                {contact.email && (
+                  <div className="crown-contact-card">
+                    <span>Email</span>
+                    <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                  </div>
+                )}
+                {contact.businessHours && (
+                  <div className="crown-contact-card">
+                    <span>Business hours</span>
+                    <strong>{contact.businessHours}</strong>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="crown-contact-strip-cards">
+                <div className="crown-contact-card">
+                  <span>Contact page</span>
+                  <Link href="/contact">View contact details ↗</Link>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
         <section className="crown-section" id="solutions">
           <div className="crown-container">
             <div className="crown-section-heading">
@@ -142,35 +208,36 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="crown-section" id="story">
+        <section className="crown-section" id="about">
           <div className="crown-container crown-story-grid">
             <div className="crown-story-image">
               <Image
-                src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80"
-                alt="Illustrative stock photograph of a clean, bright living room"
+                src={
+                  homeAbout.imagePath
+                    ? getHomepageImageUrl(homeAbout.imagePath)
+                    : DEFAULT_HOMEPAGE_ABOUT_IMAGE_URL
+                }
+                alt={homeAbout.imageAlt}
                 fill
                 sizes="(max-width: 800px) 100vw, 50vw"
               />
-              <span className="crown-image-label">Illustrative stock image</span>
+              <span className="crown-image-label">
+                {homeAbout.isProjectPhoto
+                  ? "Crown project photo · shared with permission"
+                  : "Illustrative stock image · not a Crown project"}
+              </span>
             </div>
             <div className="crown-story-copy">
-              <p className="crown-eyebrow">02 / About Crown</p>
-              <h2>Cleaning that starts<br /><span>with a conversation.</span></h2>
-              <p>
-                Crown Cleaning Solutions serves Denver and the surrounding
-                metro area, with coverage confirmed by ZIP code. The listed
-                services include Commercial Cleaning,
-                Carpet Cleaning, Upholstery Cleaning, Move-in / Move-out
-                Cleaning, Residential Deep Cleaning, Post-Construction
-                Cleaning, and Car Detailing.
-              </p>
-              <p>
-                A team member can follow up to discuss your request, clarify
-                the service scope, and confirm availability. An inquiry is not
-                an appointment.
-              </p>
-              <Link className="crown-text-link" href="/about">
-                Read more about us <span aria-hidden="true">↗</span>
+              <p className="crown-eyebrow">02 / {homeAbout.eyebrow}</p>
+              <h2>
+                {aboutHeadline.lead}
+                {aboutHeadline.emphasis && <><br /><span>{aboutHeadline.emphasis}</span></>}
+              </h2>
+              {aboutParagraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+              <Link className="crown-text-link" href="/#quote">
+                Request an estimate <span aria-hidden="true">↗</span>
               </Link>
             </div>
           </div>
@@ -335,7 +402,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="crown-section crown-coverage-section" id="coverage">
+        <section className="crown-section crown-coverage-section" id="service-area">
           <div className="crown-container crown-coverage-grid">
             <div>
               <p className="crown-eyebrow">{String(processSectionNumber + 1).padStart(2, "0")} / Service area</p>
@@ -380,7 +447,7 @@ export default async function Home() {
                   <div>
                     <dt>Phone</dt>
                     <dd>
-                      <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}>
+                      <a href={toTelHref(contact.phone)}>
                         {contact.phone}
                       </a>
                     </dd>
@@ -390,7 +457,7 @@ export default async function Home() {
                   <div>
                     <dt>Additional phone</dt>
                     <dd>
-                      <a href={`tel:${contact.alternatePhone.replace(/[^\d+]/g, "")}`}>
+                      <a href={toTelHref(contact.alternatePhone)}>
                         {contact.alternatePhone}
                       </a>
                     </dd>
