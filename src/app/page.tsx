@@ -411,7 +411,7 @@ export default async function Home() {
               <p className="crown-eyebrow">{String(processSectionNumber + 2).padStart(2, "0")} / Request an estimate</p>
               <h2>Tell us about<br /><span>your space.</span></h2>
               <p>
-                Share a few details and a ZIP code. The team will follow up to
+                Share a few detail and a ZIP code. The team will follow up to
                 discuss your needs and confirm service availability.
               </p>
               <p className="crown-request-note">
@@ -450,10 +450,7 @@ export default async function Home() {
                     <dd>{contact.businessHours}</dd>
                   </div>
                 )}
-                <div>
-                  <dt>Service area</dt>
-                  <dd>Denver and the surrounding metro area. ZIP-code confirmation required.</dd>
-                </div>
+
               </dl>
             </div>
             <InquiryForm services={services} />
