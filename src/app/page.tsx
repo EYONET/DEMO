@@ -361,11 +361,9 @@ export default async function Home() {
             </div>
             <div className="crown-cleaning-more">
               <Link className="crown-button crown-button-primary" href="/light-and-deep-cleaning">
-                Residential checklist <span aria-hidden="true">↗</span>
+                Explore cleaning options <span aria-hidden="true">↗</span>
               </Link>
-              <Link className="crown-button crown-button-secondary" href="/services/car-detailing">
-                Car detailing options <span aria-hidden="true">↗</span>
-              </Link>
+
             </div>
           </div>
         </section>
