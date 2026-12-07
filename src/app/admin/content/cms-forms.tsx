@@ -24,6 +24,7 @@ import {
   saveHomepageHeroImage,
   saveHomeCleaningOptions,
   saveHomeCopy,
+  saveHomeServiceArea,
   saveLightDeepPage,
   saveService,
   saveServiceArea,
@@ -34,6 +35,8 @@ import { ToastResult } from "@/app/admin/cms-feedback";
 import type { HomepageAboutSettings } from "@/lib/homepage-about";
 import type { HomepageHeroSettings } from "@/lib/homepage-hero";
 import { defaultHomeCleaningOptionsSettings } from "@/lib/home-cleaning-options";
+import { defaultHomeServiceAreaSettings } from "@/lib/home-service-area";
+import type { HomeServiceAreaSettings } from "@/lib/home-service-area";
 import type { HomeCleaningOptionsSettings } from "@/lib/home-cleaning-options";
 import {
   LIGHT_DEEP_PAGE_LIMITS,
@@ -1043,6 +1046,71 @@ function HomeCleaningOptionsEditor({
   );
 }
 
+type HomeServiceAreaFields = {
+  eyebrow: string;
+  heading_lead: string;
+  heading_accent: string;
+  body: string;
+  primary_area: string;
+  zip_note: string;
+};
+
+function homeServiceAreaFields(settings: HomeServiceAreaSettings): HomeServiceAreaFields {
+  return {
+    eyebrow: settings.eyebrow,
+    heading_lead: settings.headingLead,
+    heading_accent: settings.headingAccent,
+    body: settings.body,
+    primary_area: settings.primaryArea,
+    zip_note: settings.zipNote,
+  };
+}
+
+function HomeServiceAreaEditor({ settings }: { settings: HomeServiceAreaSettings }) {
+  const [state, action, pending] = useActionState(saveHomeServiceArea, emptyState);
+  const [fields, setFields] = useState<HomeServiceAreaFields>(() =>
+    homeServiceAreaFields(settings),
+  );
+
+  function setField(name: keyof HomeServiceAreaFields, value: string) {
+    setFields((previous) => ({ ...previous, [name]: value }));
+  }
+
+  function resetToDefaults() {
+    if (
+      !window.confirm(
+        "Load the original content into this form? Nothing changes on the website until you click Save.",
+      )
+    ) {
+      return;
+    }
+    setFields(homeServiceAreaFields(defaultHomeServiceAreaSettings));
+  }
+
+  return (
+    <form className="cms-form" action={action}>
+      <p className="cms-help">
+        Plain-text content for the homepage Service area section. The section
+        number is set automatically. Other cities in the list come from the
+        &quot;Service areas&quot; section below. Do not add unapproved claims or HTML.
+      </p>
+      <label>Small heading<input name="eyebrow" required maxLength={80} value={fields.eyebrow} onChange={(event) => setField("eyebrow", event.target.value)} /></label>
+      <div className="form-row">
+        <label>Heading (first line)<input name="heading_lead" required maxLength={80} value={fields.heading_lead} onChange={(event) => setField("heading_lead", event.target.value)} /></label>
+        <label>Heading (highlighted line)<input name="heading_accent" required maxLength={80} value={fields.heading_accent} onChange={(event) => setField("heading_accent", event.target.value)} /></label>
+      </div>
+      <label>Paragraph<textarea name="body" required rows={4} maxLength={600} value={fields.body} onChange={(event) => setField("body", event.target.value)} /></label>
+      <label>Main service area <span className="optional">(first item in the list; leave empty to hide)</span><input name="primary_area" maxLength={120} value={fields.primary_area} onChange={(event) => setField("primary_area", event.target.value)} /></label>
+      <label>ZIP code note <span className="optional">(under the list; leave empty to hide)</span><input name="zip_note" maxLength={120} value={fields.zip_note} onChange={(event) => setField("zip_note", event.target.value)} /></label>
+      <Result state={state} />
+      <div className="cms-light-deep-actions">
+        <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save Service area section"}</button>
+        <button type="button" className="button button-small button-outline" onClick={resetToDefaults} disabled={pending}>Load original content</button>
+      </div>
+    </form>
+  );
+}
+
 function AreaEditor({ area }: { area: AreaRow | null }) {
   const [state, action, pending] = useActionState(saveServiceArea, emptyState);
   return (
@@ -1237,6 +1305,10 @@ export function HomepageAboutImageSettingsForm({
       restoreConfirm="Restore the illustrative stock About image and remove the current CMS image?"
     />
   );
+}
+
+export function HomeServiceAreaForm({ settings }: { settings: HomeServiceAreaSettings }) {
+  return <HomeServiceAreaEditor settings={settings} />;
 }
 
 export function HomeCleaningOptionsForm({ settings }: { settings: HomeCleaningOptionsSettings }) {

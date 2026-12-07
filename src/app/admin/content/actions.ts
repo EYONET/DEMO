@@ -17,6 +17,10 @@ import {
 } from "@/lib/homepage-hero";
 import type { HomepageHeroSettings } from "@/lib/homepage-hero";
 import {
+  HOME_SERVICE_AREA_KEY,
+  parseHomeServiceAreaForm,
+} from "@/lib/home-service-area";
+import {
   HOME_CLEANING_OPTIONS_KEY,
   parseHomeCleaningOptionsForm,
 } from "@/lib/home-cleaning-options";
@@ -1130,6 +1134,32 @@ export async function restoreDefaultHomepageAboutImage(
       ? "Default illustrative About image restored."
       : "Default About image restored, but the previous file could not be removed from storage.",
   };
+}
+
+export async function saveHomeServiceArea(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const { supabase, user } = await requireContentStaff();
+  const parsed = parseHomeServiceAreaForm((name) => value(formData, name));
+  if (!parsed.ok) return { message: parsed.message };
+
+  const { error } = await supabase.from("site_settings").upsert({
+    key: HOME_SERVICE_AREA_KEY,
+    value: parsed.data as unknown as Json,
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (error) {
+    console.error("Unable to save the homepage service area section.", {
+      code: error.code,
+    });
+    return { message: "Unable to save the Service area section. Please try again." };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/admin/content");
+  return { success: true, message: "Service area section saved." };
 }
 
 export async function saveHomeCleaningOptions(

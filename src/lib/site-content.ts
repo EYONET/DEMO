@@ -10,6 +10,12 @@ import {
 } from "@/lib/homepage-hero";
 import type { HomepageHeroSettings } from "@/lib/homepage-hero";
 import {
+  HOME_SERVICE_AREA_KEY,
+  defaultHomeServiceAreaSettings,
+  parseHomeServiceAreaSettings,
+} from "@/lib/home-service-area";
+import type { HomeServiceAreaSettings } from "@/lib/home-service-area";
+import {
   HOME_CLEANING_OPTIONS_KEY,
   defaultHomeCleaningOptionsSettings,
   parseHomeCleaningOptionsSettings,
@@ -86,6 +92,32 @@ export async function getPublicHomeAbout(): Promise<HomepageAboutSettings> {
   return data
     ? parseHomepageAboutSettings(data.value)
     : defaultHomepageAboutSettings;
+}
+
+export async function getPublicHomeServiceArea(): Promise<HomeServiceAreaSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", HOME_SERVICE_AREA_KEY)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the homepage service area section.", {
+      cause: error,
+    });
+  }
+  if (!data) return defaultHomeServiceAreaSettings;
+
+  try {
+    return parseHomeServiceAreaSettings(data.value);
+  } catch (parseError) {
+    // Never take the homepage down because of bad stored content.
+    console.error("Stored homepage service area settings are invalid.", {
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return defaultHomeServiceAreaSettings;
+  }
 }
 
 export async function getPublicHomeCleaningOptions(): Promise<HomeCleaningOptionsSettings> {

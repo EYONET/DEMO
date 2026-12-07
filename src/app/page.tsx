@@ -19,6 +19,7 @@ import {
 } from "@/lib/homepage-about";
 import { DEFAULT_HOMEPAGE_HERO_IMAGE_URL } from "@/lib/homepage-hero";
 import { HOME_CLEANING_OPTIONS_HREF } from "@/lib/home-cleaning-options";
+import { buildServiceAreaLabels } from "@/lib/home-service-area";
 import {
   getActiveServiceAreas,
   getPublicContactDetails,
@@ -26,6 +27,7 @@ import {
   getPublicHomeCleaningOptions,
   getPublicHomeCopy,
   getPublicHomeHero,
+  getPublicHomeServiceArea,
 } from "@/lib/site-content";
 
 function toTelHref(phone: string): string {
@@ -42,7 +44,7 @@ function splitHeadline(headline: string) {
 }
 
 export default async function Home() {
-  const [services, faqNodes, homeCopy, homeHero, homeAbout, activeServiceAreas, contact, cleaningOptions] = await Promise.all([
+  const [services, faqNodes, homeCopy, homeHero, homeAbout, activeServiceAreas, contact, cleaningOptions, serviceAreaCopy] = await Promise.all([
     getPublishedServices(),
     getPublishedFaqTree(),
     getPublicHomeCopy(),
@@ -51,24 +53,13 @@ export default async function Home() {
     getActiveServiceAreas(),
     getPublicContactDetails(),
     getPublicHomeCleaningOptions(),
+    getPublicHomeServiceArea(),
   ]);
   const [galleryImages, beforeAfterPairs] = await Promise.all([
     homeCopy.galleryEnabled ? getHomepageGalleryImages() : Promise.resolve([]),
     homeCopy.beforeAfterEnabled ? getHomepageBeforeAfterPairs() : Promise.resolve([]),
   ]);
-  const serviceLocations = [
-    { city: "Denver and the Metro Area", state: "Colorado" },
-    ...activeServiceAreas
-      .filter(({ city }) => !["aurora", "denver"].includes(city.trim().toLowerCase()))
-      .map(({ city, state }) => ({ city, state })),
-  ].filter(
-    (area, index, areas) =>
-      areas.findIndex(
-        (candidate) =>
-          candidate.city.trim().toLowerCase() === area.city.trim().toLowerCase() &&
-          candidate.state.trim().toLowerCase() === area.state.trim().toLowerCase(),
-      ) === index,
-  );
+  const serviceAreaLabels = buildServiceAreaLabels(serviceAreaCopy.primaryArea, activeServiceAreas);
   const { lead: headlineLead, emphasis: headlineEmphasis } = splitHeadline(homeCopy.headline);
   const aboutHeadline = splitHeadline(homeAbout.headline);
   const aboutParagraphs = splitAboutParagraphs(homeAbout.body);
@@ -401,21 +392,15 @@ export default async function Home() {
         <section className="crown-section crown-coverage-section" id="service-area">
           <div className="crown-container crown-coverage-grid">
             <div>
-              <p className="crown-eyebrow">{String(processSectionNumber + 1).padStart(2, "0")} / Service area</p>
-              <h2>Serving Denver<br /><span>and the Metro Area.</span></h2>
-              <p>
-                Crown serves Denver and the surrounding metro area. Please
-                share your ZIP code so the team can confirm whether your
-                location is within the service area.
-              </p>
+              <p className="crown-eyebrow">{String(processSectionNumber + 1).padStart(2, "0")} / {serviceAreaCopy.eyebrow}</p>
+              <h2>{serviceAreaCopy.headingLead}<br /><span>{serviceAreaCopy.headingAccent}</span></h2>
+              <p>{serviceAreaCopy.body}</p>
             </div>
             <div className="crown-city-list" aria-label="Service areas listed by Crown">
-              {serviceLocations.map((area) => (
-                <span key={`${area.city}-${area.state}`}>
-                  {area.city}, {area.state}
-                </span>
+              {serviceAreaLabels.map((label) => (
+                <span key={label}>{label}</span>
               ))}
-              <p>ZIP code confirmation required</p>
+              {serviceAreaCopy.zipNote && <p>{serviceAreaCopy.zipNote}</p>}
             </div>
           </div>
         </section>
