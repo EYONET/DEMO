@@ -22,6 +22,7 @@ import {
   saveHomepageBeforeAfterPair,
   saveHomepageGalleryImage,
   saveHomepageHeroImage,
+  saveHomeCleaningOptions,
   saveHomeCopy,
   saveLightDeepPage,
   saveService,
@@ -32,6 +33,8 @@ import {
 import { ToastResult } from "@/app/admin/cms-feedback";
 import type { HomepageAboutSettings } from "@/lib/homepage-about";
 import type { HomepageHeroSettings } from "@/lib/homepage-hero";
+import { defaultHomeCleaningOptionsSettings } from "@/lib/home-cleaning-options";
+import type { HomeCleaningOptionsSettings } from "@/lib/home-cleaning-options";
 import {
   LIGHT_DEEP_PAGE_LIMITS,
   defaultLightDeepPageSettings,
@@ -936,6 +939,110 @@ function LightDeepPageEditor({ settings }: { settings: LightDeepPageSettings }) 
   );
 }
 
+type HomeCleaningOptionsFields = {
+  eyebrow: string;
+  heading_lead: string;
+  heading_accent: string;
+  intro: string;
+  standard_label: string;
+  standard_title: string;
+  standard_body: string;
+  standard_note: string;
+  deep_label: string;
+  deep_title: string;
+  deep_body: string;
+  deep_note: string;
+  button_label: string;
+};
+
+function homeCleaningOptionsFields(
+  settings: HomeCleaningOptionsSettings,
+): HomeCleaningOptionsFields {
+  return {
+    eyebrow: settings.eyebrow,
+    heading_lead: settings.headingLead,
+    heading_accent: settings.headingAccent,
+    intro: settings.intro,
+    standard_label: settings.standard.label,
+    standard_title: settings.standard.title,
+    standard_body: settings.standard.body,
+    standard_note: settings.standard.note,
+    deep_label: settings.deep.label,
+    deep_title: settings.deep.title,
+    deep_body: settings.deep.body,
+    deep_note: settings.deep.note,
+    button_label: settings.buttonLabel,
+  };
+}
+
+function HomeCleaningOptionsEditor({
+  settings,
+}: {
+  settings: HomeCleaningOptionsSettings;
+}) {
+  const [state, action, pending] = useActionState(saveHomeCleaningOptions, emptyState);
+  const [fields, setFields] = useState<HomeCleaningOptionsFields>(() =>
+    homeCleaningOptionsFields(settings),
+  );
+
+  function setField(name: keyof HomeCleaningOptionsFields, value: string) {
+    setFields((previous) => ({ ...previous, [name]: value }));
+  }
+
+  function resetToDefaults() {
+    if (
+      !window.confirm(
+        "Load the original content into this form? Nothing changes on the website until you click Save.",
+      )
+    ) {
+      return;
+    }
+    setFields(homeCleaningOptionsFields(defaultHomeCleaningOptionsSettings));
+  }
+
+  return (
+    <form className="cms-form" action={action}>
+      <p className="cms-help">
+        Plain-text content for the homepage Standard &amp; Deep Cleaning section.
+        The section number and the button link are set automatically. Do not add
+        unapproved claims, prices, or HTML.
+      </p>
+      <fieldset className="cms-fieldset">
+        <legend>Section heading</legend>
+        <label>Small heading<input name="eyebrow" required maxLength={80} value={fields.eyebrow} onChange={(event) => setField("eyebrow", event.target.value)} /></label>
+        <div className="form-row">
+          <label>Heading (first line)<input name="heading_lead" required maxLength={80} value={fields.heading_lead} onChange={(event) => setField("heading_lead", event.target.value)} /></label>
+          <label>Heading (highlighted line)<input name="heading_accent" required maxLength={80} value={fields.heading_accent} onChange={(event) => setField("heading_accent", event.target.value)} /></label>
+        </div>
+        <label>Introduction<textarea name="intro" required rows={3} maxLength={500} value={fields.intro} onChange={(event) => setField("intro", event.target.value)} /></label>
+      </fieldset>
+      <fieldset className="cms-fieldset">
+        <legend>Standard card</legend>
+        <label>Card label<input name="standard_label" required maxLength={60} value={fields.standard_label} onChange={(event) => setField("standard_label", event.target.value)} /></label>
+        <label>Card title<input name="standard_title" required maxLength={120} value={fields.standard_title} onChange={(event) => setField("standard_title", event.target.value)} /></label>
+        <label>Card text<textarea name="standard_body" required rows={3} maxLength={400} value={fields.standard_body} onChange={(event) => setField("standard_body", event.target.value)} /></label>
+        <label>Card note (bottom line)<input name="standard_note" required maxLength={200} value={fields.standard_note} onChange={(event) => setField("standard_note", event.target.value)} /></label>
+      </fieldset>
+      <fieldset className="cms-fieldset">
+        <legend>Deep card</legend>
+        <label>Card label<input name="deep_label" required maxLength={60} value={fields.deep_label} onChange={(event) => setField("deep_label", event.target.value)} /></label>
+        <label>Card title<input name="deep_title" required maxLength={120} value={fields.deep_title} onChange={(event) => setField("deep_title", event.target.value)} /></label>
+        <label>Card text<textarea name="deep_body" required rows={3} maxLength={400} value={fields.deep_body} onChange={(event) => setField("deep_body", event.target.value)} /></label>
+        <label>Card note (bottom line)<input name="deep_note" required maxLength={200} value={fields.deep_note} onChange={(event) => setField("deep_note", event.target.value)} /></label>
+      </fieldset>
+      <fieldset className="cms-fieldset">
+        <legend>Button</legend>
+        <label>Button label (links to the Standard &amp; Deep page)<input name="button_label" required maxLength={40} value={fields.button_label} onChange={(event) => setField("button_label", event.target.value)} /></label>
+      </fieldset>
+      <Result state={state} />
+      <div className="cms-light-deep-actions">
+        <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save Standard & Deep section"}</button>
+        <button type="button" className="button button-small button-outline" onClick={resetToDefaults} disabled={pending}>Load original content</button>
+      </div>
+    </form>
+  );
+}
+
 function AreaEditor({ area }: { area: AreaRow | null }) {
   const [state, action, pending] = useActionState(saveServiceArea, emptyState);
   return (
@@ -1130,6 +1237,10 @@ export function HomepageAboutImageSettingsForm({
       restoreConfirm="Restore the illustrative stock About image and remove the current CMS image?"
     />
   );
+}
+
+export function HomeCleaningOptionsForm({ settings }: { settings: HomeCleaningOptionsSettings }) {
+  return <HomeCleaningOptionsEditor settings={settings} />;
 }
 
 export function LightDeepPageForm({ settings }: { settings: LightDeepPageSettings }) {

@@ -17,6 +17,10 @@ import {
 } from "@/lib/homepage-hero";
 import type { HomepageHeroSettings } from "@/lib/homepage-hero";
 import {
+  HOME_CLEANING_OPTIONS_KEY,
+  parseHomeCleaningOptionsForm,
+} from "@/lib/home-cleaning-options";
+import {
   LIGHT_DEEP_PAGE_KEY,
   parseLightDeepPageForm,
 } from "@/lib/light-deep-page";
@@ -1126,6 +1130,32 @@ export async function restoreDefaultHomepageAboutImage(
       ? "Default illustrative About image restored."
       : "Default About image restored, but the previous file could not be removed from storage.",
   };
+}
+
+export async function saveHomeCleaningOptions(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const { supabase, user } = await requireContentStaff();
+  const parsed = parseHomeCleaningOptionsForm((name) => value(formData, name));
+  if (!parsed.ok) return { message: parsed.message };
+
+  const { error } = await supabase.from("site_settings").upsert({
+    key: HOME_CLEANING_OPTIONS_KEY,
+    value: parsed.data as unknown as Json,
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (error) {
+    console.error("Unable to save the homepage Standard and Deep section.", {
+      code: error.code,
+    });
+    return { message: "Unable to save the Standard & Deep section. Please try again." };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/admin/content");
+  return { success: true, message: "Standard & Deep section saved." };
 }
 
 export async function saveLightDeepPage(

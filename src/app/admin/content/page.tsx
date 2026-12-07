@@ -9,6 +9,7 @@ import {
   HomepageAboutImageSettingsForm,
   HomepageHeroImageSettingsForm,
   HomeAboutCopySettingsForm,
+  HomeCleaningOptionsForm,
   HomeCopySettingsForm,
   LightDeepPageForm,
   NewFaqNodeForm,
@@ -18,6 +19,7 @@ import {
 import {
   getPublicContactDetails,
   getPublicHomeAbout,
+  getPublicHomeCleaningOptions,
   getPublicHomeCopy,
   getPublicHomeHero,
   getPublicLightDeepPage,
@@ -65,6 +67,7 @@ export default async function ContentManagementPage({
     homeHero,
     homeAbout,
     lightDeepPage,
+    homeCleaningOptions,
   ] = await Promise.all([
     supabase
       .from("services")
@@ -81,6 +84,7 @@ export default async function ContentManagementPage({
     getPublicHomeHero(),
     getPublicHomeAbout(),
     getPublicLightDeepPage(),
+    getPublicHomeCleaningOptions(),
   ]);
 
   if (serviceError) throw new Error("Unable to load editable services.", { cause: serviceError });
@@ -167,6 +171,10 @@ export default async function ContentManagementPage({
                 headline={homeAbout.headline}
                 body={homeAbout.body}
               />
+            </article>
+            <article className="cms-card">
+              <div className="cms-card-heading"><h3>Standard &amp; Deep section</h3></div>
+              <HomeCleaningOptionsForm settings={homeCleaningOptions} />
             </article>
           </div>
         </section>

@@ -18,10 +18,12 @@ import {
   splitAboutParagraphs,
 } from "@/lib/homepage-about";
 import { DEFAULT_HOMEPAGE_HERO_IMAGE_URL } from "@/lib/homepage-hero";
+import { HOME_CLEANING_OPTIONS_HREF } from "@/lib/home-cleaning-options";
 import {
   getActiveServiceAreas,
   getPublicContactDetails,
   getPublicHomeAbout,
+  getPublicHomeCleaningOptions,
   getPublicHomeCopy,
   getPublicHomeHero,
 } from "@/lib/site-content";
@@ -40,7 +42,7 @@ function splitHeadline(headline: string) {
 }
 
 export default async function Home() {
-  const [services, faqNodes, homeCopy, homeHero, homeAbout, activeServiceAreas, contact] = await Promise.all([
+  const [services, faqNodes, homeCopy, homeHero, homeAbout, activeServiceAreas, contact, cleaningOptions] = await Promise.all([
     getPublishedServices(),
     getPublishedFaqTree(),
     getPublicHomeCopy(),
@@ -48,6 +50,7 @@ export default async function Home() {
     getPublicHomeAbout(),
     getActiveServiceAreas(),
     getPublicContactDetails(),
+    getPublicHomeCleaningOptions(),
   ]);
   const [galleryImages, beforeAfterPairs] = await Promise.all([
     homeCopy.galleryEnabled ? getHomepageGalleryImages() : Promise.resolve([]),
@@ -329,41 +332,36 @@ export default async function Home() {
           <div className="crown-container">
             <div className="crown-section-heading crown-standard-heading">
               <div>
-                <p className="crown-eyebrow">{String(cleaningOptionsSectionNumber).padStart(2, "0")} / Standard &amp; Deep Cleaning</p>
-                <h2>Choose the clean<br /><span>that fits your routine.</span></h2>
+                <p className="crown-eyebrow">{String(cleaningOptionsSectionNumber).padStart(2, "0")} / {cleaningOptions.eyebrow}</p>
+                <h2>{cleaningOptions.headingLead}<br /><span>{cleaningOptions.headingAccent}</span></h2>
               </div>
-              <p>
-                Standard and Deep options are available for residential
-                cleaning and car detailing. The task scope differs by service;
-                the checklist is for home cleaning.
-              </p>
+              <p>{cleaningOptions.intro}</p>
             </div>
 
             <div className="crown-standard-grid">
               <article className="crown-cleaning-option">
                 <div className="crown-cleaning-option-header">
                   <span className="crown-cleaning-option-number">01</span>
-                  <span className="crown-cleaning-option-label">Standard Cleaning</span>
+                  <span className="crown-cleaning-option-label">{cleaningOptions.standard.label}</span>
                 </div>
-                <h3>A practical starting point</h3>
-                <p>Recommended for recurring residential cleanings; ask the team about vehicle-care scope.</p>
-                <span className="crown-cleaning-recommendation">Customizable to your needs</span>
+                <h3>{cleaningOptions.standard.title}</h3>
+                <p>{cleaningOptions.standard.body}</p>
+                <span className="crown-cleaning-recommendation">{cleaningOptions.standard.note}</span>
               </article>
               <article className="crown-cleaning-option crown-cleaning-option-deep">
                 <div className="crown-cleaning-option-header">
                   <span className="crown-cleaning-option-number">02</span>
-                  <span className="crown-cleaning-option-label">Deep Cleaning</span>
+                  <span className="crown-cleaning-option-label">{cleaningOptions.deep.label}</span>
                 </div>
-                <h3>A more detailed clean</h3>
-                <p>Recommended for residential move-out services or when you want a more thorough clean.</p>
-                <span className="crown-cleaning-recommendation">For homes, adds detail beyond Standard; car scope is confirmed separately.</span>
+                <h3>{cleaningOptions.deep.title}</h3>
+                <p>{cleaningOptions.deep.body}</p>
+                <span className="crown-cleaning-recommendation">{cleaningOptions.deep.note}</span>
               </article>
             </div>
             <div className="crown-cleaning-more">
-              <Link className="crown-button crown-button-primary" href="/light-and-deep-cleaning">
-                Explore cleaning options <span aria-hidden="true">↗</span>
+              <Link className="crown-button crown-button-primary" href={HOME_CLEANING_OPTIONS_HREF}>
+                {cleaningOptions.buttonLabel} <span aria-hidden="true">↗</span>
               </Link>
-
             </div>
           </div>
         </section>

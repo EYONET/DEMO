@@ -10,6 +10,12 @@ import {
 } from "@/lib/homepage-hero";
 import type { HomepageHeroSettings } from "@/lib/homepage-hero";
 import {
+  HOME_CLEANING_OPTIONS_KEY,
+  defaultHomeCleaningOptionsSettings,
+  parseHomeCleaningOptionsSettings,
+} from "@/lib/home-cleaning-options";
+import type { HomeCleaningOptionsSettings } from "@/lib/home-cleaning-options";
+import {
   LIGHT_DEEP_PAGE_KEY,
   defaultLightDeepPageSettings,
   parseLightDeepPageSettings,
@@ -80,6 +86,32 @@ export async function getPublicHomeAbout(): Promise<HomepageAboutSettings> {
   return data
     ? parseHomepageAboutSettings(data.value)
     : defaultHomepageAboutSettings;
+}
+
+export async function getPublicHomeCleaningOptions(): Promise<HomeCleaningOptionsSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", HOME_CLEANING_OPTIONS_KEY)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the homepage Standard and Deep section.", {
+      cause: error,
+    });
+  }
+  if (!data) return defaultHomeCleaningOptionsSettings;
+
+  try {
+    return parseHomeCleaningOptionsSettings(data.value);
+  } catch (parseError) {
+    // Never take the homepage down because of bad stored content.
+    console.error("Stored homepage cleaning options settings are invalid.", {
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return defaultHomeCleaningOptionsSettings;
+  }
 }
 
 export async function getPublicLightDeepPage(): Promise<LightDeepPageSettings> {
