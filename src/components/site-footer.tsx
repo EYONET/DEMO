@@ -17,8 +17,7 @@ export default async function SiteFooter() {
             <span>Crown <span className="brand-light">Cleaning Solutions</span></span>
           </Link>
           <p>
-            Service information for Denver and the metro area. ZIP-code
-            confirmation is required.
+            Send us your details. A team member will follow up to discuss your needs.
           </p>
           <ContactStrip contact={contact} variant="footer" />
         </div>
