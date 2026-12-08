@@ -33,6 +33,7 @@ export default function InquiryEditor({
           <option value="new">New</option>
           <option value="contacted">Contacted</option>
           <option value="quoted">Quoted</option>
+          <option value="assigned">Assigned</option>
           <option value="scheduled">Scheduled</option>
           <option value="closed">Closed</option>
         </select>

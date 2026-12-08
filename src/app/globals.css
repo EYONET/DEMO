@@ -1535,3 +1535,5 @@ h2 { margin: 13px 0 0; font-size: clamp(38px, 4.4vw, 54px); line-height: 1.16; f
     content: "";
   }
 }
+/* ---- Assigned inquiry status pill: append to the end of src/app/globals.css ---- */
+.status-assigned { color: #5b4a7a; background: #eee9f5; }

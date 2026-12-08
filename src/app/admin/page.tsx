@@ -13,6 +13,7 @@ const statuses = [
   "new",
   "contacted",
   "quoted",
+  "assigned",
   "scheduled",
   "closed",
 ] as const;

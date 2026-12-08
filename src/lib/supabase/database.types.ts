@@ -1,4 +1,4 @@
-﻿export type Json =
+export type Json =
   | string
   | number
   | boolean
@@ -482,7 +482,7 @@ export type Database = {
     Enums: {
       content_status: "draft" | "published" | "archived"
       faq_action: "quote" | "contact" | "end"
-      inquiry_status: "new" | "contacted" | "quoted" | "scheduled" | "closed"
+      inquiry_status: "new" | "contacted" | "quoted" | "assigned" | "scheduled" | "closed"
       service_category:
         | "residential"
         | "commercial"
@@ -629,7 +629,7 @@ export const Constants = {
     Enums: {
       content_status: ["draft", "published", "archived"],
       faq_action: ["quote", "contact", "end"],
-      inquiry_status: ["new", "contacted", "quoted", "scheduled", "closed"],
+      inquiry_status: ["new", "contacted", "quoted", "assigned", "scheduled", "closed"],
       service_category: [
         "residential",
         "commercial",

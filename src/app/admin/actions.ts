@@ -14,7 +14,7 @@ const credentialsSchema = z.object({
 
 const inquiryUpdateSchema = z.object({
   id: z.uuid(),
-  status: z.enum(["new", "contacted", "quoted", "scheduled", "closed"]),
+  status: z.enum(["new", "contacted", "quoted", "assigned", "scheduled", "closed"]),
   staff_notes: z.string().trim().max(8000),
 });
 
