@@ -4,6 +4,27 @@ import type { Database } from "@/lib/supabase/database.types";
 
 export type StaffRole = Database["public"]["Enums"]["staff_role"];
 
+/**
+ * A leftover login cookie that Supabase no longer recognises (for example an
+ * expired or deleted refresh token) is not a server fault. Treat it as
+ * "signed out" so the person can reach the login page.
+ */
+function isStaleSessionError(error: unknown) {
+  if (typeof error !== "object" || error === null) {
+    return false;
+  }
+  const { code, message } = error as { code?: unknown; message?: unknown };
+  const text = typeof message === "string" ? message.toLowerCase() : "";
+  return (
+    code === "refresh_token_not_found" ||
+    code === "refresh_token_already_used" ||
+    code === "session_not_found" ||
+    code === "bad_jwt" ||
+    text.includes("refresh token") ||
+    text.includes("auth session missing")
+  );
+}
+
 export async function getStaffSession() {
   const supabase = await createClient();
   const {
@@ -12,6 +33,9 @@ export async function getStaffSession() {
   } = await supabase.auth.getSession();
 
   if (sessionError) {
+    if (isStaleSessionError(sessionError)) {
+      return { supabase, user: null, role: null };
+    }
     throw new Error("Unable to read the staff session.", {
       cause: sessionError,
     });
@@ -27,6 +51,9 @@ export async function getStaffSession() {
   } = await supabase.auth.getUser();
 
   if (authError) {
+    if (isStaleSessionError(authError)) {
+      return { supabase, user: null, role: null };
+    }
     throw new Error("Unable to verify the staff session.", {
       cause: authError,
     });
