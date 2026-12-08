@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 export default function ServiceCarousel({ children }: { children: ReactNode }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const firstGroupRef = useRef<HTMLDivElement>(null);
+  const loopCopyRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [isInView, setIsInView] = useState(false);
@@ -26,6 +27,15 @@ export default function ServiceCarousel({ children }: { children: ReactNode }) {
       motionPreference.removeEventListener("change", handleMotionPreferenceChange);
     };
   }, []);
+
+  // The second group is a copy that only makes the loop seamless. Its links
+  // work with a mouse or touch, but keyboard users skip them so each service
+  // is reached only once.
+  useEffect(() => {
+    loopCopyRef.current
+      ?.querySelectorAll<HTMLElement>("a, button")
+      .forEach((element) => element.setAttribute("tabindex", "-1"));
+  }, [children]);
 
   useEffect(() => {
     function handleVisibilityChange() {
@@ -219,9 +229,9 @@ export default function ServiceCarousel({ children }: { children: ReactNode }) {
             {children}
           </div>
           <div
+            ref={loopCopyRef}
             className="crown-service-carousel-group crown-service-grid"
             aria-hidden="true"
-            inert
           >
             {children}
           </div>
