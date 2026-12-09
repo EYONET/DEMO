@@ -166,7 +166,7 @@ export default function InquiryForm({
     state.fieldErrors?.[name]?.[0];
   const postalCodeField = (
     <label>
-      ZIP code
+      ZIP code <span className="required-mark" aria-hidden="true">*</span>
       <input
         autoComplete="postal-code"
         inputMode="numeric"
@@ -200,7 +200,7 @@ export default function InquiryForm({
       <form action={formAction} noValidate>
         <div className="form-row">
           <label>
-            Your name
+            Your name <span className="required-mark" aria-hidden="true">*</span>
             <input
               autoComplete="name"
               name="customer_name"
@@ -222,7 +222,7 @@ export default function InquiryForm({
             )}
           </label>
           <label>
-            Email address
+            Email address <span className="required-mark" aria-hidden="true">*</span>
             <input
               autoComplete="email"
               type="email"
@@ -302,7 +302,7 @@ export default function InquiryForm({
                 )}
               </label>
               <label>
-                Cleaning type
+                Cleaning type <span className="required-mark" aria-hidden="true">*</span>
                 <select
                   name="move_cleaning_type"
                   required
@@ -420,6 +420,9 @@ export default function InquiryForm({
             </span>
           )}
         </label>
+        <p className="required-note">
+          <span className="required-mark" aria-hidden="true">*</span> Required
+        </p>
         <label className="honeypot" aria-hidden="true">
           Leave this field blank
           <input

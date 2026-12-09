@@ -1547,3 +1547,6 @@ h2 { margin: 13px 0 0; font-size: clamp(38px, 4.4vw, 54px); line-height: 1.16; f
 a.chat-option { display: inline-block; text-decoration: none; }
 .chat-option-team { border-color: var(--green-dark); color: white; background: var(--green-dark); }
 .chat-option-team:hover:not(:disabled) { background: var(--green-dark); filter: brightness(1.12); }
+/* ---- Required field marker — append to the end of src/app/globals.css ---- */
+.required-mark { color: #b3261e; font-weight: 700; }
+.required-note { margin: 0; color: #65756a; font-size: 12px; }
