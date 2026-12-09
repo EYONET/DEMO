@@ -47,6 +47,7 @@ export type DefaultFaqTree = {
 };
 
 export const FAQ_SERVICE_AREA_HREF = "/#service-area";
+export const FAQ_ESTIMATE_HREF = "/#quote";
 
 export const ID = {
   MAIN: "00_MAIN",
@@ -218,7 +219,11 @@ export function buildDefaultFaqTree(contact: FaqContact): DefaultFaqTree {
         "Our team will confirm your price (USD), availability, and booking details. Please mention this summary when you contact us.",
         contactLine,
       ],
-      buttons: [...contactButtons, bM],
+      buttons: [
+        ...contactButtons,
+        go("Request an estimate", "", { href: FAQ_ESTIMATE_HREF }),
+        bM,
+      ],
     },
 
     // ---- Pricing, quotes & policies

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  FAQ_ESTIMATE_HREF,
   FAQ_SERVICE_AREA_HREF,
   buildDefaultFaqTree,
   resolveFaqNode,
@@ -83,6 +84,7 @@ test("the request summary uses the visitor's choices and the CMS contact details
   assert.equal(bubbles[2], "Call 983-456-4745 or email info@cleancrown.net.");
   assert.equal(buttons[0].href, "tel:9834564745");
   assert.equal(buttons[1].href, "mailto:info@cleancrown.net");
+  assert.ok(buttons.some((b) => b.href === FAQ_ESTIMATE_HREF));
 });
 
 test("handles missing contact details without broken buttons", () => {
