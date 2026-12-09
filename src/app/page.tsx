@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import FaqChat from "@/components/faq-chat";
+import FeaturableReviews from "@/components/featurable-reviews";
 import InquiryForm from "@/components/inquiry-form";
 import ServiceCarousel from "@/components/service-carousel";
 import ServiceCard from "@/components/service-card";
@@ -18,11 +19,13 @@ import {
   splitAboutParagraphs,
 } from "@/lib/homepage-about";
 import { DEFAULT_HOMEPAGE_HERO_IMAGE_URL } from "@/lib/homepage-hero";
+import { CUSTOMER_FEEDBACK_HREF } from "@/lib/customer-feedback";
 import { HOME_CLEANING_OPTIONS_HREF } from "@/lib/home-cleaning-options";
 import { buildServiceAreaLabels } from "@/lib/home-service-area";
 import {
   getActiveServiceAreas,
   getPublicContactDetails,
+  getPublicCustomerFeedback,
   getPublicHomeAbout,
   getPublicHomeCleaningOptions,
   getPublicHomeCopy,
@@ -44,7 +47,7 @@ function splitHeadline(headline: string) {
 }
 
 export default async function Home() {
-  const [services, faqNodes, homeCopy, homeHero, homeAbout, activeServiceAreas, contact, cleaningOptions, serviceAreaCopy] = await Promise.all([
+  const [services, faqNodes, homeCopy, homeHero, homeAbout, activeServiceAreas, contact, cleaningOptions, serviceAreaCopy, customerFeedback] = await Promise.all([
     getPublishedServices(),
     getPublishedFaqTree(),
     getPublicHomeCopy(),
@@ -54,6 +57,7 @@ export default async function Home() {
     getPublicContactDetails(),
     getPublicHomeCleaningOptions(),
     getPublicHomeServiceArea(),
+    getPublicCustomerFeedback(),
   ]);
   const [galleryImages, beforeAfterPairs] = await Promise.all([
     homeCopy.galleryEnabled ? getHomepageGalleryImages() : Promise.resolve([]),
@@ -240,7 +244,18 @@ export default async function Home() {
         <section className="crown-section crown-testimonials-section" id="testimonials">
           <div className="crown-container">
             <p className="crown-eyebrow">03 / Customer feedback</p>
-            <h2>Reviews, when<br /><span>they’re ready.</span></h2>
+            <h2>{customerFeedback.homeHeadingLead}<br /><span>{customerFeedback.homeHeadingAccent}</span></h2>
+            {customerFeedback.widgetId ? (
+              <>
+                <FeaturableReviews featurableId={customerFeedback.widgetId} />
+                <div className="crown-feedback-more">
+                  <Link className="crown-button crown-button-secondary" href={CUSTOMER_FEEDBACK_HREF}>
+                    {customerFeedback.homeButtonLabel} <span aria-hidden="true">↗</span>
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
             <div className="crown-review-grid">
               {[1, 2, 3].map((previewNumber) => (
                 <article className="crown-placeholder-card" key={previewNumber}>
@@ -260,6 +275,13 @@ export default async function Home() {
                 </article>
               ))}
             </div>
+            <div className="crown-feedback-more">
+              <Link className="crown-button crown-button-secondary" href={CUSTOMER_FEEDBACK_HREF}>
+                {customerFeedback.homeButtonLabel} <span aria-hidden="true">↗</span>
+              </Link>
+            </div>
+              </>
+            )}
           </div>
         </section>
 

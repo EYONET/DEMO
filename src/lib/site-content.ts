@@ -22,6 +22,12 @@ import {
 } from "@/lib/home-cleaning-options";
 import type { HomeCleaningOptionsSettings } from "@/lib/home-cleaning-options";
 import {
+  CUSTOMER_FEEDBACK_KEY,
+  defaultCustomerFeedbackSettings,
+  parseCustomerFeedbackSettings,
+} from "@/lib/customer-feedback";
+import type { CustomerFeedbackSettings } from "@/lib/customer-feedback";
+import {
   LIGHT_DEEP_PAGE_KEY,
   defaultLightDeepPageSettings,
   parseLightDeepPageSettings,
@@ -169,6 +175,32 @@ export async function getPublicLightDeepPage(): Promise<LightDeepPageSettings> {
       message: parseError instanceof Error ? parseError.message : "Invalid settings",
     });
     return defaultLightDeepPageSettings;
+  }
+}
+
+export async function getPublicCustomerFeedback(): Promise<CustomerFeedbackSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", CUSTOMER_FEEDBACK_KEY)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the customer feedback settings.", {
+      cause: error,
+    });
+  }
+  if (!data) return defaultCustomerFeedbackSettings;
+
+  try {
+    return parseCustomerFeedbackSettings(data.value);
+  } catch (parseError) {
+    // Never take the public pages down because of bad stored content.
+    console.error("Stored customer feedback settings are invalid.", {
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return defaultCustomerFeedbackSettings;
   }
 }
 

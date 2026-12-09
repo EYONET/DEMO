@@ -25,6 +25,10 @@ import {
   parseHomeCleaningOptionsForm,
 } from "@/lib/home-cleaning-options";
 import {
+  CUSTOMER_FEEDBACK_KEY,
+  parseCustomerFeedbackForm,
+} from "@/lib/customer-feedback";
+import {
   LIGHT_DEEP_PAGE_KEY,
   parseLightDeepPageForm,
 } from "@/lib/light-deep-page";
@@ -1212,6 +1216,33 @@ export async function saveLightDeepPage(
   revalidatePath("/light-and-deep-cleaning");
   revalidatePath("/admin/content");
   return { success: true, message: "Standard and Deep Cleaning page saved." };
+}
+
+export async function saveCustomerFeedback(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const { supabase, user } = await requireContentStaff();
+  const parsed = parseCustomerFeedbackForm((name) => value(formData, name));
+  if (!parsed.ok) return { message: parsed.message };
+
+  const { error } = await supabase.from("site_settings").upsert({
+    key: CUSTOMER_FEEDBACK_KEY,
+    value: parsed.data as unknown as Json,
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (error) {
+    console.error("Unable to save the customer feedback settings.", {
+      code: error.code,
+    });
+    return { message: "Unable to save the customer feedback settings. Please try again." };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/customer-feedback");
+  revalidatePath("/admin/content");
+  return { success: true, message: "Customer feedback settings saved." };
 }
 
 export async function saveHomepageGalleryImage(

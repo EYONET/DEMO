@@ -140,7 +140,7 @@ export default function MobileNavigation({
         <Link href="/#protocol" onClick={closeMenu}>How It Works</Link>
         <Link href="/#about" onClick={closeMenu}>About</Link>
         <Link href="/#service-area" onClick={closeMenu}>Areas We Serve</Link>
-        <Link href="/#testimonials" onClick={closeMenu}>Customer Feedback</Link>
+        <Link href="/customer-feedback" onClick={closeMenu}>Customer Feedback</Link>
         <Link href="/#contact" onClick={closeMenu}>Contacts</Link>
         <Link className="button button-small button-dark nav-cta" href="/#quote" onClick={closeMenu}>
           Get a quote <span aria-hidden="true">↗</span>

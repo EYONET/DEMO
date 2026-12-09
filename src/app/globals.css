@@ -1537,3 +1537,7 @@ h2 { margin: 13px 0 0; font-size: clamp(38px, 4.4vw, 54px); line-height: 1.16; f
 }
 /* ---- Assigned inquiry status pill: append to the end of src/app/globals.css ---- */
 .status-assigned { color: #5b4a7a; background: #eee9f5; }
+/* ---- Customer feedback widget — append to the end of src/app/globals.css ---- */
+.crown-feedback-widget { margin-top: 28px; min-width: 0; }
+.crown-feedback-badge { margin-bottom: 24px; }
+.crown-feedback-more { margin-top: 28px; text-align: center; }

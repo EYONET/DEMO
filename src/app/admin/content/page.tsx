@@ -3,6 +3,7 @@ import Link from "next/link";
 import AdminShell from "@/app/admin/admin-shell";
 import {
   ContactSettingsForm,
+  CustomerFeedbackForm,
   FaqNodeForm,
   HomepageBeforeAfterPairForm,
   HomepageGalleryImageForm,
@@ -19,6 +20,7 @@ import {
 } from "@/app/admin/content/cms-forms";
 import {
   getPublicContactDetails,
+  getPublicCustomerFeedback,
   getPublicHomeAbout,
   getPublicHomeCleaningOptions,
   getPublicHomeCopy,
@@ -71,6 +73,7 @@ export default async function ContentManagementPage({
     lightDeepPage,
     homeCleaningOptions,
     homeServiceArea,
+    customerFeedback,
   ] = await Promise.all([
     supabase
       .from("services")
@@ -89,6 +92,7 @@ export default async function ContentManagementPage({
     getPublicLightDeepPage(),
     getPublicHomeCleaningOptions(),
     getPublicHomeServiceArea(),
+    getPublicCustomerFeedback(),
   ]);
 
   if (serviceError) throw new Error("Unable to load editable services.", { cause: serviceError });
@@ -209,6 +213,16 @@ export default async function ContentManagementPage({
               alternatePhone={contact.alternatePhone ?? ""}
               businessHours={contact.businessHours ?? ""}
             />
+          </article>
+        </section>
+
+        <section className="cms-section" id="customer-feedback">
+          <div className="cms-section-heading">
+            <div><span className="eyebrow">Reviews</span><h2>Customer feedback</h2></div>
+            <p>Connect the Featurable reviews widget and edit the text of the homepage section and the Customer Feedback page.</p>
+          </div>
+          <article className="cms-card">
+            <CustomerFeedbackForm settings={customerFeedback} />
           </article>
         </section>
 

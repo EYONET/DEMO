@@ -15,6 +15,7 @@ import {
   restoreDefaultHomepageAboutImage,
   restoreDefaultHomepageHeroImage,
   saveContactSettings,
+  saveCustomerFeedback,
   saveFaqNode,
   saveFaqOption,
   saveHomepageAboutCopy,
@@ -34,6 +35,10 @@ import {
 import { ToastResult } from "@/app/admin/cms-feedback";
 import type { HomepageAboutSettings } from "@/lib/homepage-about";
 import type { HomepageHeroSettings } from "@/lib/homepage-hero";
+import {
+  defaultCustomerFeedbackSettings,
+  type CustomerFeedbackSettings,
+} from "@/lib/customer-feedback";
 import { defaultHomeCleaningOptionsSettings } from "@/lib/home-cleaning-options";
 import { defaultHomeServiceAreaSettings } from "@/lib/home-service-area";
 import type { HomeServiceAreaSettings } from "@/lib/home-service-area";
@@ -1111,6 +1116,92 @@ function HomeServiceAreaEditor({ settings }: { settings: HomeServiceAreaSettings
   );
 }
 
+type CustomerFeedbackFields = {
+  widget_id: string;
+  home_heading_lead: string;
+  home_heading_accent: string;
+  home_button_label: string;
+  page_eyebrow: string;
+  page_title_lead: string;
+  page_title_accent: string;
+  page_intro: string;
+};
+
+function customerFeedbackFields(settings: CustomerFeedbackSettings): CustomerFeedbackFields {
+  return {
+    widget_id: settings.widgetId,
+    home_heading_lead: settings.homeHeadingLead,
+    home_heading_accent: settings.homeHeadingAccent,
+    home_button_label: settings.homeButtonLabel,
+    page_eyebrow: settings.pageEyebrow,
+    page_title_lead: settings.pageTitleLead,
+    page_title_accent: settings.pageTitleAccent,
+    page_intro: settings.pageIntro,
+  };
+}
+
+function CustomerFeedbackEditor({ settings }: { settings: CustomerFeedbackSettings }) {
+  const [state, action, pending] = useActionState(saveCustomerFeedback, emptyState);
+  const [fields, setFields] = useState<CustomerFeedbackFields>(() =>
+    customerFeedbackFields(settings),
+  );
+
+  function setField(name: keyof CustomerFeedbackFields, value: string) {
+    setFields((previous) => ({ ...previous, [name]: value }));
+  }
+
+  function resetToDefaults() {
+    if (
+      !window.confirm(
+        "Load the original text into this form? The widget ID is kept. Nothing changes on the website until you click Save.",
+      )
+    ) {
+      return;
+    }
+    setFields({
+      ...customerFeedbackFields(defaultCustomerFeedbackSettings),
+      widget_id: fields.widget_id,
+    });
+  }
+
+  return (
+    <form className="cms-form" action={action}>
+      <p className="cms-help">
+        Reviews come from a Featurable widget. Paste only the widget ID (from
+        the Featurable dashboard, API tab), not the whole embed code. While the
+        ID is empty, the homepage keeps its placeholder cards and the
+        Customer Feedback page says reviews are coming soon.
+      </p>
+      <fieldset className="cms-fieldset">
+        <legend>Reviews widget</legend>
+        <label>Featurable widget ID <span className="optional">(leave empty to hide the widget)</span><input name="widget_id" maxLength={80} value={fields.widget_id} onChange={(event) => setField("widget_id", event.target.value)} /></label>
+      </fieldset>
+      <fieldset className="cms-fieldset">
+        <legend>Homepage section</legend>
+        <div className="form-row">
+          <label>Heading (first line)<input name="home_heading_lead" required maxLength={80} value={fields.home_heading_lead} onChange={(event) => setField("home_heading_lead", event.target.value)} /></label>
+          <label>Heading (highlighted line)<input name="home_heading_accent" required maxLength={80} value={fields.home_heading_accent} onChange={(event) => setField("home_heading_accent", event.target.value)} /></label>
+        </div>
+        <label>Button label (links to the Customer Feedback page)<input name="home_button_label" required maxLength={40} value={fields.home_button_label} onChange={(event) => setField("home_button_label", event.target.value)} /></label>
+      </fieldset>
+      <fieldset className="cms-fieldset">
+        <legend>Customer Feedback page</legend>
+        <label>Small heading<input name="page_eyebrow" required maxLength={80} value={fields.page_eyebrow} onChange={(event) => setField("page_eyebrow", event.target.value)} /></label>
+        <div className="form-row">
+          <label>Title (first line)<input name="page_title_lead" required maxLength={80} value={fields.page_title_lead} onChange={(event) => setField("page_title_lead", event.target.value)} /></label>
+          <label>Title (highlighted line)<input name="page_title_accent" required maxLength={80} value={fields.page_title_accent} onChange={(event) => setField("page_title_accent", event.target.value)} /></label>
+        </div>
+        <label>Introduction<textarea name="page_intro" required rows={3} maxLength={400} value={fields.page_intro} onChange={(event) => setField("page_intro", event.target.value)} /></label>
+      </fieldset>
+      <Result state={state} />
+      <div className="cms-light-deep-actions">
+        <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save customer feedback"}</button>
+        <button type="button" className="button button-small button-outline" onClick={resetToDefaults} disabled={pending}>Load original text</button>
+      </div>
+    </form>
+  );
+}
+
 function AreaEditor({ area }: { area: AreaRow | null }) {
   const [state, action, pending] = useActionState(saveServiceArea, emptyState);
   return (
@@ -1313,6 +1404,10 @@ export function HomeServiceAreaForm({ settings }: { settings: HomeServiceAreaSet
 
 export function HomeCleaningOptionsForm({ settings }: { settings: HomeCleaningOptionsSettings }) {
   return <HomeCleaningOptionsEditor settings={settings} />;
+}
+
+export function CustomerFeedbackForm({ settings }: { settings: CustomerFeedbackSettings }) {
+  return <CustomerFeedbackEditor settings={settings} />;
 }
 
 export function LightDeepPageForm({ settings }: { settings: LightDeepPageSettings }) {

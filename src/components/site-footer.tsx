@@ -37,7 +37,7 @@ export default async function SiteFooter() {
           <Link href="/light-and-deep-cleaning">Standard &amp; Deep Cleaning</Link>
           {homeCopy.galleryEnabled && <Link href="/#gallery">Evidence of Craft</Link>}
           {homeCopy.beforeAfterEnabled && <Link href="/#before-after">Before &amp; after</Link>}
-          <Link href="/#testimonials">Customer feedback</Link>
+          <Link href="/customer-feedback">Customer feedback</Link>
         </nav>
         <nav className="crown-footer-column" aria-label="Customer inquiries">
           <h2>Inquiries</h2>
