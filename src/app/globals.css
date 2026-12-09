@@ -1541,3 +1541,9 @@ h2 { margin: 13px 0 0; font-size: clamp(38px, 4.4vw, 54px); line-height: 1.16; f
 .crown-feedback-widget { margin-top: 28px; min-width: 0; }
 .crown-feedback-badge { margin-bottom: 24px; }
 .crown-feedback-more { margin-top: 28px; text-align: center; }
+/* ---- Guided FAQ chat — append to the end of src/app/globals.css ---- */
+.chat-scope { padding: 7px 14px; border-bottom: 1px solid #edf0ea; color: #65756a; background: #f6f1e1; font-size: 9.5px; line-height: 1.5; }
+.chat-options { max-height: 44%; overflow-y: auto; }
+a.chat-option { display: inline-block; text-decoration: none; }
+.chat-option-team { border-color: var(--green-dark); color: white; background: var(--green-dark); }
+.chat-option-team:hover:not(:disabled) { background: var(--green-dark); filter: brightness(1.12); }

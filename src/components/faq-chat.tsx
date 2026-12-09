@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  buildDefaultFaqTree,
+  resolveFaqNode,
+} from "@/lib/faq-default";
+import type { FaqButton, FaqChoices, FaqContact } from "@/lib/faq-default";
 import type { PublicFaqNode } from "@/lib/faq";
 
 type FaqOption = {
@@ -21,71 +26,25 @@ type ChatMessage = {
   from: "bot" | "user" | "thinking";
 };
 
-const demoFaqTree: Record<string, FaqNode> = {
-  main: {
-    prompt: "What would you like to know about?",
-    options: [
-      { label: "Cleaning services", answer: "I can help you explore the seven services listed by the company.", next: "services" },
-      { label: "Scheduling & booking", answer: "I can explain how an estimate request works and what happens next.", next: "booking" },
-      { label: "Service area", answer: "The team can confirm service coverage when you share your ZIP code.", next: "area" },
-      { label: "Preparing for a clean", answer: "Let’s go over a few common preparation questions.", next: "preparation" },
-      { label: "Request an estimate", answer: "Share a few details using the estimate request form. The team will follow up; a request is not an appointment.", action: "quote" },
-    ],
-  },
-  services: {
-    prompt: "Which service would you like to learn about?",
-    options: [
-      { label: "Commercial Cleaning", answer: "Share what you need for this service. The team can discuss the requested scope and availability.", next: "booking" },
-      { label: "Carpet Cleaning", answer: "Share what you need for this service. The team can discuss the requested scope and availability.", next: "booking" },
-      { label: "Upholstery Cleaning", answer: "Share what you need for this service. The team can discuss the requested scope and availability.", next: "booking" },
-      { label: "Move-in / Move-out Cleaning", answer: "Share what you need for this service. The team can discuss the requested scope and availability.", next: "booking" },
-      { label: "Residential Deep Cleaning", answer: "Share what you need for this service. The team can discuss the requested scope and availability.", next: "booking" },
-      { label: "Post-Construction Cleaning", answer: "Share what you need for this service. The team can discuss the requested scope and availability.", next: "booking" },
-      { label: "Car Detailing", answer: "Share what you need for this service. The team can discuss the requested scope and availability.", next: "booking" },
-    ],
-  },
-  booking: {
-    prompt: "What would you like to know about requesting a clean?",
-    options: [
-      { label: "Does a request confirm a booking?", answer: "No. A request is not a confirmed appointment. The team must confirm service details and availability.", next: "booking" },
-      { label: "Can I request a certain date?", answer: "You can share a preferred date with the team, but availability must be confirmed directly.", next: "booking" },
-      { label: "What happens after I submit?", answer: "Staff can review your request and follow up to discuss details and availability. This is not a confirmed appointment.", next: "area" },
-    ],
-  },
-  area: {
-    prompt: "How can I check whether service is available where I live?",
-    options: [
-      { label: "Which areas do you serve?", answer: "We serve Denver and the surrounding metro area. Please share your ZIP code so we can confirm whether your location is within our service area.", next: "area" },
-      { label: "Can I check by ZIP code?", answer: "Please share your ZIP code in an estimate request so the team can confirm whether your location is within our service area.", next: "booking" },
-      { label: "Is the map available?", answer: "The map will be added after the service area is confirmed.", next: "area" },
-    ],
-  },
-  preparation: {
-    prompt: "What would you like to know before a cleaning?",
-    options: [
-      { label: "Should I tidy up first?", answer: "A quick pickup may help make surfaces easier to reach. Confirm preparation recommendations with the business.", next: "preparation" },
-      { label: "Are supplies provided?", answer: "Crown brings its own cleaning supplies. Contact the team to discuss any product sensitivities or preferences.", next: "care" },
-      { label: "What about pets?", answer: "Tell the business about pets and any instructions before a visit. Its safety and access procedures need confirmation.", next: "care" },
-      { label: "Share special instructions", answer: "Use the message field to share relevant cleaning details. Do not include access codes or sensitive information.", next: "booking" },
-    ],
-  },
-  care: {
-    prompt: "What would you like to confirm about the team or your home?",
-    options: [
-      { label: "Are products provided?", answer: "Crown brings its own cleaning supplies. Mention any product sensitivities or preferences when you contact the team.", next: "preparation" },
-      { label: "Can I request fragrance-free products?", answer: "Share product preferences or sensitivities with the team and confirm what can be accommodated.", next: "preparation" },
-      { label: "How are belongings protected?", answer: "Ask the business about its home-care procedures and how to flag fragile items before a visit.", next: "care" },
-    ],
-  },
-};
-
 const THINKING_DELAY_MS = 3000;
+// The default guided FAQ is click-only with short answers, so it replies faster.
+const GUIDED_DELAY_MS = 700;
 
 export default function FaqChat({
   publishedNodes,
+  contact,
 }: {
   publishedNodes: PublicFaqNode[] | null;
+  contact: FaqContact;
 }) {
+  const { phone, email, businessHours } = contact;
+  // With no complete published tree in the CMS, use the default guided FAQ.
+  const guidedTree = useMemo(
+    () =>
+      publishedNodes ? null : buildDefaultFaqTree({ phone, email, businessHours }),
+    [publishedNodes, phone, email, businessHours],
+  );
+  const [choices, setChoices] = useState<FaqChoices>({});
   const faqTree: Record<string, FaqNode> = publishedNodes
     ? Object.fromEntries(
         publishedNodes.map((node) => [
@@ -101,9 +60,10 @@ export default function FaqChat({
           },
         ]),
       )
-    : demoFaqTree;
-  const rootNode =
-    publishedNodes?.find((node) => node.is_root)?.id ?? "main";
+    : {};
+  const rootNode = guidedTree
+    ? guidedTree.rootId
+    : (publishedNodes?.find((node) => node.is_root)?.id ?? "main");
   const [isOpen, setIsOpen] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -114,7 +74,8 @@ export default function FaqChat({
   const launcher = useRef<HTMLButtonElement>(null);
   const chatLog = useRef<HTMLDivElement>(null);
 
-  const node = faqTree[activeNode] ?? faqTree[rootNode];
+  const node = guidedTree ? null : (faqTree[activeNode] ?? faqTree[rootNode]);
+  const guidedCurrent = guidedTree ? resolveFaqNode(guidedTree, activeNode, choices) : null;
 
   function appendMessage(text: string, from: ChatMessage["from"]) {
     const id = nextMessageId.current++;
@@ -124,13 +85,41 @@ export default function FaqChat({
   function openChat() {
     setIsOpen(true);
     if (messages.length === 0) {
-      appendMessage(faqTree[rootNode].prompt, "bot");
+      if (guidedTree) {
+        for (const bubble of resolveFaqNode(guidedTree, rootNode, choices).bubbles) {
+          appendMessage(bubble, "bot");
+        }
+      } else {
+        appendMessage(faqTree[rootNode].prompt, "bot");
+      }
     }
   }
 
   function closeChat() {
     setIsOpen(false);
     launcher.current?.focus();
+  }
+
+  function selectGuidedButton(button: FaqButton) {
+    if (isThinking || !guidedTree || !button.target) return;
+    const target = button.target;
+    const nextChoices = button.record
+      ? { ...choices, [button.record]: button.label }
+      : choices;
+
+    appendMessage(button.label.replace(/^←\s*/, ""), "user");
+    setChoices(nextChoices);
+    setIsThinking(true);
+    appendMessage("Thinking", "thinking");
+
+    thinkingTimer.current = setTimeout(() => {
+      setMessages((current) => current.filter((message) => message.from !== "thinking"));
+      for (const bubble of resolveFaqNode(guidedTree, target, nextChoices).bubbles) {
+        appendMessage(bubble, "bot");
+      }
+      setActiveNode(target);
+      setIsThinking(false);
+    }, GUIDED_DELAY_MS);
   }
 
   function selectOption(option: FaqOption) {
@@ -212,6 +201,7 @@ export default function FaqChat({
           <div><strong>Crown Cleaning assistant</strong><small>Choose a question to get started</small></div>
           <button className="chat-close" type="button" aria-label="Close FAQ" onClick={closeChat}>×</button>
         </div>
+        {guidedTree && <div className="chat-scope">{guidedTree.scopeNote}</div>}
         <div className="chat-messages" ref={chatLog} aria-live="polite" aria-relevant="additions">
           {messages.map((message) => (
             <div
@@ -226,34 +216,76 @@ export default function FaqChat({
           ))}
         </div>
         <div className="chat-options">
-          {node.options.map((option, index) => (
-            <button
-              className="chat-option"
-              disabled={isThinking}
-              key={option.label}
-              ref={index === 0 ? firstOption : undefined}
-              type="button"
-              onClick={() => selectOption(option)}
-            >
-              {option.label}
-            </button>
-          ))}
-          {activeNode !== rootNode && (
-            <button
-              className="chat-option chat-option-back"
-              disabled={isThinking}
-              type="button"
-              onClick={() => {
-                appendMessage("Main questions", "user");
-                appendMessage(faqTree[rootNode].prompt, "bot");
-                setActiveNode(rootNode);
-              }}
-            >
-              ← Main questions
-            </button>
+          {guidedCurrent ? (
+            <>
+              {[
+                ...guidedCurrent.buttons,
+                ...(guidedCurrent.buttons.some((button) => button.tone === "back")
+                  ? []
+                  : [{ label: "← Main questions", target: rootNode, tone: "back" as const }]),
+              ].map((button, index) => {
+                const className = `chat-option${button.tone === "back" ? " chat-option-back" : ""}${button.tone === "team" ? " chat-option-team" : ""}`;
+                if (button.href) {
+                  return (
+                    <a
+                      className={className}
+                      href={button.href}
+                      key={`${button.label}-${index}`}
+                      onClick={() => {
+                        // Page links (such as the service area) close the chat so the page is visible.
+                        if (button.href?.startsWith("/")) setIsOpen(false);
+                      }}
+                    >
+                      {button.label}
+                    </a>
+                  );
+                }
+                return (
+                  <button
+                    className={className}
+                    disabled={isThinking}
+                    key={`${button.label}-${index}`}
+                    ref={index === 0 ? firstOption : undefined}
+                    type="button"
+                    onClick={() => selectGuidedButton(button)}
+                  >
+                    {button.label}
+                  </button>
+                );
+              })}
+            </>
+          ) : (
+            <>
+              {node?.options.map((option, index) => (
+                <button
+                  className="chat-option"
+                  disabled={isThinking}
+                  key={option.label}
+                  ref={index === 0 ? firstOption : undefined}
+                  type="button"
+                  onClick={() => selectOption(option)}
+                >
+                  {option.label}
+                </button>
+              ))}
+              {activeNode !== rootNode && (
+                <button
+                  className="chat-option chat-option-back"
+                  disabled={isThinking}
+                  type="button"
+                  onClick={() => {
+                    appendMessage("Main questions", "user");
+                    appendMessage(faqTree[rootNode].prompt, "bot");
+                    setActiveNode(rootNode);
+                  }}
+                >
+                  ← Main questions
+                </button>
+              )}
+            </>
           )}
         </div>
-        <div className="chat-footer">Guided FAQ demo · Responses are predefined, not AI-generated</div>
+        <div className="chat-footer">Guided FAQ · Responses are predefined, not AI-generated</div>
       </section>
     </>
   );

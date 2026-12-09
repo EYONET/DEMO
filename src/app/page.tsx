@@ -480,7 +480,7 @@ export default async function Home() {
         </section>
       </main>
       <SiteFooter />
-      <FaqChat publishedNodes={faqNodes} />
+      <FaqChat publishedNodes={faqNodes} contact={contact} />
     </div>
   );
 }
