@@ -28,6 +28,7 @@ import {
   saveHomeServiceArea,
   saveLightDeepPage,
   saveService,
+  saveSatisfactionGuarantee,
   saveServiceArea,
   saveServiceHowItWorks,
   uploadServiceImage,
@@ -41,6 +42,10 @@ import {
   type CustomerFeedbackSettings,
 } from "@/lib/customer-feedback";
 import { defaultHomeCleaningOptionsSettings } from "@/lib/home-cleaning-options";
+import {
+  defaultSatisfactionGuaranteeSettings,
+  type SatisfactionGuaranteeSettings,
+} from "@/lib/satisfaction-guarantee";
 import {
   SERVICE_PAGE_OPTIONS,
   contractServiceFieldName,
@@ -1335,6 +1340,62 @@ function ServiceHowItWorksEditor({ settings }: { settings: ServiceHowItWorksSett
   );
 }
 
+type SatisfactionGuaranteeFields = {
+  mark_text: string;
+  eyebrow: string;
+  heading: string;
+  body: string;
+};
+
+function satisfactionGuaranteeFields(settings: SatisfactionGuaranteeSettings): SatisfactionGuaranteeFields {
+  return {
+    mark_text: settings.markText,
+    eyebrow: settings.eyebrow,
+    heading: settings.heading,
+    body: settings.body,
+  };
+}
+
+function SatisfactionGuaranteeEditor({ settings }: { settings: SatisfactionGuaranteeSettings }) {
+  const [state, action, pending] = useActionState(saveSatisfactionGuarantee, emptyState);
+  const [fields, setFields] = useState<SatisfactionGuaranteeFields>(() =>
+    satisfactionGuaranteeFields(settings),
+  );
+
+  function setField(name: keyof SatisfactionGuaranteeFields, value: string) {
+    setFields((previous) => ({ ...previous, [name]: value }));
+  }
+
+  function resetToDefaults() {
+    if (
+      !window.confirm(
+        "Load the original content into this form? Nothing changes on the website until you click Save.",
+      )
+    ) {
+      return;
+    }
+    setFields(satisfactionGuaranteeFields(defaultSatisfactionGuaranteeSettings));
+  }
+
+  return (
+    <form className="cms-form" action={action}>
+      <p className="cms-help">
+        One guarantee band shared by the homepage and all seven service pages.
+        Do not add unapproved claims or HTML.
+      </p>
+      <label>Seal text <span className="optional">(shown in the round seal, up to 6 characters)</span><input name="mark_text" required maxLength={6} value={fields.mark_text} onChange={(event) => setField("mark_text", event.target.value)} /></label>
+      <label>Small heading<input name="eyebrow" required maxLength={80} value={fields.eyebrow} onChange={(event) => setField("eyebrow", event.target.value)} /></label>
+      <label>Heading<input name="heading" required maxLength={120} value={fields.heading} onChange={(event) => setField("heading", event.target.value)} /></label>
+      <label>Text<textarea name="body" required rows={4} maxLength={500} value={fields.body} onChange={(event) => setField("body", event.target.value)} /></label>
+      <Result state={state} />
+      <div className="cms-light-deep-actions">
+        <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save guarantee"}</button>
+        <button type="button" className="button button-small button-outline" onClick={resetToDefaults} disabled={pending}>Load original content</button>
+      </div>
+    </form>
+  );
+}
+
 function AreaEditor({ area }: { area: AreaRow | null }) {
   const [state, action, pending] = useActionState(saveServiceArea, emptyState);
   return (
@@ -1541,6 +1602,10 @@ export function HomeCleaningOptionsForm({ settings }: { settings: HomeCleaningOp
 
 export function CustomerFeedbackForm({ settings }: { settings: CustomerFeedbackSettings }) {
   return <CustomerFeedbackEditor settings={settings} />;
+}
+
+export function SatisfactionGuaranteeForm({ settings }: { settings: SatisfactionGuaranteeSettings }) {
+  return <SatisfactionGuaranteeEditor settings={settings} />;
 }
 
 export function ServiceHowItWorksForm({ settings }: { settings: ServiceHowItWorksSettings }) {

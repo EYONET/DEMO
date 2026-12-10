@@ -39,6 +39,12 @@ import {
   parseServiceHowItWorksSettings,
 } from "@/lib/service-how-it-works";
 import type { ServiceHowItWorksSettings } from "@/lib/service-how-it-works";
+import {
+  SATISFACTION_GUARANTEE_KEY,
+  defaultSatisfactionGuaranteeSettings,
+  parseSatisfactionGuaranteeSettings,
+} from "@/lib/satisfaction-guarantee";
+import type { SatisfactionGuaranteeSettings } from "@/lib/satisfaction-guarantee";
 import type { Database, Json } from "@/lib/supabase/database.types";
 
 export type ActiveServiceArea = Pick<
@@ -233,6 +239,32 @@ export async function getPublicServiceHowItWorks(): Promise<ServiceHowItWorksSet
       message: parseError instanceof Error ? parseError.message : "Invalid settings",
     });
     return defaultServiceHowItWorksSettings;
+  }
+}
+
+export async function getPublicSatisfactionGuarantee(): Promise<SatisfactionGuaranteeSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", SATISFACTION_GUARANTEE_KEY)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the satisfaction guarantee section.", {
+      cause: error,
+    });
+  }
+  if (!data) return defaultSatisfactionGuaranteeSettings;
+
+  try {
+    return parseSatisfactionGuaranteeSettings(data.value);
+  } catch (parseError) {
+    // Never take the public pages down because of bad stored content.
+    console.error("Stored satisfaction guarantee settings are invalid.", {
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return defaultSatisfactionGuaranteeSettings;
   }
 }
 

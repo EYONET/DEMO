@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import InquiryForm from "@/components/inquiry-form";
+import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
@@ -93,6 +94,8 @@ export default function PostConstructionCleaningPage({
           </p>
         </div>
       </section>
+
+      <SatisfactionGuarantee />
 
       <ServiceHowItWorks slug="post-construction-cleaning" />
 

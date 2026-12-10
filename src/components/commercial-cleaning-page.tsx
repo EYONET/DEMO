@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import InquiryForm from "@/components/inquiry-form";
+import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
@@ -138,28 +139,6 @@ export default function CommercialCleaningPage({
       </section>
 
       <section
-        className="crown-commercial-guarantee"
-        aria-labelledby="commercial-guarantee-heading"
-      >
-        <div className="crown-container crown-commercial-guarantee-grid">
-          <div className="crown-commercial-guarantee-mark" aria-hidden="true">
-            100%
-          </div>
-          <div>
-            <p className="crown-eyebrow">Crown's satisfaction guarantee</p>
-            <h2 id="commercial-guarantee-heading">
-              Your satisfaction matters.
-            </h2>
-            <p>
-              If you are unhappy with any part of your cleaning, contact Crown
-              within 48 hours. The team will return to touch up the areas
-              you are dissatisfied with.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section
         className="crown-section crown-commercial-scope"
         aria-labelledby="commercial-scope-heading"
       >
@@ -193,6 +172,8 @@ export default function CommercialCleaningPage({
           </div>
         </div>
       </section>
+
+      <SatisfactionGuarantee />
 
       <ServiceHowItWorks slug="commercial-cleaning" />
 

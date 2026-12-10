@@ -5,6 +5,7 @@ import FeaturableReviews from "@/components/featurable-reviews";
 import InquiryForm from "@/components/inquiry-form";
 import ServiceCarousel from "@/components/service-carousel";
 import ServiceCard from "@/components/service-card";
+import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
 import { getPublishedFaqTree } from "@/lib/faq";
@@ -191,20 +192,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="crown-trust-strip crown-guarantee-strip" aria-label="100% Satisfaction Guarantee">
-          <div className="crown-container crown-guarantee-content">
-            <div className="crown-guarantee-seal" aria-hidden="true">100%</div>
-            <div className="crown-guarantee-copy">
-              <h2>100% Satisfaction Guarantee</h2>
-              <p>
-                At Crown Cleaning Solutions, your satisfaction comes first. If
-                you’re unhappy with any part of your cleaning, contact us
-                within 48 hours of your service and we’ll return to touch up
-                the areas you’re dissatisfied with.
-              </p>
-            </div>
-          </div>
-        </section>
+        <SatisfactionGuarantee />
 
         <section className="crown-section" id="about">
           <div className="crown-container crown-story-grid">
@@ -433,7 +421,7 @@ export default async function Home() {
               <p className="crown-eyebrow">{String(processSectionNumber + 2).padStart(2, "0")} / Request an estimate</p>
               <h2>Tell us about<br /><span>your space.</span></h2>
               <p>
-                Share a few detail and a ZIP code. The team will follow up to
+                Share a few details and a ZIP code. The team will follow up to
                 discuss your needs and confirm service availability.
               </p>
               <p className="crown-request-note">

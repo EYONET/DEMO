@@ -7,6 +7,7 @@ import residentialImageOne from "../../img/r1.jpg";
 import residentialImageTwo from "../../img/r2.png";
 import residentialImageThree from "../../img/r3.jpg";
 import InquiryForm from "@/components/inquiry-form";
+import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import type { ActiveServiceArea } from "@/lib/site-content";
 import { getStockServiceImageUrl, type PublishedService } from "@/lib/services";
@@ -253,6 +254,8 @@ export default function ResidentialDeepCleaningPage({
           </div>
         </div>
       </section>
+
+      <SatisfactionGuarantee />
 
       <ServiceHowItWorks slug="residential-deep-cleaning" />
 

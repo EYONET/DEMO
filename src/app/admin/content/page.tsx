@@ -15,6 +15,7 @@ import {
   HomeServiceAreaForm,
   LightDeepPageForm,
   NewFaqNodeForm,
+  SatisfactionGuaranteeForm,
   ServiceAreaForm,
   ServiceForm,
   ServiceHowItWorksForm,
@@ -28,6 +29,7 @@ import {
   getPublicHomeHero,
   getPublicHomeServiceArea,
   getPublicLightDeepPage,
+  getPublicSatisfactionGuarantee,
   getPublicServiceHowItWorks,
 } from "@/lib/site-content";
 import { DEFAULT_HOMEPAGE_ABOUT_IMAGE_URL } from "@/lib/homepage-about";
@@ -77,6 +79,7 @@ export default async function ContentManagementPage({
     homeServiceArea,
     customerFeedback,
     serviceHowItWorks,
+    satisfactionGuarantee,
   ] = await Promise.all([
     supabase
       .from("services")
@@ -97,6 +100,7 @@ export default async function ContentManagementPage({
     getPublicHomeServiceArea(),
     getPublicCustomerFeedback(),
     getPublicServiceHowItWorks(),
+    getPublicSatisfactionGuarantee(),
   ]);
 
   if (serviceError) throw new Error("Unable to load editable services.", { cause: serviceError });
@@ -212,6 +216,16 @@ export default async function ContentManagementPage({
           </div>
           <article className="cms-card">
             <ServiceHowItWorksForm settings={serviceHowItWorks} />
+          </article>
+        </section>
+
+        <section className="cms-section" id="satisfaction-guarantee">
+          <div className="cms-section-heading">
+            <div><span className="eyebrow">Homepage and service pages</span><h2>Satisfaction guarantee</h2></div>
+            <p>One 100% guarantee band shared by the homepage and all service pages. It is the same text everywhere.</p>
+          </div>
+          <article className="cms-card cms-narrow">
+            <SatisfactionGuaranteeForm settings={satisfactionGuarantee} />
           </article>
         </section>
 

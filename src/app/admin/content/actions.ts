@@ -33,6 +33,10 @@ import {
   parseLightDeepPageForm,
 } from "@/lib/light-deep-page";
 import {
+  SATISFACTION_GUARANTEE_KEY,
+  parseSatisfactionGuaranteeForm,
+} from "@/lib/satisfaction-guarantee";
+import {
   SERVICE_HOW_IT_WORKS_KEY,
   parseServiceHowItWorksForm,
 } from "@/lib/service-how-it-works";
@@ -1273,6 +1277,33 @@ export async function saveServiceHowItWorks(
   revalidatePath("/services/[slug]", "page");
   revalidatePath("/admin/content");
   return { success: true, message: "How it works section saved on all service pages." };
+}
+
+export async function saveSatisfactionGuarantee(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const { supabase, user } = await requireContentStaff();
+  const parsed = parseSatisfactionGuaranteeForm((name) => value(formData, name));
+  if (!parsed.ok) return { message: parsed.message };
+
+  const { error } = await supabase.from("site_settings").upsert({
+    key: SATISFACTION_GUARANTEE_KEY,
+    value: parsed.data as unknown as Json,
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (error) {
+    console.error("Unable to save the satisfaction guarantee section.", {
+      code: error.code,
+    });
+    return { message: "Unable to save the guarantee section. Please try again." };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/services/[slug]", "page");
+  revalidatePath("/admin/content");
+  return { success: true, message: "Guarantee saved on the homepage and all service pages." };
 }
 
 export async function saveHomepageGalleryImage(
