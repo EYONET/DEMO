@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import InquiryForm from "@/components/inquiry-form";
+import ServiceHowItWorks from "@/components/service-how-it-works";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
 
@@ -172,49 +173,7 @@ export default function MoveInMoveOutCleaningPage({
         </div>
       </section>
 
-      <section className="crown-section crown-move-process" aria-labelledby="move-process-heading">
-        <div className="crown-container">
-          <div className="crown-section-heading">
-            <div>
-              <p className="crown-eyebrow">How it works</p>
-              <h2 id="move-process-heading">
-                From request<br />
-                <span>to next steps.</span>
-              </h2>
-            </div>
-            <p>
-              The online form starts a conversation. The team must confirm
-              details and availability with you directly.
-            </p>
-          </div>
-          <div className="crown-process-grid crown-move-process-grid">
-            <article>
-              <span>01</span>
-              <h3>Share the details</h3>
-              <p>
-                Choose move-in, move-out, or both, and provide your ZIP code
-                and any useful property details.
-              </p>
-            </article>
-            <article>
-              <span>02</span>
-              <h3>Discuss your request</h3>
-              <p>
-                A team member follows up to talk through the requested tasks
-                and answer questions.
-              </p>
-            </article>
-            <article>
-              <span>03</span>
-              <h3>Confirm with the team</h3>
-              <p>
-                Coverage, scope, and availability are confirmed directly. The
-                request itself is not a booked appointment.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
+      <ServiceHowItWorks slug="move-in-move-out-cleaning" />
 
       <section className="crown-section crown-coverage-section crown-move-coverage" aria-labelledby="move-coverage-heading">
         <div className="crown-container crown-coverage-grid">

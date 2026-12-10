@@ -1550,3 +1550,11 @@ a.chat-option { display: inline-block; text-decoration: none; }
 /* ---- Required field marker — append to the end of src/app/globals.css ---- */
 .required-mark { color: #b3261e; font-weight: 700; }
 .required-note { margin: 0; color: #65756a; font-size: 12px; }
+/* Shared service-page "How it works": 3-step layout (the 4-step layout is the homepage one). */
+.crown-process-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1000px) {
+  .crown-process-grid.crown-process-grid-3 { grid-template-columns: 1fr; gap: 16px; row-gap: 22px; }
+  .crown-process-grid.crown-process-grid-3 article { min-height: 0; padding: 20px; }
+  .crown-process-grid.crown-process-grid-3 article .crown-process-arrow { top: auto; right: 50%; bottom: -22px; transform: translateX(50%) rotate(90deg); }
+  .crown-process-grid.crown-process-grid-3 article:hover .crown-process-arrow, .crown-process-grid.crown-process-grid-3 article:focus-visible .crown-process-arrow { transform: translate(50%, 4px) rotate(90deg); }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { FocusEvent, KeyboardEvent, MouseEvent } from "react";
 
@@ -17,6 +18,7 @@ export default function MobileNavigation({
 }: {
   showBeforeAfter: boolean;
 }) {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [solutionsOpen, setSolutionsOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
@@ -34,6 +36,19 @@ export default function MobileNavigation({
     setIsOpen(false);
     setSolutionsOpen(false);
     setServicesOpen(false);
+  }
+
+  // On a service page, "How It Works" scrolls to that page's own section.
+  // Anywhere else (or if the page has no such section) it goes to the homepage one.
+  function goToHowItWorks(event: MouseEvent<HTMLAnchorElement>) {
+    closeMenu();
+    if (!pathname?.startsWith("/services/")) return;
+    const target = document.getElementById("how-it-works");
+    if (!target) return;
+    event.preventDefault();
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    window.history.replaceState(null, "", "#how-it-works");
   }
 
   // Hover opens the dropdowns on desktop with a mouse; leaving closes them
@@ -137,10 +152,10 @@ export default function MobileNavigation({
           </div>
         </details>
         {showBeforeAfter && <Link href="/#before-after" onClick={closeMenu}>Before &amp; after</Link>}
-        <Link href="/#protocol" onClick={closeMenu}>How It Works</Link>
+        <Link href="/#protocol" onClick={goToHowItWorks}>How It Works</Link>
         <Link href="/#about" onClick={closeMenu}>About</Link>
         <Link href="/#service-area" onClick={closeMenu}>Areas We Serve</Link>
-        <Link href="/customer-feedback" onClick={closeMenu}>Customer Feedback</Link>
+        <Link href="/#testimonials" onClick={closeMenu}>Customer Feedback</Link>
         <Link href="/#contact" onClick={closeMenu}>Contacts</Link>
         <Link className="button button-small button-dark nav-cta" href="/#quote" onClick={closeMenu}>
           Get a quote <span aria-hidden="true">↗</span>

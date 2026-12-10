@@ -32,6 +32,10 @@ import {
   LIGHT_DEEP_PAGE_KEY,
   parseLightDeepPageForm,
 } from "@/lib/light-deep-page";
+import {
+  SERVICE_HOW_IT_WORKS_KEY,
+  parseServiceHowItWorksForm,
+} from "@/lib/service-how-it-works";
 import { requireContentStaff } from "@/lib/staff-auth";
 import {
   legacyServiceCategoryValues,
@@ -1243,6 +1247,32 @@ export async function saveCustomerFeedback(
   revalidatePath("/customer-feedback");
   revalidatePath("/admin/content");
   return { success: true, message: "Customer feedback settings saved." };
+}
+
+export async function saveServiceHowItWorks(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const { supabase, user } = await requireContentStaff();
+  const parsed = parseServiceHowItWorksForm((name) => value(formData, name));
+  if (!parsed.ok) return { message: parsed.message };
+
+  const { error } = await supabase.from("site_settings").upsert({
+    key: SERVICE_HOW_IT_WORKS_KEY,
+    value: parsed.data as unknown as Json,
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (error) {
+    console.error("Unable to save the service pages How it works section.", {
+      code: error.code,
+    });
+    return { message: "Unable to save the How it works section. Please try again." };
+  }
+
+  revalidatePath("/services/[slug]", "page");
+  revalidatePath("/admin/content");
+  return { success: true, message: "How it works section saved on all service pages." };
 }
 
 export async function saveHomepageGalleryImage(

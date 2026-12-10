@@ -17,6 +17,7 @@ import {
   NewFaqNodeForm,
   ServiceAreaForm,
   ServiceForm,
+  ServiceHowItWorksForm,
 } from "@/app/admin/content/cms-forms";
 import {
   getPublicContactDetails,
@@ -27,6 +28,7 @@ import {
   getPublicHomeHero,
   getPublicHomeServiceArea,
   getPublicLightDeepPage,
+  getPublicServiceHowItWorks,
 } from "@/lib/site-content";
 import { DEFAULT_HOMEPAGE_ABOUT_IMAGE_URL } from "@/lib/homepage-about";
 import { DEFAULT_HOMEPAGE_HERO_IMAGE_URL } from "@/lib/homepage-hero";
@@ -74,6 +76,7 @@ export default async function ContentManagementPage({
     homeCleaningOptions,
     homeServiceArea,
     customerFeedback,
+    serviceHowItWorks,
   ] = await Promise.all([
     supabase
       .from("services")
@@ -93,6 +96,7 @@ export default async function ContentManagementPage({
     getPublicHomeCleaningOptions(),
     getPublicHomeServiceArea(),
     getPublicCustomerFeedback(),
+    getPublicServiceHowItWorks(),
   ]);
 
   if (serviceError) throw new Error("Unable to load editable services.", { cause: serviceError });
@@ -198,6 +202,16 @@ export default async function ContentManagementPage({
           </div>
           <article className="cms-card">
             <LightDeepPageForm settings={lightDeepPage} />
+          </article>
+        </section>
+
+        <section className="cms-section" id="service-how-it-works">
+          <div className="cms-section-heading">
+            <div><span className="eyebrow">Service pages</span><h2>How it works</h2></div>
+            <p>One section shared by all service pages. Choose which services also show the optional contract signing step.</p>
+          </div>
+          <article className="cms-card">
+            <ServiceHowItWorksForm settings={serviceHowItWorks} />
           </article>
         </section>
 

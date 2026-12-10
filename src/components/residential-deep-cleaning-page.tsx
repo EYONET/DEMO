@@ -7,6 +7,7 @@ import residentialImageOne from "../../img/r1.jpg";
 import residentialImageTwo from "../../img/r2.png";
 import residentialImageThree from "../../img/r3.jpg";
 import InquiryForm from "@/components/inquiry-form";
+import ServiceHowItWorks from "@/components/service-how-it-works";
 import type { ActiveServiceArea } from "@/lib/site-content";
 import { getStockServiceImageUrl, type PublishedService } from "@/lib/services";
 
@@ -253,74 +254,7 @@ export default function ResidentialDeepCleaningPage({
         </div>
       </section>
 
-      <section className="crown-section crown-residential-process" id="how-it-works">
-        <div className="crown-container">
-          <div className="crown-section-heading">
-            <div>
-              <p className="crown-eyebrow">Simple next steps</p>
-              <h2>
-                How It
-                <br />
-                <span>Works</span>
-              </h2>
-            </div>
-            <p>
-              Start with a conversation about your home. Crown will follow up
-              with you to discuss the request and service availability.
-            </p>
-          </div>
-          <div className="crown-residential-process-grid">
-            <article className="crown-residential-step crown-residential-quote-step">
-              <span className="crown-residential-step-number">01</span>
-              <h3>Get Your Free Quote</h3>
-              <p>
-                Complete the estimate request with your contact details and
-                what you need cleaned. Those details help the team prepare an
-                accurate estimate. Crown will review your request and follow
-                up by email. Include your ZIP code so the team can confirm
-                coverage. A request is not a confirmed appointment.
-              </p>
-            </article>
-            <article className="crown-residential-step crown-residential-schedule-step">
-              <span className="crown-residential-step-number">02</span>
-              <h3>Arrange a Time</h3>
-              <p>
-                Contact Crown by phone or email to talk about scheduling. The
-                friendly, responsive team can guide you through the next steps
-                and help make the process straightforward.
-              </p>
-            </article>
-            <article className="crown-residential-step crown-residential-relax-step">
-              <span className="crown-residential-step-number">03</span>
-              <h3>Relax</h3>
-              <p>
-                Let the experienced cleaning team take care of the work while
-                you run errands or take a break. Crown works toward exceptional
-                results, helping you enjoy a clean and comfortable home without
-                the stress of doing it all yourself.
-              </p>
-              <p>
-                Crown serves houses, apartments, and condos. Ask about the
-                costs for your needs so you can plan. Whether you are looking
-                for regular upkeep, deep cleaning, or move-in / move-out
-                cleaning, the team can discuss your next cleaning session with
-                you.
-              </p>
-              <div className="crown-residential-guide" id="clutter-support">
-                <h4>Thinking about hoarding cleanup?</h4>
-                <p>
-                  If clutter feels overwhelming, Crown’s guide to recognizing
-                  when hoarding-cleanup support may be needed can help you
-                  consider possible next steps.
-                </p>
-                <Link href="/contact">
-                  Contact Crown <span aria-hidden="true">↗</span>
-                </Link>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
+      <ServiceHowItWorks slug="residential-deep-cleaning" />
 
       <ServiceArea areas={serviceAreas} />
     </main>

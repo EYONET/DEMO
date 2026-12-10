@@ -29,6 +29,7 @@ import {
   saveLightDeepPage,
   saveService,
   saveServiceArea,
+  saveServiceHowItWorks,
   uploadServiceImage,
   type ContentActionState,
 } from "@/app/admin/content/actions";
@@ -40,6 +41,12 @@ import {
   type CustomerFeedbackSettings,
 } from "@/lib/customer-feedback";
 import { defaultHomeCleaningOptionsSettings } from "@/lib/home-cleaning-options";
+import {
+  SERVICE_PAGE_OPTIONS,
+  contractServiceFieldName,
+  defaultServiceHowItWorksSettings,
+  type ServiceHowItWorksSettings,
+} from "@/lib/service-how-it-works";
 import { defaultHomeServiceAreaSettings } from "@/lib/home-service-area";
 import type { HomeServiceAreaSettings } from "@/lib/home-service-area";
 import type { HomeCleaningOptionsSettings } from "@/lib/home-cleaning-options";
@@ -1202,6 +1209,132 @@ function CustomerFeedbackEditor({ settings }: { settings: CustomerFeedbackSettin
   );
 }
 
+type ServiceHowItWorksFields = {
+  eyebrow: string;
+  heading_lead: string;
+  heading_accent: string;
+  send_title: string;
+  send_body: string;
+  discuss_title: string;
+  discuss_body: string;
+  contract_title: string;
+  contract_body: string;
+  confirm_title: string;
+  confirm_body: string;
+};
+
+function serviceHowItWorksFields(settings: ServiceHowItWorksSettings): ServiceHowItWorksFields {
+  return {
+    eyebrow: settings.eyebrow,
+    heading_lead: settings.headingLead,
+    heading_accent: settings.headingAccent,
+    send_title: settings.send.title,
+    send_body: settings.send.body,
+    discuss_title: settings.discuss.title,
+    discuss_body: settings.discuss.body,
+    contract_title: settings.contract.title,
+    contract_body: settings.contract.body,
+    confirm_title: settings.confirm.title,
+    confirm_body: settings.confirm.body,
+  };
+}
+
+function ServiceHowItWorksEditor({ settings }: { settings: ServiceHowItWorksSettings }) {
+  const [state, action, pending] = useActionState(saveServiceHowItWorks, emptyState);
+  const [fields, setFields] = useState<ServiceHowItWorksFields>(() =>
+    serviceHowItWorksFields(settings),
+  );
+  const [contractServices, setContractServices] = useState<string[]>(settings.contractServices);
+  // React resets a form after its action finishes, which would untick the
+  // checkboxes. Re-mounting the group after each result shows the real state.
+  const [seenState, setSeenState] = useState(state);
+  const [syncKey, setSyncKey] = useState(0);
+  if (seenState !== state) {
+    setSeenState(state);
+    setSyncKey((key) => key + 1);
+  }
+
+  function setField(name: keyof ServiceHowItWorksFields, value: string) {
+    setFields((previous) => ({ ...previous, [name]: value }));
+  }
+
+  function toggleContractService(slug: string, checked: boolean) {
+    setContractServices((previous) =>
+      checked ? [...previous.filter((item) => item !== slug), slug] : previous.filter((item) => item !== slug),
+    );
+  }
+
+  function resetToDefaults() {
+    if (
+      !window.confirm(
+        "Load the original content into this form? Nothing changes on the website until you click Save.",
+      )
+    ) {
+      return;
+    }
+    setFields(serviceHowItWorksFields(defaultServiceHowItWorksSettings));
+    setContractServices(defaultServiceHowItWorksSettings.contractServices);
+  }
+
+  return (
+    <form className="cms-form" action={action}>
+      <p className="cms-help">
+        One How it works section shared by all seven service pages. The step
+        numbers and arrows are set automatically. Do not add unapproved claims,
+        prices, or HTML.
+      </p>
+      <fieldset className="cms-fieldset">
+        <legend>Section heading</legend>
+        <label>Small heading<input name="eyebrow" required maxLength={80} value={fields.eyebrow} onChange={(event) => setField("eyebrow", event.target.value)} /></label>
+        <div className="form-row">
+          <label>Heading (first line)<input name="heading_lead" required maxLength={80} value={fields.heading_lead} onChange={(event) => setField("heading_lead", event.target.value)} /></label>
+          <label>Heading (highlighted line)<input name="heading_accent" required maxLength={80} value={fields.heading_accent} onChange={(event) => setField("heading_accent", event.target.value)} /></label>
+        </div>
+      </fieldset>
+      <fieldset className="cms-fieldset">
+        <legend>Step 1</legend>
+        <label>Title<input name="send_title" required maxLength={60} value={fields.send_title} onChange={(event) => setField("send_title", event.target.value)} /></label>
+        <label>Text<textarea name="send_body" required rows={3} maxLength={400} value={fields.send_body} onChange={(event) => setField("send_body", event.target.value)} /></label>
+      </fieldset>
+      <fieldset className="cms-fieldset">
+        <legend>Step 2</legend>
+        <label>Title<input name="discuss_title" required maxLength={60} value={fields.discuss_title} onChange={(event) => setField("discuss_title", event.target.value)} /></label>
+        <label>Text<textarea name="discuss_body" required rows={3} maxLength={400} value={fields.discuss_body} onChange={(event) => setField("discuss_body", event.target.value)} /></label>
+      </fieldset>
+      <fieldset className="cms-fieldset" key={syncKey}>
+        <legend>Optional step: contract signing</legend>
+        <p className="cms-help">
+          Shown as step 3, between the second step and the last step, only on the
+          services ticked below. Every other service shows three steps.
+        </p>
+        <label>Title<input name="contract_title" required maxLength={60} value={fields.contract_title} onChange={(event) => setField("contract_title", event.target.value)} /></label>
+        <label>Text<textarea name="contract_body" required rows={3} maxLength={400} value={fields.contract_body} onChange={(event) => setField("contract_body", event.target.value)} /></label>
+        {SERVICE_PAGE_OPTIONS.map((option) => (
+          <label className="cms-checkbox" key={option.slug}>
+            <input
+              type="checkbox"
+              name={contractServiceFieldName(option.slug)}
+              checked={contractServices.includes(option.slug)}
+              onChange={(event) => toggleContractService(option.slug, event.target.checked)}
+            />{" "}
+            Show on {option.label}
+          </label>
+        ))}
+      </fieldset>
+      <fieldset className="cms-fieldset">
+        <legend>Last step</legend>
+        <label>Title<input name="confirm_title" required maxLength={60} value={fields.confirm_title} onChange={(event) => setField("confirm_title", event.target.value)} /></label>
+        <label>Text<textarea name="confirm_body" required rows={3} maxLength={400} value={fields.confirm_body} onChange={(event) => setField("confirm_body", event.target.value)} /></label>
+      </fieldset>
+      <Result state={state} />
+      <div className="cms-light-deep-actions">
+        <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save How it works"}</button>
+        <button type="button" className="button button-small button-outline" onClick={resetToDefaults} disabled={pending}>Load original content</button>
+      </div>
+    </form>
+  );
+}
+
 function AreaEditor({ area }: { area: AreaRow | null }) {
   const [state, action, pending] = useActionState(saveServiceArea, emptyState);
   return (
@@ -1408,6 +1541,10 @@ export function HomeCleaningOptionsForm({ settings }: { settings: HomeCleaningOp
 
 export function CustomerFeedbackForm({ settings }: { settings: CustomerFeedbackSettings }) {
   return <CustomerFeedbackEditor settings={settings} />;
+}
+
+export function ServiceHowItWorksForm({ settings }: { settings: ServiceHowItWorksSettings }) {
+  return <ServiceHowItWorksEditor settings={settings} />;
 }
 
 export function LightDeepPageForm({ settings }: { settings: LightDeepPageSettings }) {

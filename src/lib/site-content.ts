@@ -33,6 +33,12 @@ import {
   parseLightDeepPageSettings,
 } from "@/lib/light-deep-page";
 import type { LightDeepPageSettings } from "@/lib/light-deep-page";
+import {
+  SERVICE_HOW_IT_WORKS_KEY,
+  defaultServiceHowItWorksSettings,
+  parseServiceHowItWorksSettings,
+} from "@/lib/service-how-it-works";
+import type { ServiceHowItWorksSettings } from "@/lib/service-how-it-works";
 import type { Database, Json } from "@/lib/supabase/database.types";
 
 export type ActiveServiceArea = Pick<
@@ -201,6 +207,32 @@ export async function getPublicCustomerFeedback(): Promise<CustomerFeedbackSetti
       message: parseError instanceof Error ? parseError.message : "Invalid settings",
     });
     return defaultCustomerFeedbackSettings;
+  }
+}
+
+export async function getPublicServiceHowItWorks(): Promise<ServiceHowItWorksSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", SERVICE_HOW_IT_WORKS_KEY)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the service pages How it works section.", {
+      cause: error,
+    });
+  }
+  if (!data) return defaultServiceHowItWorksSettings;
+
+  try {
+    return parseServiceHowItWorksSettings(data.value);
+  } catch (parseError) {
+    // Never take the service pages down because of bad stored content.
+    console.error("Stored service How it works settings are invalid.", {
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return defaultServiceHowItWorksSettings;
   }
 }
 

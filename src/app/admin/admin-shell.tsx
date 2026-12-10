@@ -13,12 +13,13 @@ const contentSections = [
   { href: "/admin/content#services", label: "Services", marker: "01" },
   { href: "/admin/content#homepage", label: "Homepage", marker: "02" },
   { href: "/admin/content#standard-deep-page", label: "Standard & Deep page", marker: "03" },
-  { href: "/admin/content#contact", label: "Contact details", marker: "04" },
-  { href: "/admin/content#customer-feedback", label: "Customer feedback", marker: "05" },
-  { href: "/admin/content#homepage-gallery", label: "Project gallery", marker: "06" },
-  { href: "/admin/content#homepage-before-after", label: "Before & after", marker: "07" },
-  { href: "/admin/content#service-areas", label: "Service areas", marker: "08" },
-  { href: "/admin/content#faq", label: "FAQ decision tree", marker: "09" },
+  { href: "/admin/content#service-how-it-works", label: "Service pages: How it works", marker: "04" },
+  { href: "/admin/content#contact", label: "Contact details", marker: "05" },
+  { href: "/admin/content#customer-feedback", label: "Customer feedback", marker: "06" },
+  { href: "/admin/content#homepage-gallery", label: "Project gallery", marker: "07" },
+  { href: "/admin/content#homepage-before-after", label: "Before & after", marker: "08" },
+  { href: "/admin/content#service-areas", label: "Service areas", marker: "09" },
+  { href: "/admin/content#faq", label: "FAQ decision tree", marker: "10" },
 ] as const;
 
 export default function AdminShell({
