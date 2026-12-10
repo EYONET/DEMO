@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import InquiryForm from "@/components/inquiry-form";
+import ServiceHowItWorks from "@/components/service-how-it-works";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
 
@@ -93,56 +94,7 @@ export default function PostConstructionCleaningPage({
         </div>
       </section>
 
-      <section
-        className="crown-section crown-service-request-process"
-        aria-labelledby="construction-process-heading"
-      >
-        <div className="crown-container">
-          <div className="crown-section-heading">
-            <div>
-              <p className="crown-eyebrow">What happens next</p>
-              <h2 id="construction-process-heading">
-                Request first.
-                <br />
-                <span>Then confirm the details.</span>
-              </h2>
-            </div>
-            <p>
-              Sending an estimate request starts a conversation; it does not
-              reserve a date or confirm an appointment.
-            </p>
-          </div>
-          <div className="crown-service-request-process-grid">
-            <article>
-              <span>01</span>
-              <h3>Share the project context</h3>
-              <p>
-                Describe the property, project stage, and areas you want to
-                discuss.
-              </p>
-            </article>
-            <article>
-              <span>02</span>
-              <h3>Discuss the requested scope</h3>
-              <p>
-                Crown will follow up to review the request and clarify the
-                details.
-              </p>
-            </article>
-            <article>
-              <span>03</span>
-              <h3>Confirm next steps</h3>
-              <p>
-                Confirm service scope and availability directly with Crown
-                before arranging a visit.
-              </p>
-            </article>
-          </div>
-          <Link className="crown-button crown-button-primary" href="#estimate">
-            Request an estimate <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
-      </section>
+      <ServiceHowItWorks slug="post-construction-cleaning" />
 
       <section
         className="crown-section crown-service-request-coverage"

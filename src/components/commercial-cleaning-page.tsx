@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import InquiryForm from "@/components/inquiry-form";
+import ServiceHowItWorks from "@/components/service-how-it-works";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
 
@@ -193,53 +194,7 @@ export default function CommercialCleaningPage({
         </div>
       </section>
 
-      <section className="crown-section crown-commercial-process" aria-labelledby="commercial-process-heading">
-        <div className="crown-container">
-          <div className="crown-section-heading">
-            <div>
-              <p className="crown-eyebrow">Start with a request</p>
-              <h2 id="commercial-process-heading">
-                From facility details
-                <br />
-                <span>to next steps.</span>
-              </h2>
-            </div>
-            <p>
-              An estimate request starts a conversation; it does not reserve a
-              service date or confirm an appointment.
-            </p>
-          </div>
-          <div className="crown-commercial-process-grid">
-            <article>
-              <span>01</span>
-              <h3>Describe the space</h3>
-              <p>
-                Share your facility type, approximate size, ZIP code, and
-                cleaning priorities in the request.
-              </p>
-            </article>
-            <article>
-              <span>02</span>
-              <h3>Discuss the checklist</h3>
-              <p>
-                The team will follow up to discuss which areas and tasks match
-                your request.
-              </p>
-            </article>
-            <article>
-              <span>03</span>
-              <h3>Confirm availability</h3>
-              <p>
-                Confirm service scope and availability directly with Crown
-                before arranging a visit.
-              </p>
-            </article>
-          </div>
-          <Link className="crown-button crown-button-primary" href="#estimate">
-            Request an estimate <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
-      </section>
+      <ServiceHowItWorks slug="commercial-cleaning" />
 
       <section
         className="crown-section crown-commercial-coverage"

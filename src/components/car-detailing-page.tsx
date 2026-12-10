@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import InquiryForm from "@/components/inquiry-form";
+import ServiceHowItWorks from "@/components/service-how-it-works";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
 
@@ -105,56 +106,7 @@ export default function CarDetailingPage({
         </div>
       </section>
 
-      <section
-        className="crown-section crown-car-process"
-        aria-labelledby="car-process-heading"
-      >
-        <div className="crown-container">
-          <div className="crown-section-heading">
-            <div>
-              <p className="crown-eyebrow">What happens next</p>
-              <h2 id="car-process-heading">
-                Request first.
-                <br />
-                <span>Then confirm the details.</span>
-              </h2>
-            </div>
-            <p>
-              An estimate request starts a conversation; it does not reserve a
-              date or confirm an appointment.
-            </p>
-          </div>
-          <div className="crown-car-process-grid">
-            <article>
-              <span>01</span>
-              <h3>Share your request</h3>
-              <p>
-                Include your ZIP code, vehicle type, and whether you want to
-                discuss Standard or Deep Car Detailing.
-              </p>
-            </article>
-            <article>
-              <span>02</span>
-              <h3>Discuss the scope</h3>
-              <p>
-                The team will follow up about the vehicle, requested details,
-                and service-area coverage.
-              </p>
-            </article>
-            <article>
-              <span>03</span>
-              <h3>Confirm availability</h3>
-              <p>
-                Confirm service scope and availability directly with Crown
-                before arranging a visit.
-              </p>
-            </article>
-          </div>
-          <Link className="crown-button crown-button-primary" href="#estimate">
-            Request an estimate <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
-      </section>
+      <ServiceHowItWorks slug="car-detailing" />
 
       <section
         className="crown-section crown-car-coverage"

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import InquiryForm from "@/components/inquiry-form";
+import ServiceHowItWorks from "@/components/service-how-it-works";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
 
@@ -92,56 +93,7 @@ export default function UpholsteryCleaningPage({
         </div>
       </section>
 
-      <section
-        className="crown-section crown-service-request-process"
-        aria-labelledby="upholstery-process-heading"
-      >
-        <div className="crown-container">
-          <div className="crown-section-heading">
-            <div>
-              <p className="crown-eyebrow">What happens next</p>
-              <h2 id="upholstery-process-heading">
-                Request first.
-                <br />
-                <span>Then confirm the details.</span>
-              </h2>
-            </div>
-            <p>
-              Sending an estimate request starts a conversation; it does not
-              reserve a date or confirm an appointment.
-            </p>
-          </div>
-          <div className="crown-service-request-process-grid">
-            <article>
-              <span>01</span>
-              <h3>Describe the items</h3>
-              <p>
-                Share what furniture you have in mind and any concerns you want
-                the team to consider.
-              </p>
-            </article>
-            <article>
-              <span>02</span>
-              <h3>Discuss the request</h3>
-              <p>
-                Crown will follow up to discuss the requested scope and any
-                questions about the items.
-              </p>
-            </article>
-            <article>
-              <span>03</span>
-              <h3>Confirm availability</h3>
-              <p>
-                Confirm service details and availability directly with Crown
-                before arranging a visit.
-              </p>
-            </article>
-          </div>
-          <Link className="crown-button crown-button-primary" href="#estimate">
-            Request an estimate <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
-      </section>
+      <ServiceHowItWorks slug="upholstery-cleaning" />
 
       <section
         className="crown-section crown-service-request-coverage"
