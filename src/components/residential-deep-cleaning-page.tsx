@@ -7,6 +7,7 @@ import CleaningOptionsSummary from "@/components/cleaning-options-summary";
 import InquiryForm from "@/components/inquiry-form";
 import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
+import ServiceContactStrip from "@/components/service-contact-strip";
 import type { ActiveServiceArea } from "@/lib/site-content";
 import { getStockServiceImageUrl, type PublishedService } from "@/lib/services";
 
@@ -209,6 +210,8 @@ export default function ResidentialDeepCleaningPage({
       <SatisfactionGuarantee />
 
       <ServiceHowItWorks slug="residential-deep-cleaning" />
+
+      <ServiceContactStrip />
 
       <ServiceArea areas={serviceAreas} />
     </main>

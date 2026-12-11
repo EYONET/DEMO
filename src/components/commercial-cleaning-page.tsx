@@ -3,6 +3,7 @@ import Link from "next/link";
 import InquiryForm from "@/components/inquiry-form";
 import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
+import ServiceContactStrip from "@/components/service-contact-strip";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
 
@@ -176,6 +177,8 @@ export default function CommercialCleaningPage({
       <SatisfactionGuarantee />
 
       <ServiceHowItWorks slug="commercial-cleaning" />
+
+      <ServiceContactStrip />
 
       <section
         className="crown-section crown-commercial-coverage"

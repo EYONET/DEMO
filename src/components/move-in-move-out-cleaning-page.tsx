@@ -3,6 +3,7 @@ import Link from "next/link";
 import InquiryForm from "@/components/inquiry-form";
 import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
+import ServiceContactStrip from "@/components/service-contact-strip";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
 
@@ -177,6 +178,8 @@ export default function MoveInMoveOutCleaningPage({
       <SatisfactionGuarantee />
 
       <ServiceHowItWorks slug="move-in-move-out-cleaning" />
+
+      <ServiceContactStrip />
 
       <section className="crown-section crown-coverage-section crown-move-coverage" aria-labelledby="move-coverage-heading">
         <div className="crown-container crown-coverage-grid">

@@ -4,6 +4,7 @@ import CarDetailingLevels from "@/components/car-detailing-levels";
 import InquiryForm from "@/components/inquiry-form";
 import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
+import ServiceContactStrip from "@/components/service-contact-strip";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
 
@@ -57,6 +58,8 @@ export default function CarDetailingPage({
       <SatisfactionGuarantee />
 
       <ServiceHowItWorks slug="car-detailing" />
+
+      <ServiceContactStrip />
 
       <section
         className="crown-section crown-car-coverage"
