@@ -1,40 +1,14 @@
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import apartmentImageOne from "../../img/a1.jpg";
 import apartmentImageTwo from "../../img/a2.jpg";
 import apartmentImageThree from "../../img/a3.jpg";
-import residentialImageOne from "../../img/r1.jpg";
-import residentialImageTwo from "../../img/r2.png";
-import residentialImageThree from "../../img/r3.jpg";
+import CleaningOptionsSummary from "@/components/cleaning-options-summary";
 import InquiryForm from "@/components/inquiry-form";
 import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import type { ActiveServiceArea } from "@/lib/site-content";
 import { getStockServiceImageUrl, type PublishedService } from "@/lib/services";
-
-const residentialServices = [
-  {
-    title: "Standard Cleaning",
-    image: residentialImageOne,
-    alt: "A cleaner wiping a bathroom faucet with a cloth",
-    description:
-      "When your home needs a refresh, this option can help with everyday upkeep. A typical Standard clean includes sweeping and mopping, dusting, and cleaning bathrooms, the kitchen, and more. It can be a good fit for homes that receive recurring service.",
-  },
-  {
-    title: "Deep Cleaning",
-    image: residentialImageTwo,
-    alt: "A bright living room with a sofa and large windows",
-    description:
-      "For a more thorough home clean, Deep Cleaning covers the areas in a Standard clean, with added attention to baseboards, windows and window sills, and the interiors of appliances.",
-  },
-  {
-    title: "Move-In / Move-Out Cleaning",
-    image: residentialImageThree,
-    alt: "A cleaner wiping a window",
-    description:
-      "Moving can be stressful, so Crown offers cleaning for both move-ins and move-outs. From sweeping and mopping to wiping the inside of cabinets and appliances, the service helps prepare a home for its next chapter.",
-  },
-];
 
 const apartmentServices = [
   {
@@ -68,7 +42,7 @@ function ImageCard({
   index,
 }: {
   title: string;
-  image: (typeof residentialServices)[number]["image"];
+  image: StaticImageData;
   alt: string;
   description: string;
   index: number;
@@ -206,30 +180,7 @@ export default function ResidentialDeepCleaningPage({
         </div>
       </section>
 
-      <section className="crown-section crown-residential-services" id="residential-services">
-        <div className="crown-container">
-          <div className="crown-section-heading">
-            <div>
-              <p className="crown-eyebrow">Find the right fit</p>
-              <h2>
-                Our Residential
-                <br />
-                <span>Cleaning Services</span>
-              </h2>
-            </div>
-            <p>
-              For residential cleaning, compare Standard and Deep options or
-              ask about help around a move. Car detailing has its own Standard
-              and Deep options with a separate vehicle-specific scope.
-            </p>
-          </div>
-          <div className="crown-residential-card-grid">
-            {residentialServices.map((service, index) => (
-              <ImageCard key={service.title} {...service} index={index + 1} />
-            ))}
-          </div>
-        </div>
-      </section>
+      <CleaningOptionsSummary id="residential-services" source="residential" />
 
       <section className="crown-section crown-residential-apartments" id="apartment-cleaning">
         <div className="crown-container">

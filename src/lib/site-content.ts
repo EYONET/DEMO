@@ -45,6 +45,11 @@ import {
   parseSatisfactionGuaranteeSettings,
 } from "@/lib/satisfaction-guarantee";
 import type { SatisfactionGuaranteeSettings } from "@/lib/satisfaction-guarantee";
+import {
+  RESIDENTIAL_CLEANING_OPTIONS_KEY,
+  defaultResidentialCleaningOptionsSettings,
+  parseResidentialCleaningOptionsSettings,
+} from "@/lib/residential-cleaning-options";
 import type { Database, Json } from "@/lib/supabase/database.types";
 
 export type ActiveServiceArea = Pick<
@@ -239,6 +244,32 @@ export async function getPublicServiceHowItWorks(): Promise<ServiceHowItWorksSet
       message: parseError instanceof Error ? parseError.message : "Invalid settings",
     });
     return defaultServiceHowItWorksSettings;
+  }
+}
+
+export async function getPublicResidentialCleaningOptions(): Promise<HomeCleaningOptionsSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", RESIDENTIAL_CLEANING_OPTIONS_KEY)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the Residential Standard and Deep section.", {
+      cause: error,
+    });
+  }
+  if (!data) return defaultResidentialCleaningOptionsSettings;
+
+  try {
+    return parseResidentialCleaningOptionsSettings(data.value);
+  } catch (parseError) {
+    // Never take the public page down because of bad stored content.
+    console.error("Stored Residential Standard and Deep settings are invalid.", {
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return defaultResidentialCleaningOptionsSettings;
   }
 }
 

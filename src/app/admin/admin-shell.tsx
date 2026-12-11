@@ -15,12 +15,13 @@ const contentSections = [
   { href: "/admin/content#standard-deep-page", label: "Standard & Deep page", marker: "03" },
   { href: "/admin/content#service-how-it-works", label: "Service pages: How it works", marker: "04" },
   { href: "/admin/content#satisfaction-guarantee", label: "Satisfaction guarantee", marker: "05" },
-  { href: "/admin/content#contact", label: "Contact details", marker: "06" },
-  { href: "/admin/content#customer-feedback", label: "Customer feedback", marker: "07" },
-  { href: "/admin/content#homepage-gallery", label: "Project gallery", marker: "08" },
-  { href: "/admin/content#homepage-before-after", label: "Before & after", marker: "09" },
-  { href: "/admin/content#service-areas", label: "Service areas", marker: "10" },
-  { href: "/admin/content#faq", label: "FAQ decision tree", marker: "11" },
+  { href: "/admin/content#residential-cleaning-options", label: "Residential: Standard & Deep", marker: "06" },
+  { href: "/admin/content#contact", label: "Contact details", marker: "07" },
+  { href: "/admin/content#customer-feedback", label: "Customer feedback", marker: "08" },
+  { href: "/admin/content#homepage-gallery", label: "Project gallery", marker: "09" },
+  { href: "/admin/content#homepage-before-after", label: "Before & after", marker: "10" },
+  { href: "/admin/content#service-areas", label: "Service areas", marker: "11" },
+  { href: "/admin/content#faq", label: "FAQ decision tree", marker: "12" },
 ] as const;
 
 export default function AdminShell({

@@ -29,6 +29,7 @@ import {
   saveLightDeepPage,
   saveService,
   saveSatisfactionGuarantee,
+  saveResidentialCleaningOptions,
   saveServiceArea,
   saveServiceHowItWorks,
   uploadServiceImage,
@@ -42,6 +43,7 @@ import {
   type CustomerFeedbackSettings,
 } from "@/lib/customer-feedback";
 import { defaultHomeCleaningOptionsSettings } from "@/lib/home-cleaning-options";
+import { defaultResidentialCleaningOptionsSettings } from "@/lib/residential-cleaning-options";
 import {
   defaultSatisfactionGuaranteeSettings,
   type SatisfactionGuaranteeSettings,
@@ -997,10 +999,18 @@ function homeCleaningOptionsFields(
 
 function HomeCleaningOptionsEditor({
   settings,
+  saveAction,
+  defaults,
+  help,
+  saveLabel,
 }: {
   settings: HomeCleaningOptionsSettings;
+  saveAction: (previous: ContentActionState, formData: FormData) => Promise<ContentActionState>;
+  defaults: HomeCleaningOptionsSettings;
+  help: string;
+  saveLabel: string;
 }) {
-  const [state, action, pending] = useActionState(saveHomeCleaningOptions, emptyState);
+  const [state, action, pending] = useActionState(saveAction, emptyState);
   const [fields, setFields] = useState<HomeCleaningOptionsFields>(() =>
     homeCleaningOptionsFields(settings),
   );
@@ -1017,16 +1027,12 @@ function HomeCleaningOptionsEditor({
     ) {
       return;
     }
-    setFields(homeCleaningOptionsFields(defaultHomeCleaningOptionsSettings));
+    setFields(homeCleaningOptionsFields(defaults));
   }
 
   return (
     <form className="cms-form" action={action}>
-      <p className="cms-help">
-        Plain-text content for the homepage Standard &amp; Deep Cleaning section.
-        The section number and the button link are set automatically. Do not add
-        unapproved claims, prices, or HTML.
-      </p>
+      <p className="cms-help">{help}</p>
       <fieldset className="cms-fieldset">
         <legend>Section heading</legend>
         <label>Small heading<input name="eyebrow" required maxLength={80} value={fields.eyebrow} onChange={(event) => setField("eyebrow", event.target.value)} /></label>
@@ -1056,7 +1062,7 @@ function HomeCleaningOptionsEditor({
       </fieldset>
       <Result state={state} />
       <div className="cms-light-deep-actions">
-        <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save Standard & Deep section"}</button>
+        <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : saveLabel}</button>
         <button type="button" className="button button-small button-outline" onClick={resetToDefaults} disabled={pending}>Load original content</button>
       </div>
     </form>
@@ -1597,7 +1603,27 @@ export function HomeServiceAreaForm({ settings }: { settings: HomeServiceAreaSet
 }
 
 export function HomeCleaningOptionsForm({ settings }: { settings: HomeCleaningOptionsSettings }) {
-  return <HomeCleaningOptionsEditor settings={settings} />;
+  return (
+    <HomeCleaningOptionsEditor
+      settings={settings}
+      saveAction={saveHomeCleaningOptions}
+      defaults={defaultHomeCleaningOptionsSettings}
+      saveLabel="Save Standard & Deep section"
+      help="Plain-text content for the homepage Standard & Deep Cleaning section. This text covers both residential cleaning and car detailing. The section number and the button link are set automatically. Do not add unapproved claims, prices, or HTML."
+    />
+  );
+}
+
+export function ResidentialCleaningOptionsForm({ settings }: { settings: HomeCleaningOptionsSettings }) {
+  return (
+    <HomeCleaningOptionsEditor
+      settings={settings}
+      saveAction={saveResidentialCleaningOptions}
+      defaults={defaultResidentialCleaningOptionsSettings}
+      saveLabel="Save Residential section"
+      help="Plain-text content for the Standard & Deep Cleaning section on the Residential Deep Cleaning page only. Talk about home cleaning only; the homepage text is separate. The button link is set automatically. Do not add unapproved claims, prices, or HTML."
+    />
+  );
 }
 
 export function CustomerFeedbackForm({ settings }: { settings: CustomerFeedbackSettings }) {

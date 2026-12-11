@@ -15,6 +15,7 @@ import {
   HomeServiceAreaForm,
   LightDeepPageForm,
   NewFaqNodeForm,
+  ResidentialCleaningOptionsForm,
   SatisfactionGuaranteeForm,
   ServiceAreaForm,
   ServiceForm,
@@ -29,6 +30,7 @@ import {
   getPublicHomeHero,
   getPublicHomeServiceArea,
   getPublicLightDeepPage,
+  getPublicResidentialCleaningOptions,
   getPublicSatisfactionGuarantee,
   getPublicServiceHowItWorks,
 } from "@/lib/site-content";
@@ -80,6 +82,7 @@ export default async function ContentManagementPage({
     customerFeedback,
     serviceHowItWorks,
     satisfactionGuarantee,
+    residentialCleaningOptions,
   ] = await Promise.all([
     supabase
       .from("services")
@@ -101,6 +104,7 @@ export default async function ContentManagementPage({
     getPublicCustomerFeedback(),
     getPublicServiceHowItWorks(),
     getPublicSatisfactionGuarantee(),
+    getPublicResidentialCleaningOptions(),
   ]);
 
   if (serviceError) throw new Error("Unable to load editable services.", { cause: serviceError });
@@ -226,6 +230,16 @@ export default async function ContentManagementPage({
           </div>
           <article className="cms-card cms-narrow">
             <SatisfactionGuaranteeForm settings={satisfactionGuarantee} />
+          </article>
+        </section>
+
+        <section className="cms-section" id="residential-cleaning-options">
+          <div className="cms-section-heading">
+            <div><span className="eyebrow">Residential page</span><h2>Residential: Standard &amp; Deep</h2></div>
+            <p>The Standard &amp; Deep section on the Residential Deep Cleaning page. It has its own text, separate from the homepage section, so it can talk about home cleaning only.</p>
+          </div>
+          <article className="cms-card">
+            <ResidentialCleaningOptionsForm settings={residentialCleaningOptions} />
           </article>
         </section>
 
