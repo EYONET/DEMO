@@ -17,12 +17,13 @@ const contentSections = [
   { href: "/admin/content#satisfaction-guarantee", label: "Satisfaction guarantee", marker: "05" },
   { href: "/admin/content#residential-cleaning-options", label: "Residential: Standard & Deep", marker: "06" },
   { href: "/admin/content#car-detailing-levels", label: "Car Detailing: levels", marker: "07" },
-  { href: "/admin/content#contact", label: "Contact details", marker: "08" },
-  { href: "/admin/content#customer-feedback", label: "Customer feedback", marker: "09" },
-  { href: "/admin/content#homepage-gallery", label: "Project gallery", marker: "10" },
-  { href: "/admin/content#homepage-before-after", label: "Before & after", marker: "11" },
-  { href: "/admin/content#service-areas", label: "Service areas", marker: "12" },
-  { href: "/admin/content#faq", label: "FAQ decision tree", marker: "13" },
+  { href: "/admin/content#service-page-area", label: "Service pages: Service area", marker: "08" },
+  { href: "/admin/content#contact", label: "Contact details", marker: "09" },
+  { href: "/admin/content#customer-feedback", label: "Customer feedback", marker: "10" },
+  { href: "/admin/content#homepage-gallery", label: "Project gallery", marker: "11" },
+  { href: "/admin/content#homepage-before-after", label: "Before & after", marker: "12" },
+  { href: "/admin/content#service-areas", label: "Service areas", marker: "13" },
+  { href: "/admin/content#faq", label: "FAQ decision tree", marker: "14" },
 ] as const;
 
 export default function AdminShell({

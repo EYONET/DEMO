@@ -33,6 +33,10 @@ import {
   parseLightDeepPageForm,
 } from "@/lib/light-deep-page";
 import {
+  SERVICE_PAGE_AREA_KEY,
+  parseServicePageAreaForm,
+} from "@/lib/service-page-area";
+import {
   CAR_DETAILING_LEVELS_KEY,
   parseCarDetailingLevelsForm,
 } from "@/lib/car-detailing-levels";
@@ -1258,6 +1262,32 @@ export async function saveCarDetailingLevels(
   revalidatePath("/services/car-detailing");
   revalidatePath("/admin/content");
   return { success: true, message: "Car Detailing levels saved." };
+}
+
+export async function saveServicePageArea(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const { supabase, user } = await requireContentStaff();
+  const parsed = parseServicePageAreaForm((name) => value(formData, name));
+  if (!parsed.ok) return { message: parsed.message };
+
+  const { error } = await supabase.from("site_settings").upsert({
+    key: SERVICE_PAGE_AREA_KEY,
+    value: parsed.data as unknown as Json,
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (error) {
+    console.error("Unable to save the service pages Service area section.", {
+      code: error.code,
+    });
+    return { message: "Unable to save the Service area text. Please try again." };
+  }
+
+  revalidatePath("/services/[slug]", "page");
+  revalidatePath("/admin/content");
+  return { success: true, message: "Service area text saved on all service pages." };
 }
 
 export async function saveLightDeepPage(

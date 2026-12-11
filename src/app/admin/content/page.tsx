@@ -21,6 +21,7 @@ import {
   ServiceAreaForm,
   ServiceForm,
   ServiceHowItWorksForm,
+  ServicePageAreaForm,
 } from "@/app/admin/content/cms-forms";
 import {
   getPublicCarDetailingLevels,
@@ -35,6 +36,7 @@ import {
   getPublicResidentialCleaningOptions,
   getPublicSatisfactionGuarantee,
   getPublicServiceHowItWorks,
+  getPublicServicePageArea,
 } from "@/lib/site-content";
 import { DEFAULT_HOMEPAGE_ABOUT_IMAGE_URL } from "@/lib/homepage-about";
 import { DEFAULT_HOMEPAGE_HERO_IMAGE_URL } from "@/lib/homepage-hero";
@@ -86,6 +88,7 @@ export default async function ContentManagementPage({
     satisfactionGuarantee,
     residentialCleaningOptions,
     carDetailingLevels,
+    servicePageArea,
   ] = await Promise.all([
     supabase
       .from("services")
@@ -109,6 +112,7 @@ export default async function ContentManagementPage({
     getPublicSatisfactionGuarantee(),
     getPublicResidentialCleaningOptions(),
     getPublicCarDetailingLevels(),
+    getPublicServicePageArea(),
   ]);
 
   if (serviceError) throw new Error("Unable to load editable services.", { cause: serviceError });
@@ -254,6 +258,16 @@ export default async function ContentManagementPage({
           </div>
           <article className="cms-card">
             <CarDetailingLevelsForm settings={carDetailingLevels} />
+          </article>
+        </section>
+
+        <section className="cms-section" id="service-page-area">
+          <div className="cms-section-heading">
+            <div><span className="eyebrow">Service pages</span><h2>Service area</h2></div>
+            <p>The Service area section shared by all service pages. Edit its text here; its list of places comes from the homepage Service area section and the Service areas list.</p>
+          </div>
+          <article className="cms-card cms-narrow">
+            <ServicePageAreaForm settings={servicePageArea} />
           </article>
         </section>
 

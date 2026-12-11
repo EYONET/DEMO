@@ -33,6 +33,7 @@ import {
   saveResidentialCleaningOptions,
   saveServiceArea,
   saveServiceHowItWorks,
+  saveServicePageArea,
   uploadServiceImage,
   type ContentActionState,
 } from "@/app/admin/content/actions";
@@ -45,6 +46,10 @@ import {
 } from "@/lib/customer-feedback";
 import { defaultHomeCleaningOptionsSettings } from "@/lib/home-cleaning-options";
 import { defaultResidentialCleaningOptionsSettings } from "@/lib/residential-cleaning-options";
+import {
+  defaultServicePageAreaSettings,
+  type ServicePageAreaSettings,
+} from "@/lib/service-page-area";
 import {
   defaultCarDetailingLevelsSettings,
   type CarDetailingLevelsSettings,
@@ -1505,6 +1510,70 @@ function CarDetailingLevelsEditor({ settings }: { settings: CarDetailingLevelsSe
   );
 }
 
+type ServicePageAreaFields = {
+  eyebrow: string;
+  heading_lead: string;
+  heading_accent: string;
+  body: string;
+  button_label: string;
+};
+
+function servicePageAreaFields(settings: ServicePageAreaSettings): ServicePageAreaFields {
+  return {
+    eyebrow: settings.eyebrow,
+    heading_lead: settings.headingLead,
+    heading_accent: settings.headingAccent,
+    body: settings.body,
+    button_label: settings.buttonLabel,
+  };
+}
+
+function ServicePageAreaEditor({ settings }: { settings: ServicePageAreaSettings }) {
+  const [state, action, pending] = useActionState(saveServicePageArea, emptyState);
+  const [fields, setFields] = useState<ServicePageAreaFields>(() =>
+    servicePageAreaFields(settings),
+  );
+
+  function setField(name: keyof ServicePageAreaFields, value: string) {
+    setFields((previous) => ({ ...previous, [name]: value }));
+  }
+
+  function resetToDefaults() {
+    if (
+      !window.confirm(
+        "Load the original content into this form? Nothing changes on the website until you click Save.",
+      )
+    ) {
+      return;
+    }
+    setFields(servicePageAreaFields(defaultServicePageAreaSettings));
+  }
+
+  return (
+    <form className="cms-form" action={action}>
+      <p className="cms-help">
+        The text on the left of the Service area section, shared by all seven
+        service pages. The list on the right is not edited here: the main area
+        and the ZIP note come from Homepage → Service area section, and the
+        other places come from the Service areas list below. Do not add
+        unapproved claims or HTML.
+      </p>
+      <label>Small heading<input name="eyebrow" required maxLength={80} value={fields.eyebrow} onChange={(event) => setField("eyebrow", event.target.value)} /></label>
+      <div className="form-row">
+        <label>Heading (first line)<input name="heading_lead" required maxLength={80} value={fields.heading_lead} onChange={(event) => setField("heading_lead", event.target.value)} /></label>
+        <label>Heading (highlighted line)<input name="heading_accent" required maxLength={80} value={fields.heading_accent} onChange={(event) => setField("heading_accent", event.target.value)} /></label>
+      </div>
+      <label>Paragraph<textarea name="body" required rows={4} maxLength={600} value={fields.body} onChange={(event) => setField("body", event.target.value)} /></label>
+      <label>Button label (links to the Contact page)<input name="button_label" required maxLength={40} value={fields.button_label} onChange={(event) => setField("button_label", event.target.value)} /></label>
+      <Result state={state} />
+      <div className="cms-light-deep-actions">
+        <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save Service area text"}</button>
+        <button type="button" className="button button-small button-outline" onClick={resetToDefaults} disabled={pending}>Load original content</button>
+      </div>
+    </form>
+  );
+}
+
 function AreaEditor({ area }: { area: AreaRow | null }) {
   const [state, action, pending] = useActionState(saveServiceArea, emptyState);
   return (
@@ -1715,6 +1784,10 @@ export function HomeCleaningOptionsForm({ settings }: { settings: HomeCleaningOp
       help="Plain-text content for the homepage Standard & Deep Cleaning section. This text covers both residential cleaning and car detailing. The section number and the button link are set automatically. Do not add unapproved claims, prices, or HTML."
     />
   );
+}
+
+export function ServicePageAreaForm({ settings }: { settings: ServicePageAreaSettings }) {
+  return <ServicePageAreaEditor settings={settings} />;
 }
 
 export function CarDetailingLevelsForm({ settings }: { settings: CarDetailingLevelsSettings }) {

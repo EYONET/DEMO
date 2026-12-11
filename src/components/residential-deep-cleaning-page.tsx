@@ -8,6 +8,7 @@ import InquiryForm from "@/components/inquiry-form";
 import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import ServiceContactStrip from "@/components/service-contact-strip";
+import ServiceAreaSection from "@/components/service-area-section";
 import type { ActiveServiceArea } from "@/lib/site-content";
 import { getStockServiceImageUrl, type PublishedService } from "@/lib/services";
 
@@ -74,67 +75,12 @@ function ImageCard({
   );
 }
 
-function ServiceArea({
-  areas,
-}: {
-  areas: ActiveServiceArea[];
-}) {
-  const additionalAreas = areas.filter((area) => {
-    const city = area.city.trim().toLowerCase();
-    const state = area.state.trim().toLowerCase();
-    return !(
-      ["aurora", "denver"].includes(city) &&
-      ["co", "colorado"].includes(state)
-    );
-  });
-
-  return (
-    <section className="crown-section crown-residential-coverage" id="service-area">
-      <div className="crown-container crown-residential-coverage-grid">
-        <div>
-          <p className="crown-eyebrow">Service area</p>
-          <h2>
-            A clean home,
-            <br />
-            <span>closer to you.</span>
-          </h2>
-          <p>
-            Crown Cleaning Solutions serves Denver and the surrounding metro
-            area. Share your ZIP code with the team to confirm whether your
-            location is within the service area.
-          </p>
-        </div>
-        <div className="crown-residential-area-card">
-          <span className="crown-residential-area-label">Currently listed</span>
-          <ul>
-            <li>Denver and the Metro Area, Colorado</li>
-            {additionalAreas.map((area) => (
-              <li key={area.id}>
-                <span>{area.city}, {area.state}</span>
-                {area.map_url && (
-                  <a href={area.map_url} target="_blank" rel="noreferrer">
-                    View map <span aria-hidden="true">↗</span>
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-          <p>ZIP-code confirmation required</p>
-          <Link className="crown-button crown-button-secondary" href="/contact">
-            Ask about your location <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function ResidentialDeepCleaningPage({
   services,
-  serviceAreas,
 }: {
   services: PublishedService[];
-  serviceAreas: ActiveServiceArea[];
+  /** No longer used: the Service area section loads its own data. */
+  serviceAreas?: ActiveServiceArea[];
 }) {
   return (
     <main id="main">
@@ -211,9 +157,9 @@ export default function ResidentialDeepCleaningPage({
 
       <ServiceHowItWorks slug="residential-deep-cleaning" />
 
-      <ServiceContactStrip />
+      <ServiceAreaSection />
 
-      <ServiceArea areas={serviceAreas} />
+      <ServiceContactStrip />
     </main>
   );
 }

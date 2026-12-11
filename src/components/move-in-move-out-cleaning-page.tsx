@@ -4,6 +4,7 @@ import InquiryForm from "@/components/inquiry-form";
 import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import ServiceContactStrip from "@/components/service-contact-strip";
+import ServiceAreaSection from "@/components/service-area-section";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
 
@@ -179,28 +180,9 @@ export default function MoveInMoveOutCleaningPage({
 
       <ServiceHowItWorks slug="move-in-move-out-cleaning" />
 
-      <ServiceContactStrip />
+      <ServiceAreaSection />
 
-      <section className="crown-section crown-coverage-section crown-move-coverage" aria-labelledby="move-coverage-heading">
-        <div className="crown-container crown-coverage-grid">
-          <div>
-            <p className="crown-eyebrow">Service area</p>
-            <h2 id="move-coverage-heading">
-              Moving in<br />
-              <span>the Denver area?</span>
-            </h2>
-            <p>
-              Crown serves Denver and the surrounding metro area. Share your
-              ZIP code so the team can confirm whether your location is within
-              the service area.
-            </p>
-          </div>
-          <div className="crown-city-list">
-            <span>Denver and the Metro Area, Colorado</span>
-            <p>ZIP-code confirmation required</p>
-          </div>
-        </div>
-      </section>
+      <ServiceContactStrip />
     </main>
   );
 }

@@ -52,6 +52,12 @@ import {
 } from "@/lib/car-detailing-levels";
 import type { CarDetailingLevelsSettings } from "@/lib/car-detailing-levels";
 import {
+  SERVICE_PAGE_AREA_KEY,
+  defaultServicePageAreaSettings,
+  parseServicePageAreaSettings,
+} from "@/lib/service-page-area";
+import type { ServicePageAreaSettings } from "@/lib/service-page-area";
+import {
   RESIDENTIAL_CLEANING_OPTIONS_KEY,
   defaultResidentialCleaningOptionsSettings,
   parseResidentialCleaningOptionsSettings,
@@ -250,6 +256,32 @@ export async function getPublicServiceHowItWorks(): Promise<ServiceHowItWorksSet
       message: parseError instanceof Error ? parseError.message : "Invalid settings",
     });
     return defaultServiceHowItWorksSettings;
+  }
+}
+
+export async function getPublicServicePageArea(): Promise<ServicePageAreaSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", SERVICE_PAGE_AREA_KEY)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the service pages Service area section.", {
+      cause: error,
+    });
+  }
+  if (!data) return defaultServicePageAreaSettings;
+
+  try {
+    return parseServicePageAreaSettings(data.value);
+  } catch (parseError) {
+    // Never take the public pages down because of bad stored content.
+    console.error("Stored service page area settings are invalid.", {
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return defaultServicePageAreaSettings;
   }
 }
 

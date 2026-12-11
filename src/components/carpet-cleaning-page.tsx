@@ -4,6 +4,7 @@ import InquiryForm from "@/components/inquiry-form";
 import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import ServiceContactStrip from "@/components/service-contact-strip";
+import ServiceAreaSection from "@/components/service-area-section";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
 
@@ -99,32 +100,9 @@ export default function CarpetCleaningPage({
 
       <ServiceHowItWorks slug="carpet-cleaning" />
 
-      <ServiceContactStrip />
+      <ServiceAreaSection />
 
-      <section
-        className="crown-section crown-carpet-coverage"
-        aria-labelledby="carpet-coverage-heading"
-      >
-        <div className="crown-container crown-carpet-coverage-grid">
-          <div>
-            <p className="crown-eyebrow">Service area</p>
-            <h2 id="carpet-coverage-heading">
-              Carpet cleaning
-              <br />
-              <span>around Denver.</span>
-            </h2>
-            <p>
-              Crown serves Denver and the surrounding metro area. Include your
-              ZIP code so the team can confirm whether your location is within
-              the service area.
-            </p>
-          </div>
-          <div className="crown-carpet-area-card">
-            <span>Denver and the Metro Area, Colorado</span>
-            <p>ZIP-code confirmation required</p>
-          </div>
-        </div>
-      </section>
+      <ServiceContactStrip />
     </main>
   );
 }
