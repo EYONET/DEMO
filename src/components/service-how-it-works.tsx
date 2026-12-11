@@ -4,20 +4,30 @@ import { getPublicServiceHowItWorks } from "@/lib/site-content";
 /**
  * The shared "How it works" section for every service page. The text comes
  * from the CMS; `slug` decides whether the optional contract step is shown.
+ * The homepage uses it too (no `slug`, so no contract step), with its own
+ * section `id` and a numbered small heading.
  */
-export default async function ServiceHowItWorks({ slug }: { slug: string }) {
+export default async function ServiceHowItWorks({
+  slug = "",
+  id = "how-it-works",
+  eyebrowPrefix = "",
+}: {
+  slug?: string;
+  id?: string;
+  eyebrowPrefix?: string;
+}) {
   const settings = await getPublicServiceHowItWorks();
   const steps = getHowItWorksSteps(settings, slug);
 
   return (
     <section
       className="crown-section crown-process-section"
-      id="how-it-works"
-      aria-labelledby="service-how-it-works-heading"
+      id={id}
+      aria-labelledby={`${id}-heading`}
     >
       <div className="crown-container">
-        <p className="crown-eyebrow">{settings.eyebrow}</p>
-        <h2 id="service-how-it-works-heading">
+        <p className="crown-eyebrow">{eyebrowPrefix}{settings.eyebrow}</p>
+        <h2 id={`${id}-heading`}>
           {settings.headingLead}
           <br />
           <span>{settings.headingAccent}</span>

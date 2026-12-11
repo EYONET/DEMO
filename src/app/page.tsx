@@ -7,6 +7,7 @@ import ServiceCarousel from "@/components/service-carousel";
 import ServiceCard from "@/components/service-card";
 import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceAreaSection from "@/components/service-area-section";
+import ServiceHowItWorks from "@/components/service-how-it-works";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
 import { getPublishedFaqTree } from "@/lib/faq";
@@ -362,37 +363,10 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="crown-section crown-process-section" id="protocol">
-          <div className="crown-container">
-            <p className="crown-eyebrow">{String(processSectionNumber).padStart(2, "0")} / How It Works</p>
-            <h2>From first inquiry<br /><span>to confirmed service.</span></h2>
-            <div className="crown-process-grid">
-              <article tabIndex={0}>
-                <span>01</span>
-                <h3>Send an inquiry</h3>
-                <p>Share the cleaning service you are interested in and your location so the team can review your request.</p>
-                <span className="crown-process-arrow" aria-hidden="true">→</span>
-              </article>
-              <article tabIndex={0}>
-                <span>02</span>
-                <h3>Request review</h3>
-                <p>The team reviews the information you provide and considers the service you are asking about.</p>
-                <span className="crown-process-arrow" aria-hidden="true">→</span>
-              </article>
-              <article tabIndex={0}>
-                <span>03</span>
-                <h3>Discuss your needs</h3>
-                <p>A team member follows up with you to discuss your request and any details that need clarification.</p>
-                <span className="crown-process-arrow" aria-hidden="true">→</span>
-              </article>
-              <article tabIndex={0}>
-                <span>04</span>
-                <h3>Confirm service</h3>
-                <p>The business confirms service and availability with you. Submitting an inquiry is not an appointment.</p>
-              </article>
-            </div>
-          </div>
-        </section>
+        <ServiceHowItWorks
+          id="protocol"
+          eyebrowPrefix={`${String(processSectionNumber).padStart(2, "0")} / `}
+        />
 
         <ServiceAreaSection
           source="home"

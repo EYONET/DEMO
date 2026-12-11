@@ -223,8 +223,8 @@ export default async function ContentManagementPage({
 
         <section className="cms-section" id="service-how-it-works">
           <div className="cms-section-heading">
-            <div><span className="eyebrow">Service pages</span><h2>How it works</h2></div>
-            <p>One section shared by all service pages. Choose which services also show the optional contract signing step.</p>
+            <div><span className="eyebrow">Homepage &amp; service pages</span><h2>How it works</h2></div>
+            <p>One section shared by the homepage and all service pages. Choose which services also show the optional contract signing step (the homepage never shows it).</p>
           </div>
           <article className="cms-card">
             <ServiceHowItWorksForm settings={serviceHowItWorks} />

@@ -1300,7 +1300,7 @@ function ServiceHowItWorksEditor({ settings }: { settings: ServiceHowItWorksSett
   return (
     <form className="cms-form" action={action}>
       <p className="cms-help">
-        One How it works section shared by all seven service pages. The step
+        One How it works section shared by the homepage and all seven service pages. The step
         numbers and arrows are set automatically. Do not add unapproved claims,
         prices, or HTML.
       </p>

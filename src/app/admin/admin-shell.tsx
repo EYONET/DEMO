@@ -13,7 +13,7 @@ const contentSections = [
   { href: "/admin/content#services", label: "Services", marker: "01" },
   { href: "/admin/content#homepage", label: "Homepage", marker: "02" },
   { href: "/admin/content#standard-deep-page", label: "Standard & Deep page", marker: "03" },
-  { href: "/admin/content#service-how-it-works", label: "Service pages: How it works", marker: "04" },
+  { href: "/admin/content#service-how-it-works", label: "How it works", marker: "04" },
   { href: "/admin/content#satisfaction-guarantee", label: "Satisfaction guarantee", marker: "05" },
   { href: "/admin/content#residential-cleaning-options", label: "Residential: Standard & Deep", marker: "06" },
   { href: "/admin/content#car-detailing-levels", label: "Car Detailing: levels", marker: "07" },

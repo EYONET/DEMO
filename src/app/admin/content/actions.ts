@@ -1364,9 +1364,10 @@ export async function saveServiceHowItWorks(
     return { message: "Unable to save the How it works section. Please try again." };
   }
 
+  revalidatePath("/");
   revalidatePath("/services/[slug]", "page");
   revalidatePath("/admin/content");
-  return { success: true, message: "How it works section saved on all service pages." };
+  return { success: true, message: "How it works section saved on the homepage and all service pages." };
 }
 
 export async function saveSatisfactionGuarantee(
