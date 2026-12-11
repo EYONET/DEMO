@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AdminShell from "@/app/admin/admin-shell";
 import {
+  CarDetailingLevelsForm,
   ContactSettingsForm,
   CustomerFeedbackForm,
   FaqNodeForm,
@@ -22,6 +23,7 @@ import {
   ServiceHowItWorksForm,
 } from "@/app/admin/content/cms-forms";
 import {
+  getPublicCarDetailingLevels,
   getPublicContactDetails,
   getPublicCustomerFeedback,
   getPublicHomeAbout,
@@ -83,6 +85,7 @@ export default async function ContentManagementPage({
     serviceHowItWorks,
     satisfactionGuarantee,
     residentialCleaningOptions,
+    carDetailingLevels,
   ] = await Promise.all([
     supabase
       .from("services")
@@ -105,6 +108,7 @@ export default async function ContentManagementPage({
     getPublicServiceHowItWorks(),
     getPublicSatisfactionGuarantee(),
     getPublicResidentialCleaningOptions(),
+    getPublicCarDetailingLevels(),
   ]);
 
   if (serviceError) throw new Error("Unable to load editable services.", { cause: serviceError });
@@ -240,6 +244,16 @@ export default async function ContentManagementPage({
           </div>
           <article className="cms-card">
             <ResidentialCleaningOptionsForm settings={residentialCleaningOptions} />
+          </article>
+        </section>
+
+        <section className="cms-section" id="car-detailing-levels">
+          <div className="cms-section-heading">
+            <div><span className="eyebrow">Car Detailing page</span><h2>Car Detailing: levels</h2></div>
+            <p>The &quot;two levels to discuss&quot; section on the Car Detailing page: heading, introduction, the Standard and Deep cards, and the note under them.</p>
+          </div>
+          <article className="cms-card">
+            <CarDetailingLevelsForm settings={carDetailingLevels} />
           </article>
         </section>
 

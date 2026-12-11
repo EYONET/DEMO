@@ -1,27 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
+import CarDetailingLevels from "@/components/car-detailing-levels";
 import InquiryForm from "@/components/inquiry-form";
 import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
-
-const detailingLevels = [
-  {
-    number: "01",
-    title: "Standard Car Detailing",
-    heading: "A starting point for vehicle care",
-    description:
-      "Share the type of vehicle and the areas you would like to discuss. Crown will follow up to confirm the requested tasks and scope.",
-  },
-  {
-    number: "02",
-    title: "Deep Car Detailing",
-    heading: "A request for more detailed care",
-    description:
-      "Tell the team about the vehicle's condition and the details you want to address. The specific work included is confirmed with Crown.",
-  },
-];
 
 export default function CarDetailingPage({
   services,
@@ -68,44 +52,7 @@ export default function CarDetailingPage({
         </div>
       </section>
 
-      <section
-        className="crown-section crown-car-levels"
-        id="detailing-levels"
-        aria-labelledby="car-levels-heading"
-      >
-        <div className="crown-container">
-          <div className="crown-section-heading">
-            <div>
-              <p className="crown-eyebrow">Two levels to discuss</p>
-              <h2 id="car-levels-heading">
-                Start with the level
-                <br />
-                <span>that suits your request.</span>
-              </h2>
-            </div>
-            <p>
-              Standard and Deep are options for both residential cleaning and
-              car detailing. The home-cleaning checklist does not describe
-              vehicle tasks; Crown confirms car-detailing scope with you.
-            </p>
-          </div>
-          <div className="crown-car-level-grid">
-            {detailingLevels.map((level) => (
-              <article className="crown-car-level-card" key={level.number}>
-                <span>{level.number} / Car detailing option</span>
-                <h3>{level.title}</h3>
-                <h4>{level.heading}</h4>
-                <p>{level.description}</p>
-              </article>
-            ))}
-          </div>
-          <p className="crown-car-level-note">
-            In the optional message field, mention whether you are interested
-            in Standard or Deep Car Detailing. Car Detailing remains the
-            service selection on the request form.
-          </p>
-        </div>
-      </section>
+      <CarDetailingLevels />
 
       <SatisfactionGuarantee />
 

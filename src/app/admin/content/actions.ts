@@ -33,6 +33,10 @@ import {
   parseLightDeepPageForm,
 } from "@/lib/light-deep-page";
 import {
+  CAR_DETAILING_LEVELS_KEY,
+  parseCarDetailingLevelsForm,
+} from "@/lib/car-detailing-levels";
+import {
   RESIDENTIAL_CLEANING_OPTIONS_KEY,
   parseResidentialCleaningOptionsForm,
 } from "@/lib/residential-cleaning-options";
@@ -1228,6 +1232,32 @@ export async function saveResidentialCleaningOptions(
   revalidatePath("/services/[slug]", "page");
   revalidatePath("/admin/content");
   return { success: true, message: "Residential Standard & Deep section saved." };
+}
+
+export async function saveCarDetailingLevels(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const { supabase, user } = await requireContentStaff();
+  const parsed = parseCarDetailingLevelsForm((name) => value(formData, name));
+  if (!parsed.ok) return { message: parsed.message };
+
+  const { error } = await supabase.from("site_settings").upsert({
+    key: CAR_DETAILING_LEVELS_KEY,
+    value: parsed.data as unknown as Json,
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (error) {
+    console.error("Unable to save the Car Detailing levels section.", {
+      code: error.code,
+    });
+    return { message: "Unable to save the Car Detailing levels section. Please try again." };
+  }
+
+  revalidatePath("/services/car-detailing");
+  revalidatePath("/admin/content");
+  return { success: true, message: "Car Detailing levels saved." };
 }
 
 export async function saveLightDeepPage(

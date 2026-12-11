@@ -14,6 +14,7 @@ import {
   deleteHomepageGalleryImage,
   restoreDefaultHomepageAboutImage,
   restoreDefaultHomepageHeroImage,
+  saveCarDetailingLevels,
   saveContactSettings,
   saveCustomerFeedback,
   saveFaqNode,
@@ -44,6 +45,10 @@ import {
 } from "@/lib/customer-feedback";
 import { defaultHomeCleaningOptionsSettings } from "@/lib/home-cleaning-options";
 import { defaultResidentialCleaningOptionsSettings } from "@/lib/residential-cleaning-options";
+import {
+  defaultCarDetailingLevelsSettings,
+  type CarDetailingLevelsSettings,
+} from "@/lib/car-detailing-levels";
 import {
   defaultSatisfactionGuaranteeSettings,
   type SatisfactionGuaranteeSettings,
@@ -1402,6 +1407,104 @@ function SatisfactionGuaranteeEditor({ settings }: { settings: SatisfactionGuara
   );
 }
 
+type CarDetailingLevelsFields = {
+  eyebrow: string;
+  heading_lead: string;
+  heading_accent: string;
+  intro: string;
+  standard_label: string;
+  standard_title: string;
+  standard_heading: string;
+  standard_body: string;
+  deep_label: string;
+  deep_title: string;
+  deep_heading: string;
+  deep_body: string;
+  note: string;
+};
+
+function carDetailingLevelsFields(settings: CarDetailingLevelsSettings): CarDetailingLevelsFields {
+  return {
+    eyebrow: settings.eyebrow,
+    heading_lead: settings.headingLead,
+    heading_accent: settings.headingAccent,
+    intro: settings.intro,
+    standard_label: settings.standard.label,
+    standard_title: settings.standard.title,
+    standard_heading: settings.standard.heading,
+    standard_body: settings.standard.body,
+    deep_label: settings.deep.label,
+    deep_title: settings.deep.title,
+    deep_heading: settings.deep.heading,
+    deep_body: settings.deep.body,
+    note: settings.note,
+  };
+}
+
+function CarDetailingLevelsEditor({ settings }: { settings: CarDetailingLevelsSettings }) {
+  const [state, action, pending] = useActionState(saveCarDetailingLevels, emptyState);
+  const [fields, setFields] = useState<CarDetailingLevelsFields>(() =>
+    carDetailingLevelsFields(settings),
+  );
+
+  function setField(name: keyof CarDetailingLevelsFields, value: string) {
+    setFields((previous) => ({ ...previous, [name]: value }));
+  }
+
+  function resetToDefaults() {
+    if (
+      !window.confirm(
+        "Load the original content into this form? Nothing changes on the website until you click Save.",
+      )
+    ) {
+      return;
+    }
+    setFields(carDetailingLevelsFields(defaultCarDetailingLevelsSettings));
+  }
+
+  return (
+    <form className="cms-form" action={action}>
+      <p className="cms-help">
+        Plain-text content for the &quot;two levels&quot; section of the Car Detailing page.
+        The card numbers (01, 02) are set automatically. Do not add unapproved
+        claims, prices, or HTML.
+      </p>
+      <fieldset className="cms-fieldset">
+        <legend>Section heading</legend>
+        <label>Small heading<input name="eyebrow" required maxLength={80} value={fields.eyebrow} onChange={(event) => setField("eyebrow", event.target.value)} /></label>
+        <div className="form-row">
+          <label>Heading (first line)<input name="heading_lead" required maxLength={80} value={fields.heading_lead} onChange={(event) => setField("heading_lead", event.target.value)} /></label>
+          <label>Heading (highlighted line)<input name="heading_accent" required maxLength={80} value={fields.heading_accent} onChange={(event) => setField("heading_accent", event.target.value)} /></label>
+        </div>
+        <label>Introduction<textarea name="intro" required rows={3} maxLength={500} value={fields.intro} onChange={(event) => setField("intro", event.target.value)} /></label>
+      </fieldset>
+      <fieldset className="cms-fieldset">
+        <legend>Card 1 (Standard)</legend>
+        <label>Small label (after the number)<input name="standard_label" required maxLength={60} value={fields.standard_label} onChange={(event) => setField("standard_label", event.target.value)} /></label>
+        <label>Title<input name="standard_title" required maxLength={120} value={fields.standard_title} onChange={(event) => setField("standard_title", event.target.value)} /></label>
+        <label>Subtitle<input name="standard_heading" required maxLength={120} value={fields.standard_heading} onChange={(event) => setField("standard_heading", event.target.value)} /></label>
+        <label>Text<textarea name="standard_body" required rows={3} maxLength={400} value={fields.standard_body} onChange={(event) => setField("standard_body", event.target.value)} /></label>
+      </fieldset>
+      <fieldset className="cms-fieldset">
+        <legend>Card 2 (Deep)</legend>
+        <label>Small label (after the number)<input name="deep_label" required maxLength={60} value={fields.deep_label} onChange={(event) => setField("deep_label", event.target.value)} /></label>
+        <label>Title<input name="deep_title" required maxLength={120} value={fields.deep_title} onChange={(event) => setField("deep_title", event.target.value)} /></label>
+        <label>Subtitle<input name="deep_heading" required maxLength={120} value={fields.deep_heading} onChange={(event) => setField("deep_heading", event.target.value)} /></label>
+        <label>Text<textarea name="deep_body" required rows={3} maxLength={400} value={fields.deep_body} onChange={(event) => setField("deep_body", event.target.value)} /></label>
+      </fieldset>
+      <fieldset className="cms-fieldset">
+        <legend>Note under the cards</legend>
+        <label>Note <span className="optional">(leave empty to hide)</span><textarea name="note" rows={2} maxLength={300} value={fields.note} onChange={(event) => setField("note", event.target.value)} /></label>
+      </fieldset>
+      <Result state={state} />
+      <div className="cms-light-deep-actions">
+        <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save Car Detailing levels"}</button>
+        <button type="button" className="button button-small button-outline" onClick={resetToDefaults} disabled={pending}>Load original content</button>
+      </div>
+    </form>
+  );
+}
+
 function AreaEditor({ area }: { area: AreaRow | null }) {
   const [state, action, pending] = useActionState(saveServiceArea, emptyState);
   return (
@@ -1612,6 +1715,10 @@ export function HomeCleaningOptionsForm({ settings }: { settings: HomeCleaningOp
       help="Plain-text content for the homepage Standard & Deep Cleaning section. This text covers both residential cleaning and car detailing. The section number and the button link are set automatically. Do not add unapproved claims, prices, or HTML."
     />
   );
+}
+
+export function CarDetailingLevelsForm({ settings }: { settings: CarDetailingLevelsSettings }) {
+  return <CarDetailingLevelsEditor settings={settings} />;
 }
 
 export function ResidentialCleaningOptionsForm({ settings }: { settings: HomeCleaningOptionsSettings }) {

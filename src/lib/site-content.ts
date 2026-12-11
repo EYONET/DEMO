@@ -46,6 +46,12 @@ import {
 } from "@/lib/satisfaction-guarantee";
 import type { SatisfactionGuaranteeSettings } from "@/lib/satisfaction-guarantee";
 import {
+  CAR_DETAILING_LEVELS_KEY,
+  defaultCarDetailingLevelsSettings,
+  parseCarDetailingLevelsSettings,
+} from "@/lib/car-detailing-levels";
+import type { CarDetailingLevelsSettings } from "@/lib/car-detailing-levels";
+import {
   RESIDENTIAL_CLEANING_OPTIONS_KEY,
   defaultResidentialCleaningOptionsSettings,
   parseResidentialCleaningOptionsSettings,
@@ -244,6 +250,32 @@ export async function getPublicServiceHowItWorks(): Promise<ServiceHowItWorksSet
       message: parseError instanceof Error ? parseError.message : "Invalid settings",
     });
     return defaultServiceHowItWorksSettings;
+  }
+}
+
+export async function getPublicCarDetailingLevels(): Promise<CarDetailingLevelsSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", CAR_DETAILING_LEVELS_KEY)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the Car Detailing levels section.", {
+      cause: error,
+    });
+  }
+  if (!data) return defaultCarDetailingLevelsSettings;
+
+  try {
+    return parseCarDetailingLevelsSettings(data.value);
+  } catch (parseError) {
+    // Never take the public page down because of bad stored content.
+    console.error("Stored Car Detailing levels settings are invalid.", {
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return defaultCarDetailingLevelsSettings;
   }
 }
 
