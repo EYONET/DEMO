@@ -6,6 +6,7 @@ import InquiryForm from "@/components/inquiry-form";
 import ServiceCarousel from "@/components/service-carousel";
 import ServiceCard from "@/components/service-card";
 import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
+import ServiceAreaSection from "@/components/service-area-section";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
 import { getPublishedFaqTree } from "@/lib/faq";
@@ -22,16 +23,13 @@ import {
 import { DEFAULT_HOMEPAGE_HERO_IMAGE_URL } from "@/lib/homepage-hero";
 import { CUSTOMER_FEEDBACK_HREF } from "@/lib/customer-feedback";
 import { HOME_CLEANING_OPTIONS_HREF } from "@/lib/home-cleaning-options";
-import { buildServiceAreaLabels } from "@/lib/home-service-area";
 import {
-  getActiveServiceAreas,
   getPublicContactDetails,
   getPublicCustomerFeedback,
   getPublicHomeAbout,
   getPublicHomeCleaningOptions,
   getPublicHomeCopy,
   getPublicHomeHero,
-  getPublicHomeServiceArea,
 } from "@/lib/site-content";
 
 function toTelHref(phone: string): string {
@@ -48,23 +46,20 @@ function splitHeadline(headline: string) {
 }
 
 export default async function Home() {
-  const [services, faqNodes, homeCopy, homeHero, homeAbout, activeServiceAreas, contact, cleaningOptions, serviceAreaCopy, customerFeedback] = await Promise.all([
+  const [services, faqNodes, homeCopy, homeHero, homeAbout, contact, cleaningOptions, customerFeedback] = await Promise.all([
     getPublishedServices(),
     getPublishedFaqTree(),
     getPublicHomeCopy(),
     getPublicHomeHero(),
     getPublicHomeAbout(),
-    getActiveServiceAreas(),
     getPublicContactDetails(),
     getPublicHomeCleaningOptions(),
-    getPublicHomeServiceArea(),
     getPublicCustomerFeedback(),
   ]);
   const [galleryImages, beforeAfterPairs] = await Promise.all([
     homeCopy.galleryEnabled ? getHomepageGalleryImages() : Promise.resolve([]),
     homeCopy.beforeAfterEnabled ? getHomepageBeforeAfterPairs() : Promise.resolve([]),
   ]);
-  const serviceAreaLabels = buildServiceAreaLabels(serviceAreaCopy.primaryArea, activeServiceAreas);
   const { lead: headlineLead, emphasis: headlineEmphasis } = splitHeadline(homeCopy.headline);
   const aboutHeadline = splitHeadline(homeAbout.headline);
   const aboutParagraphs = splitAboutParagraphs(homeAbout.body);
@@ -399,21 +394,11 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="crown-section crown-coverage-section" id="service-area">
-          <div className="crown-container crown-coverage-grid">
-            <div>
-              <p className="crown-eyebrow">{String(processSectionNumber + 1).padStart(2, "0")} / {serviceAreaCopy.eyebrow}</p>
-              <h2>{serviceAreaCopy.headingLead}<br /><span>{serviceAreaCopy.headingAccent}</span></h2>
-              <p>{serviceAreaCopy.body}</p>
-            </div>
-            <div className="crown-city-list" aria-label="Service areas listed by Crown">
-              {serviceAreaLabels.map((label) => (
-                <span key={label}>{label}</span>
-              ))}
-              {serviceAreaCopy.zipNote && <p>{serviceAreaCopy.zipNote}</p>}
-            </div>
-          </div>
-        </section>
+        <ServiceAreaSection
+          source="home"
+          eyebrowPrefix={`${String(processSectionNumber + 1).padStart(2, "0")} / `}
+          buttonHref="#quote"
+        />
 
         <section className="crown-section crown-quote-section" id="quote">
           <div className="crown-container crown-quote-grid">
