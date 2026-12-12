@@ -8,6 +8,12 @@ import {
   serviceCategoryOptions,
 } from "@/lib/service-categories";
 import {
+  restoreAboutPageMainImage,
+  restoreAboutPageSecondImage,
+  saveAboutPageMainCopy,
+  saveAboutPageMainImage,
+  saveAboutPageSecondCopy,
+  saveAboutPageSecondImage,
   deleteService,
   deleteFaqOption,
   deleteHomepageBeforeAfterPair,
@@ -39,6 +45,7 @@ import {
 } from "@/app/admin/content/actions";
 import { ToastResult } from "@/app/admin/cms-feedback";
 import type { HomepageAboutSettings } from "@/lib/homepage-about";
+import type { AboutPageSection, AboutPageSectionKey } from "@/lib/about-page";
 import type { HomepageHeroSettings } from "@/lib/homepage-hero";
 import {
   defaultCustomerFeedbackSettings,
@@ -1863,5 +1870,69 @@ export function NewFaqNodeForm() {
       <Result state={state} />
       <button className="button button-small button-outline" disabled={pending}>{pending ? "Adding…" : "Add draft question"}</button>
     </form>
+  );
+}
+
+const aboutPageCopyActions = {
+  main: saveAboutPageMainCopy,
+  second: saveAboutPageSecondCopy,
+} as const;
+
+function AboutPageCopyEditor({
+  section,
+  values,
+}: {
+  section: AboutPageSectionKey;
+  values: AboutPageSection;
+}) {
+  const [state, action, pending] = useActionState(aboutPageCopyActions[section], emptyState);
+  return (
+    <form className="cms-form" action={action}>
+      <p className="cms-help">
+        Plain text for this block of the About page. Separate paragraphs with a
+        blank line. The highlighted heading line is optional. Do not add
+        unapproved claims, prices, or HTML.
+      </p>
+      <label>Small heading<input name="eyebrow" required maxLength={120} defaultValue={values.eyebrow} /></label>
+      <label>Heading (first line)<input name="heading_lead" required maxLength={120} defaultValue={values.headingLead} /></label>
+      <label>Heading (highlighted line, optional)<input name="heading_accent" maxLength={120} defaultValue={values.headingAccent} /></label>
+      <label>Text<textarea name="body" required rows={10} maxLength={4000} defaultValue={values.body} /></label>
+      <Result state={state} />
+      <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save text"}</button>
+    </form>
+  );
+}
+
+export function AboutPageCopyForm(props: {
+  section: AboutPageSectionKey;
+  values: AboutPageSection;
+}) {
+  return <AboutPageCopyEditor {...props} />;
+}
+
+export function AboutPageImageForm({
+  section,
+  values,
+  imageUrl,
+}: {
+  section: AboutPageSectionKey;
+  values: AboutPageSection;
+  imageUrl: string;
+}) {
+  return (
+    <HomepageSingleImageForm
+      imagePath={values.imagePath}
+      imageAlt={values.imageAlt}
+      isProjectPhoto={values.isProjectPhoto}
+      imageUrl={imageUrl}
+      saveAction={section === "main" ? saveAboutPageMainImage : saveAboutPageSecondImage}
+      restoreAction={
+        section === "main" ? restoreAboutPageMainImage : restoreAboutPageSecondImage
+      }
+      fileLabel={section === "main" ? "Main block image" : "Second block image"}
+      submitLabel="Upload image"
+      restoreLabel="Restore illustrative stock image"
+      restoreConfirm="Restore the illustrative stock image and remove the current CMS image?"
+    />
   );
 }

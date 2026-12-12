@@ -34,6 +34,12 @@ import {
 } from "@/lib/light-deep-page";
 import type { LightDeepPageSettings } from "@/lib/light-deep-page";
 import {
+  ABOUT_PAGE_KEY,
+  defaultAboutPageSettings,
+  parseAboutPageSettings,
+} from "@/lib/about-page";
+import type { AboutPageSettings } from "@/lib/about-page";
+import {
   SERVICE_HOW_IT_WORKS_KEY,
   defaultServiceHowItWorksSettings,
   parseServiceHowItWorksSettings,
@@ -528,4 +534,28 @@ export async function getPublicHomeCopy(): Promise<PublicHomeCopy> {
     galleryEnabled: galleryEnabled && (galleryResult.count ?? 0) > 0,
     beforeAfterEnabled: beforeAfterEnabled && (beforeAfterResult.count ?? 0) > 0,
   };
+}
+
+export async function getPublicAboutPage(): Promise<AboutPageSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", ABOUT_PAGE_KEY)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the About page.", { cause: error });
+  }
+  if (!data) return defaultAboutPageSettings;
+
+  try {
+    return parseAboutPageSettings(data.value);
+  } catch (parseError) {
+    // Never take the public page down because of bad stored content.
+    console.error("Stored About page settings are invalid.", {
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return defaultAboutPageSettings;
+  }
 }

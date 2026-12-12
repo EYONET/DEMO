@@ -10,22 +10,30 @@ function toTelHref(phone: string): string {
  * design as the homepage strip and shows the details saved under
  * Site content → Contact information.
  */
-export default async function ServiceContactStrip() {
+export default async function ServiceContactStrip({
+  id = "service-contact",
+  estimateHref = "#estimate",
+}: {
+  /** Section id. Use a different one when the strip appears twice on a page. */
+  id?: string;
+  /** Where "send an estimate request" points. */
+  estimateHref?: string;
+} = {}) {
   const contact = await getPublicContactDetails();
 
   return (
     <section
       className="crown-contact-strip-section"
-      id="service-contact"
-      aria-labelledby="service-contact-heading"
+      id={id}
+      aria-labelledby={`${id}-heading`}
     >
       <div className="crown-container crown-contact-strip-layout">
         <div className="crown-contact-strip-copy">
           <p className="crown-eyebrow">Direct contact</p>
-          <h2 id="service-contact-heading">Reach the team <span>directly.</span></h2>
+          <h2 id={`${id}-heading`}>Reach the team <span>directly.</span></h2>
           <p>
             Prefer to call or email? Reach out during business hours or{" "}
-            <Link href="#estimate">send an estimate request</Link>.
+            <Link href={estimateHref}>send an estimate request</Link>.
           </p>
         </div>
         {contact.phone || contact.alternatePhone || contact.email || contact.businessHours ? (

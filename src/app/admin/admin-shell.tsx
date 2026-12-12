@@ -28,6 +28,11 @@ const contentSectionGroups = [
     ],
   },
   {
+    id: "about-page",
+    title: "About page",
+    sections: [{ href: "/admin/content#about-page", label: "About page (/about)" }],
+  },
+  {
     id: "service-pages",
     title: "Service pages",
     sections: [

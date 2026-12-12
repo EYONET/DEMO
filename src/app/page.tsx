@@ -22,6 +22,7 @@ import {
   splitAboutParagraphs,
 } from "@/lib/homepage-about";
 import { DEFAULT_HOMEPAGE_HERO_IMAGE_URL } from "@/lib/homepage-hero";
+import { ABOUT_PAGE_HREF } from "@/lib/about-page";
 import { CUSTOMER_FEEDBACK_HREF } from "@/lib/customer-feedback";
 import { HOME_CLEANING_OPTIONS_HREF } from "@/lib/home-cleaning-options";
 import {
@@ -218,8 +219,8 @@ export default async function Home() {
               {aboutParagraphs.map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
               ))}
-              <Link className="crown-text-link" href="/#quote">
-                Request an estimate <span aria-hidden="true">↗</span>
+              <Link className="crown-text-link" href={ABOUT_PAGE_HREF}>
+                Learn more about us <span aria-hidden="true">↗</span>
               </Link>
             </div>
           </div>

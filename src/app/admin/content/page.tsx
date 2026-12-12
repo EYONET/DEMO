@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AdminShell from "@/app/admin/admin-shell";
 import {
+  AboutPageCopyForm,
+  AboutPageImageForm,
   CarDetailingLevelsForm,
   ContactSettingsForm,
   CustomerFeedbackForm,
@@ -24,6 +26,7 @@ import {
   ServicePageAreaForm,
 } from "@/app/admin/content/cms-forms";
 import {
+  getPublicAboutPage,
   getPublicCarDetailingLevels,
   getPublicContactDetails,
   getPublicCustomerFeedback,
@@ -89,6 +92,7 @@ export default async function ContentManagementPage({
     residentialCleaningOptions,
     carDetailingLevels,
     servicePageArea,
+    aboutPage,
   ] = await Promise.all([
     supabase
       .from("services")
@@ -113,6 +117,7 @@ export default async function ContentManagementPage({
     getPublicResidentialCleaningOptions(),
     getPublicCarDetailingLevels(),
     getPublicServicePageArea(),
+    getPublicAboutPage(),
   ]);
 
   if (serviceError) throw new Error("Unable to load editable services.", { cause: serviceError });
@@ -207,6 +212,47 @@ export default async function ContentManagementPage({
             <article className="cms-card">
               <div className="cms-card-heading"><h3>Service area section</h3></div>
               <HomeServiceAreaForm settings={homeServiceArea} />
+            </article>
+          </div>
+        </section>
+
+        <section className="cms-section" id="about-page">
+          <div className="cms-section-heading">
+            <div><span className="eyebrow">About page</span><h2>About page (/about)</h2></div>
+            <p>The two story blocks of the About page: the main block (image on the left) and the second block (text on the left, image on the right). The contact strips and Service area on that page come from Contact details and the Homepage Service area section.</p>
+          </div>
+          <div className="cms-grid">
+            <article className="cms-card">
+              <div className="cms-card-heading"><h3>Main block: image</h3></div>
+              <AboutPageImageForm
+                section="main"
+                values={aboutPage.main}
+                imageUrl={
+                  aboutPage.main.imagePath
+                    ? getHomepageImageUrl(aboutPage.main.imagePath)
+                    : DEFAULT_HOMEPAGE_ABOUT_IMAGE_URL
+                }
+              />
+            </article>
+            <article className="cms-card cms-narrow">
+              <div className="cms-card-heading"><h3>Main block: text</h3></div>
+              <AboutPageCopyForm section="main" values={aboutPage.main} />
+            </article>
+            <article className="cms-card">
+              <div className="cms-card-heading"><h3>Second block: image</h3></div>
+              <AboutPageImageForm
+                section="second"
+                values={aboutPage.second}
+                imageUrl={
+                  aboutPage.second.imagePath
+                    ? getHomepageImageUrl(aboutPage.second.imagePath)
+                    : DEFAULT_HOMEPAGE_HERO_IMAGE_URL
+                }
+              />
+            </article>
+            <article className="cms-card cms-narrow">
+              <div className="cms-card-heading"><h3>Second block: text</h3></div>
+              <AboutPageCopyForm section="second" values={aboutPage.second} />
             </article>
           </div>
         </section>

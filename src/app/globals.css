@@ -1586,3 +1586,29 @@ a.chat-option { display: inline-block; text-decoration: none; }
 .admin-subnav-title:hover,
 .admin-subnav-title:focus-visible { opacity: 1; }
 .admin-subnav-chevron { font-size: 0.8rem; }
+
+
+/* /about page. Replaces the earlier about-page.css snippet in globals.css. */
+
+/* The second block puts the text on the left and the image on the right.
+   On phones (single column) the image still comes first. */
+@media (min-width: 761px) {
+  .crown-story-grid-reverse .crown-story-image { order: 2; }
+}
+
+/* Modern framed images: rounded corners, a soft shadow and a thin gold line
+   set just outside the picture. */
+.crown-story-image-framed {
+  border-radius: 22px;
+  box-shadow: 0 24px 50px -28px rgba(11, 26, 48, 0.45);
+  outline: 2px solid #bfa15f;
+  outline-offset: 12px;
+}
+.crown-story-image-framed .crown-image-label {
+  right: 16px;
+  bottom: 16px;
+  border-radius: 8px;
+}
+@media (max-width: 760px) {
+  .crown-story-image-framed { border-radius: 16px; outline-offset: 8px; }
+}
