@@ -39,7 +39,7 @@ export default function MoveInMoveOutCleaningPage({
           <div className="crown-move-hero-copy">
             <p className="crown-eyebrow">A fresh start for your next chapter</p>
             <h1>
-              Move-In2 / Move-Out
+              Move-In / Move-Out
               <span>Cleaning Services</span>
               <small>Denver &amp; Metro Area</small>
             </h1>

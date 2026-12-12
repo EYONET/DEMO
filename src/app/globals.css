@@ -1558,3 +1558,31 @@ a.chat-option { display: inline-block; text-decoration: none; }
   .crown-process-grid.crown-process-grid-3 article .crown-process-arrow { top: auto; right: 50%; bottom: -22px; transform: translateX(50%) rotate(90deg); }
   .crown-process-grid.crown-process-grid-3 article:hover .crown-process-arrow, .crown-process-grid.crown-process-grid-3 article:focus-visible .crown-process-arrow { transform: translate(50%, 4px) rotate(90deg); }
 }
+/* Collapsible group headings in the admin "Site content" side panel.
+   Replaces the earlier admin-subnav-groups.css rules. */
+.admin-subnav-group { display: grid; gap: 2px; margin-top: 10px; }
+.admin-subnav-group:first-child { margin-top: 4px; }
+.admin-subnav-links { display: grid; gap: 2px; }
+.admin-subnav-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 2px;
+  padding: 6px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0.75;
+}
+.admin-subnav-title:hover,
+.admin-subnav-title:focus-visible { opacity: 1; }
+.admin-subnav-chevron { font-size: 0.8rem; }

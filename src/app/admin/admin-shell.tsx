@@ -9,21 +9,44 @@ import type { StaffRole } from "@/lib/staff-auth";
 import { CmsToastProvider, ToastOnMount, type ToastTone } from "./cms-feedback";
 import { signOutStaff } from "./actions";
 
-const contentSections = [
-  { href: "/admin/content#services", label: "Services", marker: "01" },
-  { href: "/admin/content#homepage", label: "Homepage", marker: "02" },
-  { href: "/admin/content#standard-deep-page", label: "Standard & Deep page", marker: "03" },
-  { href: "/admin/content#service-how-it-works", label: "How it works", marker: "04" },
-  { href: "/admin/content#satisfaction-guarantee", label: "Satisfaction guarantee", marker: "05" },
-  { href: "/admin/content#residential-cleaning-options", label: "Residential: Standard & Deep", marker: "06" },
-  { href: "/admin/content#car-detailing-levels", label: "Car Detailing: levels", marker: "07" },
-  { href: "/admin/content#service-page-area", label: "Service pages: Service area", marker: "08" },
-  { href: "/admin/content#contact", label: "Contact details", marker: "09" },
-  { href: "/admin/content#customer-feedback", label: "Customer feedback", marker: "10" },
-  { href: "/admin/content#homepage-gallery", label: "Project gallery", marker: "11" },
-  { href: "/admin/content#homepage-before-after", label: "Before & after", marker: "12" },
-  { href: "/admin/content#service-areas", label: "Service areas", marker: "13" },
-  { href: "/admin/content#faq", label: "FAQ decision tree", marker: "14" },
+/**
+ * Site content sections in the side panel. Each group can be collapsed:
+ * Homepage = used only on the homepage, Service pages = used only on the
+ * service pages, Shared = used on both.
+ */
+const contentSectionGroups = [
+  {
+    id: "homepage",
+    title: "Homepage",
+    sections: [
+      { href: "/admin/content#services", label: "Services" },
+      { href: "/admin/content#homepage", label: "Homepage" },
+      { href: "/admin/content#customer-feedback", label: "Customer feedback" },
+      { href: "/admin/content#homepage-gallery", label: "Project gallery" },
+      { href: "/admin/content#homepage-before-after", label: "Before & after" },
+      { href: "/admin/content#standard-deep-page", label: "Standard & Deep page" },
+    ],
+  },
+  {
+    id: "service-pages",
+    title: "Service pages",
+    sections: [
+      { href: "/admin/content#service-page-area", label: "Service area text" },
+      { href: "/admin/content#residential-cleaning-options", label: "Residential: Standard & Deep" },
+      { href: "/admin/content#car-detailing-levels", label: "Car Detailing: levels" },
+    ],
+  },
+  {
+    id: "shared",
+    title: "Shared (homepage + service pages)",
+    sections: [
+      { href: "/admin/content#service-how-it-works", label: "How it works" },
+      { href: "/admin/content#satisfaction-guarantee", label: "Satisfaction guarantee" },
+      { href: "/admin/content#contact", label: "Contact details" },
+      { href: "/admin/content#service-areas", label: "Service areas" },
+      { href: "/admin/content#faq", label: "FAQ decision tree" },
+    ],
+  },
 ] as const;
 
 export default function AdminShell({
@@ -39,6 +62,7 @@ export default function AdminShell({
 }) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState<string[]>([]);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const sidebarRef = useRef<HTMLElement>(null);
   const wasDrawerOpen = useRef(false);
@@ -81,6 +105,12 @@ export default function AdminShell({
     window.addEventListener("keydown", handleDrawerKeys);
     return () => window.removeEventListener("keydown", handleDrawerKeys);
   }, [drawerOpen]);
+
+  function toggleGroup(id: string) {
+    setOpenGroups((previous) =>
+      previous.includes(id) ? previous.filter((item) => item !== id) : [...previous, id],
+    );
+  }
 
   function closeDrawer() {
     setDrawerOpen(false);
@@ -138,15 +168,43 @@ export default function AdminShell({
                 </Link>
                 {isContentPage && (
                   <nav className="admin-subnav" aria-label="Site content sections">
-                    {contentSections.map((section) => (
-                      <Link
-                        key={section.href}
-                        href={section.href}
-                        onClick={closeDrawer}
-                      >
-                        <span>{section.marker}</span>{section.label}
-                      </Link>
-                    ))}
+                    {contentSectionGroups.map((group) => {
+                      const isOpen = openGroups.includes(group.id);
+                      return (
+                        <div
+                          key={group.id}
+                          className="admin-subnav-group"
+                          role="group"
+                          aria-label={group.title}
+                        >
+                          <button
+                            className="admin-subnav-title"
+                            type="button"
+                            aria-expanded={isOpen}
+                            aria-controls={`admin-subnav-${group.id}`}
+                            onClick={() => toggleGroup(group.id)}
+                          >
+                            <span>{group.title}</span>
+                            <span className="admin-subnav-chevron" aria-hidden="true">
+                              {isOpen ? "▾" : "▸"}
+                            </span>
+                          </button>
+                          {isOpen && (
+                            <div className="admin-subnav-links" id={`admin-subnav-${group.id}`}>
+                              {group.sections.map((section) => (
+                                <Link
+                                  key={section.href}
+                                  href={section.href}
+                                  onClick={closeDrawer}
+                                >
+                                  {section.label}
+                                </Link>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </nav>
                 )}
               </>

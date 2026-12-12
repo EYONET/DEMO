@@ -21,21 +21,17 @@ export default function MobileNavigation({
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [solutionsOpen, setSolutionsOpen] = useState(false);
-  const [servicesOpen, setServicesOpen] = useState(false);
   const solutionsTimer = useRef<number | undefined>(undefined);
-  const servicesTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     return () => {
       window.clearTimeout(solutionsTimer.current);
-      window.clearTimeout(servicesTimer.current);
     };
   }, []);
 
   function closeMenu() {
     setIsOpen(false);
     setSolutionsOpen(false);
-    setServicesOpen(false);
   }
 
   // On a service page, "How It Works" scrolls to that page's own section.
@@ -65,13 +61,11 @@ export default function MobileNavigation({
   function hoverClose(
     timer: { current: number | undefined },
     setOpen: (open: boolean) => void,
-    alsoClose?: () => void,
   ) {
     if (!canHover()) return;
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
       setOpen(false);
-      alsoClose?.();
     }, HOVER_CLOSE_DELAY_MS);
   }
 
@@ -88,7 +82,6 @@ export default function MobileNavigation({
 
   function closeOnEscape(event: KeyboardEvent<HTMLElement>) {
     if (event.key !== "Escape") return;
-    setServicesOpen(false);
     setSolutionsOpen(false);
     event.currentTarget.querySelector<HTMLElement>("summary")?.focus();
   }
@@ -97,7 +90,6 @@ export default function MobileNavigation({
     if (!canHover()) return;
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
       setSolutionsOpen(false);
-      setServicesOpen(false);
     }
   }
 
@@ -123,32 +115,19 @@ export default function MobileNavigation({
           className="nav-dropdown"
           open={solutionsOpen}
           onMouseEnter={() => hoverOpen(solutionsTimer, setSolutionsOpen)}
-          onMouseLeave={() =>
-            hoverClose(solutionsTimer, setSolutionsOpen, () => setServicesOpen(false))
-          }
+          onMouseLeave={() => hoverClose(solutionsTimer, setSolutionsOpen)}
           onKeyDown={closeOnEscape}
           onBlur={closeWhenFocusLeaves}
         >
           <summary onClick={(event) => summaryClick(event, setSolutionsOpen)}>Solutions</summary>
           <div className="nav-dropdown-menu">
-            <details
-              className="nav-subdropdown"
-              open={servicesOpen}
-              onMouseEnter={() => hoverOpen(servicesTimer, setServicesOpen)}
-              onMouseLeave={() => hoverClose(servicesTimer, setServicesOpen)}
-            >
-              <summary onClick={(event) => summaryClick(event, setServicesOpen)}>All Services</summary>
-              <div className="nav-submenu">
-                <Link href="/services/commercial-cleaning" onClick={closeMenu}>Commercial Cleaning</Link>
-                <Link href="/services/carpet-cleaning" onClick={closeMenu}>Carpet Cleaning</Link>
-                <Link href="/services/upholstery-cleaning" onClick={closeMenu}>Upholstery Cleaning</Link>
-                <Link href="/services/move-in-move-out-cleaning" onClick={closeMenu}>Move-in / Move-out Cleaning</Link>
-                <Link href="/services/residential-deep-cleaning" onClick={closeMenu}>Residential Deep Cleaning</Link>
-                <Link href="/services/post-construction-cleaning" onClick={closeMenu}>Post-Construction Cleaning</Link>
-                <Link href="/services/car-detailing" onClick={closeMenu}>Car Detailing</Link>
-              </div>
-            </details>
-            <Link href="/light-and-deep-cleaning" onClick={closeMenu}>Standard &amp; Deep Cleaning</Link>
+            <Link href="/services/commercial-cleaning" onClick={closeMenu}>Commercial Cleaning</Link>
+            <Link href="/services/carpet-cleaning" onClick={closeMenu}>Carpet Cleaning</Link>
+            <Link href="/services/upholstery-cleaning" onClick={closeMenu}>Upholstery Cleaning</Link>
+            <Link href="/services/move-in-move-out-cleaning" onClick={closeMenu}>Move-in / Move-out Cleaning</Link>
+            <Link href="/services/residential-deep-cleaning" onClick={closeMenu}>Residential Deep Cleaning</Link>
+            <Link href="/services/post-construction-cleaning" onClick={closeMenu}>Post-Construction Cleaning</Link>
+            <Link href="/services/car-detailing" onClick={closeMenu}>Car Detailing</Link>
           </div>
         </details>
         {showBeforeAfter && <Link href="/#before-after" onClick={closeMenu}>Before &amp; after</Link>}
