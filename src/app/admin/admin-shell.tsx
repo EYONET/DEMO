@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -144,7 +145,9 @@ export default function AdminShell({
           aria-label="Staff workspace navigation"
         >
           <Link className="admin-sidebar-brand" href="/admin" onClick={closeDrawer}>
-            <span className="admin-brand-mark" aria-hidden="true">C</span>
+            <span className="admin-brand-mark admin-brand-mark-logo" aria-hidden="true">
+              <Image src="/logo.png" alt="" width={78} height={78} sizes="39px" />
+            </span>
             <span>
               <strong>Crown Cleaning</strong>
               <small>STAFF WORKSPACE</small>

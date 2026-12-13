@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandMark from "@/components/brand-mark";
 import ContactStrip from "@/components/contact-strip";
 import PageAwareLink from "@/components/page-aware-link";
 import { getPublicContactDetails, getPublicHomeCopy } from "@/lib/site-content";
@@ -14,7 +15,7 @@ export default async function SiteFooter() {
       <div className="crown-container crown-footer-grid">
         <div className="crown-footer-brand">
           <Link className="brand crown-brand" href="/">
-            <span className="brand-mark" aria-hidden="true">♛</span>
+            <BrandMark />
             <span>Crown <span className="brand-light">Cleaning Solutions</span></span>
           </Link>
           <p>
