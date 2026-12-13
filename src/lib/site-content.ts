@@ -34,6 +34,12 @@ import {
 } from "@/lib/light-deep-page";
 import type { LightDeepPageSettings } from "@/lib/light-deep-page";
 import {
+  COMMERCIAL_PAGE_KEY,
+  defaultCommercialPageSettings,
+  parseCommercialPageSettings,
+} from "@/lib/commercial-page";
+import type { CommercialPageSettings } from "@/lib/commercial-page";
+import {
   MOVE_IN_MOVE_OUT_PAGE_KEY,
   defaultMoveInMoveOutPageSettings,
   parseMoveInMoveOutPageSettings,
@@ -654,5 +660,29 @@ export async function getPublicMoveInMoveOutPage(): Promise<MoveInMoveOutPageSet
       message: parseError instanceof Error ? parseError.message : "Invalid settings",
     });
     return defaultMoveInMoveOutPageSettings;
+  }
+}
+
+export async function getPublicCommercialPage(): Promise<CommercialPageSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", COMMERCIAL_PAGE_KEY)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the Commercial page text.", { cause: error });
+  }
+  if (!data) return defaultCommercialPageSettings;
+
+  try {
+    return parseCommercialPageSettings(data.value);
+  } catch (parseError) {
+    // Never take the public page down because of bad stored content.
+    console.error("Stored Commercial page settings are invalid.", {
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return defaultCommercialPageSettings;
   }
 }

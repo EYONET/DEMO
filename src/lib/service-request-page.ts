@@ -25,6 +25,7 @@ export function serviceRequestPageKey(slug: ServiceRequestPageSlug): string {
 export const SERVICE_HERO_IMAGE_OPTIONS = [
   ...SERVICE_REQUEST_PAGE_OPTIONS,
   { slug: "move-in-move-out-cleaning", label: "Move-In / Move-Out Cleaning" },
+  { slug: "commercial-cleaning", label: "Commercial Cleaning" },
 ] as const;
 
 export type ServiceHeroImageSlug =
@@ -68,6 +69,11 @@ export const defaultServiceRequestImageSettings: Record<
   "move-in-move-out-cleaning": {
     imagePath: null,
     imageAlt: "Illustrative stock image of a home interior; not Crown project work",
+    isProjectPhoto: false,
+  },
+  "commercial-cleaning": {
+    imagePath: null,
+    imageAlt: "Illustrative stock image of a commercial interior; not Crown project work",
     isProjectPhoto: false,
   },
 };

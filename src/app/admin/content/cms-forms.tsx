@@ -8,6 +8,7 @@ import {
   serviceCategoryOptions,
 } from "@/lib/service-categories";
 import {
+  saveCommercialPage,
   saveMoveInMoveOutPage,
   restoreServiceRequestImage,
   saveServiceRequestImage,
@@ -50,6 +51,7 @@ import {
 import { ToastResult } from "@/app/admin/cms-feedback";
 import type { HomepageAboutSettings } from "@/lib/homepage-about";
 import type { AboutPageSection, AboutPageSectionKey } from "@/lib/about-page";
+import type { CommercialPageSettings } from "@/lib/commercial-page";
 import type { MoveInMoveOutPageSettings } from "@/lib/move-in-move-out-page";
 import type {
   ServiceHeroImageSlug,
@@ -2073,6 +2075,50 @@ export function MoveInMoveOutPageForm({ values }: { values: MoveInMoveOutPageSet
       <label>Heading (highlighted line, optional)<input name="about_heading_accent" maxLength={80} defaultValue={about.headingAccent} /></label>
       <label>Text (blank line = new paragraph)<textarea name="about_body" required rows={8} maxLength={2000} defaultValue={about.body} /></label>
       <label>Button label<input name="about_button_label" required maxLength={40} defaultValue={about.buttonLabel} /></label>
+      <Result state={state} />
+      <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save page text"}</button>
+    </form>
+  );
+}
+
+export function CommercialPageForm({ values }: { values: CommercialPageSettings }) {
+  const [state, action, pending] = useActionState(saveCommercialPage, emptyState);
+  const { hero, facilities, scope } = values;
+  return (
+    <form className="cms-form" action={action}>
+      <p className="cms-help">
+        Plain text only. Do not add unapproved claims, prices, or HTML. The
+        sections shared by every service page (guarantee, How it works, Service
+        area, contact strip) are edited in their own cards. The estimate form
+        is fixed.
+      </p>
+      <p className="cms-help"><strong>Top of the page</strong></p>
+      <label>Small heading<input name="hero_eyebrow" required maxLength={80} defaultValue={hero.eyebrow} /></label>
+      <label>Heading (first line)<input name="hero_heading_lead" required maxLength={80} defaultValue={hero.headingLead} /></label>
+      <label>Heading (highlighted line, optional)<input name="hero_heading_accent" maxLength={80} defaultValue={hero.headingAccent} /></label>
+      <label>Line under the heading (optional)<input name="hero_heading_small" maxLength={80} defaultValue={hero.headingSmall} /></label>
+      <label>Introduction<textarea name="hero_intro" required rows={4} maxLength={500} defaultValue={hero.intro} /></label>
+      <label>Button label<input name="hero_button_label" required maxLength={40} defaultValue={hero.buttonLabel} /></label>
+
+      <p className="cms-help"><strong>Facility types section</strong></p>
+      <label>Small heading<input name="facilities_eyebrow" required maxLength={80} defaultValue={facilities.eyebrow} /></label>
+      <label>Heading (first line)<input name="facilities_heading_lead" required maxLength={80} defaultValue={facilities.headingLead} /></label>
+      <label>Heading (highlighted line, optional)<input name="facilities_heading_accent" maxLength={80} defaultValue={facilities.headingAccent} /></label>
+      <label>Introduction<textarea name="facilities_intro" required rows={3} maxLength={500} defaultValue={facilities.intro} /></label>
+      <label>Facility types (one per line, 1 to 12)<textarea name="facilities_items" required rows={7} defaultValue={facilities.items.join("\n")} /></label>
+
+      <p className="cms-help"><strong>Cleaning checklist section (4 cards)</strong></p>
+      <label>Small heading<input name="scope_eyebrow" required maxLength={80} defaultValue={scope.eyebrow} /></label>
+      <label>Heading (first line)<input name="scope_heading_lead" required maxLength={80} defaultValue={scope.headingLead} /></label>
+      <label>Heading (highlighted line, optional)<input name="scope_heading_accent" maxLength={80} defaultValue={scope.headingAccent} /></label>
+      <label>Introduction<textarea name="scope_intro" required rows={3} maxLength={500} defaultValue={scope.intro} /></label>
+      {scope.cards.map((card, index) => (
+        <fieldset className="cms-fieldset" key={index}>
+          <legend>Card {index + 1}</legend>
+          <label>Title<input name={`area_${index + 1}_title`} required maxLength={100} defaultValue={card.title} /></label>
+          <label>Checklist (one line per task, 1 to 10)<textarea name={`area_${index + 1}_tasks`} required rows={6} defaultValue={card.tasks.join("\n")} /></label>
+        </fieldset>
+      ))}
       <Result state={state} />
       <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save page text"}</button>
     </form>

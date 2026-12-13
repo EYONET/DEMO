@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AdminShell from "@/app/admin/admin-shell";
 import {
+  CommercialPageForm,
   MoveInMoveOutPageForm,
   ServiceRequestImageForm,
   ServiceRequestPageForm,
@@ -29,6 +30,7 @@ import {
   ServicePageAreaForm,
 } from "@/app/admin/content/cms-forms";
 import {
+  getPublicCommercialPage,
   getPublicMoveInMoveOutPage,
   getPublicServiceRequestImage,
   getPublicServiceRequestPage,
@@ -105,6 +107,8 @@ export default async function ContentManagementPage({
     serviceRequestImages,
     moveInMoveOutPage,
     moveImage,
+    commercialPage,
+    commercialImage,
   ] = await Promise.all([
     supabase
       .from("services")
@@ -138,6 +142,8 @@ export default async function ContentManagementPage({
     ),
     getPublicMoveInMoveOutPage(),
     getPublicServiceRequestImage("move-in-move-out-cleaning"),
+    getPublicCommercialPage(),
+    getPublicServiceRequestImage("commercial-cleaning"),
   ]);
 
   if (serviceError) throw new Error("Unable to load editable services.", { cause: serviceError });
@@ -365,6 +371,31 @@ export default async function ContentManagementPage({
                 }
               />
               <MoveInMoveOutPageForm values={moveInMoveOutPage} />
+            </article>
+          </div>
+        </section>
+
+        <section className="cms-section" id="commercial-page">
+          <div className="cms-section-heading">
+            <div><span className="eyebrow">Service pages</span><h2>Commercial Cleaning page</h2></div>
+            <p>The background image and all the text on the Commercial Cleaning page, including the facility types and the four-card cleaning checklist. The estimate form and the shared sections below are managed elsewhere.</p>
+          </div>
+          <div className="cms-grid">
+            <article className="cms-card cms-narrow">
+              <div className="cms-card-heading"><h3>Commercial Cleaning</h3></div>
+              <ServiceRequestImageForm
+                slug="commercial-cleaning"
+                values={commercialImage}
+                imageUrl={
+                  commercialImage.imagePath
+                    ? getHomepageImageUrl(commercialImage.imagePath)
+                    : getStockServiceImageUrl(
+                        services.find((service) => service.slug === "commercial-cleaning")?.category ?? services[0].category,
+                        900,
+                      )
+                }
+              />
+              <CommercialPageForm values={commercialPage} />
             </article>
           </div>
         </section>

@@ -5,78 +5,38 @@ import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import ServiceContactStrip from "@/components/service-contact-strip";
 import ServiceAreaSection from "@/components/service-area-section";
+import { getHomepageImageUrl } from "@/lib/homepage-media";
+import {
+  getPublicCommercialPage,
+  getPublicServiceRequestImage,
+} from "@/lib/site-content";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
 
-const facilityTypes = [
-  "Office buildings",
-  "Apartments and condominiums",
-  "Hotels",
-  "Restaurants",
-  "Country clubs",
-  "Fitness centers",
-];
-
-const cleaningAreas = [
-  {
-    number: "01",
-    title: "Restrooms",
-    tasks: [
-      "Empty waste bins and replace liners.",
-      "Clean and sanitize sinks, toilets, urinals, counters, partitions, and grab bars.",
-      "Clean mirrors, dispensers, floors, and tiled surfaces.",
-      "Refill soap and paper dispensers when supplies are available.",
-      "Dust vents and ledges, and spot-clean doors and frames.",
-    ],
-  },
-  {
-    number: "02",
-    title: "Kitchens and break rooms",
-    tasks: [
-      "Empty waste bins and replace liners.",
-      "Clean tables, counters, backsplashes, and sinks.",
-      "Clean coffee equipment and sanitize shared touchpoints.",
-      "Sweep and mop floors; dust vents, grilles, and ledges.",
-      "Clean microwave interiors and exteriors, and wipe refrigerator surfaces and interiors.",
-    ],
-  },
-  {
-    number: "03",
-    title: "Offices and shared interiors",
-    tasks: [
-      "Remove waste and dust from furniture, desks, counters, phones, and exposed equipment.",
-      "Dust partitions, cabinets, chairs, vents, fixtures, and blinds.",
-      "Clean entry glass, interior glass, doors, and frames.",
-      "Vacuum carpets, including edges and areas beneath desks where accessible.",
-      "Wipe visible fingerprints from desks and other suitable surfaces.",
-    ],
-  },
-  {
-    number: "04",
-    title: "Floors and additional areas",
-    tasks: [
-      "Sweep and mop hard floors.",
-      "Vacuum carpeted areas.",
-      "Discuss machine care and maintenance for suitable VCT floors.",
-      "Ask the team about window-cleaning or deep-carpet requests and their scope.",
-    ],
-  },
-];
-
-export default function CommercialCleaningPage({
+export default async function CommercialCleaningPage({
   services,
   service,
 }: {
   services: PublishedService[];
   service: PublishedService;
 }) {
+  const [content, image] = await Promise.all([
+    getPublicCommercialPage(),
+    getPublicServiceRequestImage("commercial-cleaning"),
+  ]);
+  const { hero, facilities, scope } = content;
+
   return (
     <main id="main">
       <section className="crown-commercial-hero">
         <Image
           className="crown-commercial-hero-image"
-          src={getStockServiceImageUrl(service.category, 1800)}
-          alt="Illustrative stock image of a commercial interior; not Crown project work"
+          src={
+            image.imagePath
+              ? getHomepageImageUrl(image.imagePath)
+              : getStockServiceImageUrl(service.category, 1800)
+          }
+          alt={image.imageAlt}
           fill
           preload
           sizes="100vw"
@@ -87,23 +47,20 @@ export default function CommercialCleaningPage({
             <InquiryForm services={services} defaultServiceId={service.id} />
           </div>
           <div className="crown-commercial-hero-copy">
-            <p className="crown-eyebrow">Commercial cleaning</p>
+            <p className="crown-eyebrow">{hero.eyebrow}</p>
             <h1>
-              Cleaning for
-              <span>your business</span>
-              <small>Denver &amp; Metro Area</small>
+              {hero.headingLead}
+              {hero.headingAccent && <span>{hero.headingAccent}</span>}
+              {hero.headingSmall && <small>{hero.headingSmall}</small>}
             </h1>
-            <p>
-              From workplaces to guest-facing facilities, describe the space
-              and the areas you would like to discuss. Include its approximate
-              size and preferred cleaning frequency in your message. The team
-              will follow up about scope and availability.
-            </p>
+            <p>{hero.intro}</p>
             <Link className="crown-button crown-button-primary" href="#facilities">
-              Explore facility types <span aria-hidden="true">↓</span>
+              {hero.buttonLabel} <span aria-hidden="true">↓</span>
             </Link>
             <span className="crown-commercial-photo-note">
-              Illustrative stock image · not Crown project work
+              {image.isProjectPhoto
+                ? "Crown project photo · shared with permission"
+                : "Illustrative stock image · not Crown project work"}
             </span>
           </div>
         </div>
@@ -117,21 +74,22 @@ export default function CommercialCleaningPage({
         <div className="crown-container">
           <div className="crown-section-heading">
             <div>
-              <p className="crown-eyebrow">Commercial spaces</p>
+              <p className="crown-eyebrow">{facilities.eyebrow}</p>
               <h2 id="commercial-facilities-heading">
-                Cleaning for a range
-                <br />
-                <span>of facilities.</span>
+                {facilities.headingLead}
+                {facilities.headingAccent && (
+                  <>
+                    <br />
+                    <span>{facilities.headingAccent}</span>
+                  </>
+                )}
               </h2>
             </div>
-            <p>
-              Share what kind of facility you manage and what areas matter
-              most. The team can discuss the requested scope with you.
-            </p>
+            <p>{facilities.intro}</p>
           </div>
           <ul className="crown-commercial-facility-grid">
-            {facilityTypes.map((facility, index) => (
-              <li key={facility}>
+            {facilities.items.map((facility, index) => (
+              <li key={`${index}-${facility}`}>
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <h3>{facility}</h3>
               </li>
@@ -147,26 +105,27 @@ export default function CommercialCleaningPage({
         <div className="crown-container">
           <div className="crown-section-heading">
             <div>
-              <p className="crown-eyebrow">Areas of attention</p>
+              <p className="crown-eyebrow">{scope.eyebrow}</p>
               <h2 id="commercial-scope-heading">
-                A closer look at
-                <br />
-                <span>the cleaning scope.</span>
+                {scope.headingLead}
+                {scope.headingAccent && (
+                  <>
+                    <br />
+                    <span>{scope.headingAccent}</span>
+                  </>
+                )}
               </h2>
             </div>
-            <p>
-              Use the checklist to identify areas you would like to discuss.
-              The final task list and scope are confirmed with the team.
-            </p>
+            <p>{scope.intro}</p>
           </div>
           <div className="crown-commercial-scope-grid">
-            {cleaningAreas.map((area) => (
-              <article className="crown-commercial-scope-card" key={area.number}>
-                <span>{area.number} / Checklist</span>
-                <h3>{area.title}</h3>
+            {scope.cards.map((card, index) => (
+              <article className="crown-commercial-scope-card" key={index}>
+                <span>{String(index + 1).padStart(2, "0")} / Checklist</span>
+                <h3>{card.title}</h3>
                 <ul>
-                  {area.tasks.map((task) => (
-                    <li key={task}>{task}</li>
+                  {card.tasks.map((task, taskIndex) => (
+                    <li key={`${taskIndex}-${task}`}>{task}</li>
                   ))}
                 </ul>
               </article>

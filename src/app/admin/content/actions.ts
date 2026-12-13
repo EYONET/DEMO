@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { COMMERCIAL_PAGE_KEY, parseCommercialPageForm } from "@/lib/commercial-page";
 import {
   MOVE_IN_MOVE_OUT_PAGE_KEY,
   parseMoveInMoveOutPageForm,
@@ -2094,6 +2095,34 @@ export async function saveMoveInMoveOutPage(
   });
   if (error) {
     console.error("Unable to save the Move-In / Move-Out page text.", { code: error.code });
+    return { message: "Unable to save the page text. Please try again." };
+  }
+
+  revalidatePath("/services/[slug]", "page");
+  revalidatePath("/admin/content");
+  return { success: true, message: "Page text saved." };
+}
+
+// ---------------------------------------------------------------------------
+// Commercial Cleaning page text.
+// ---------------------------------------------------------------------------
+
+export async function saveCommercialPage(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const parsed = parseCommercialPageForm((name) => value(formData, name));
+  if (!parsed.ok) return { message: parsed.message };
+
+  const { supabase, user } = await requireContentStaff();
+  const { error } = await supabase.from("site_settings").upsert({
+    key: COMMERCIAL_PAGE_KEY,
+    value: parsed.data as unknown as Json,
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (error) {
+    console.error("Unable to save the Commercial page text.", { code: error.code });
     return { message: "Unable to save the page text. Please try again." };
   }
 
