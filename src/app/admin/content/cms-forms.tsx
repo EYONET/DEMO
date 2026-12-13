@@ -8,6 +8,7 @@ import {
   serviceCategoryOptions,
 } from "@/lib/service-categories";
 import {
+  saveMoveInMoveOutPage,
   restoreServiceRequestImage,
   saveServiceRequestImage,
   saveServiceRequestPage,
@@ -49,7 +50,9 @@ import {
 import { ToastResult } from "@/app/admin/cms-feedback";
 import type { HomepageAboutSettings } from "@/lib/homepage-about";
 import type { AboutPageSection, AboutPageSectionKey } from "@/lib/about-page";
+import type { MoveInMoveOutPageSettings } from "@/lib/move-in-move-out-page";
 import type {
+  ServiceHeroImageSlug,
   ServiceRequestImageSettings,
   ServiceRequestPageSettings,
   ServiceRequestPageSlug,
@@ -1996,7 +1999,7 @@ export function ServiceRequestImageForm({
   values,
   imageUrl,
 }: {
-  slug: ServiceRequestPageSlug;
+  slug: ServiceHeroImageSlug;
   values: ServiceRequestImageSettings;
   imageUrl: string;
 }) {
@@ -2014,5 +2017,64 @@ export function ServiceRequestImageForm({
       restoreLabel="Restore illustrative stock image"
       restoreConfirm="Restore the illustrative stock image and remove the current CMS image?"
     />
+  );
+}
+
+export function MoveInMoveOutPageForm({ values }: { values: MoveInMoveOutPageSettings }) {
+  const [state, action, pending] = useActionState(saveMoveInMoveOutPage, emptyState);
+  const { hero, options, reasons, about } = values;
+  return (
+    <form className="cms-form" action={action}>
+      <p className="cms-help">
+        Plain text only. Do not add unapproved claims, prices, or HTML. The
+        sections shared by every service page (guarantee, How it works, Service
+        area, contact strip) are edited in their own cards. The estimate form
+        is fixed.
+      </p>
+      <p className="cms-help"><strong>Top of the page</strong></p>
+      <label>Small heading<input name="hero_eyebrow" required maxLength={80} defaultValue={hero.eyebrow} /></label>
+      <label>Heading (first line)<input name="hero_heading_lead" required maxLength={80} defaultValue={hero.headingLead} /></label>
+      <label>Heading (highlighted line, optional)<input name="hero_heading_accent" maxLength={80} defaultValue={hero.headingAccent} /></label>
+      <label>Line under the heading (optional)<input name="hero_heading_small" maxLength={80} defaultValue={hero.headingSmall} /></label>
+      <label>Introduction<textarea name="hero_intro" required rows={4} maxLength={500} defaultValue={hero.intro} /></label>
+      <label>Button label<input name="hero_button_label" required maxLength={40} defaultValue={hero.buttonLabel} /></label>
+
+      <p className="cms-help"><strong>Move-out / move-in section</strong></p>
+      <label>Small heading<input name="options_eyebrow" required maxLength={80} defaultValue={options.eyebrow} /></label>
+      <label>Heading (first line)<input name="options_heading_lead" required maxLength={80} defaultValue={options.headingLead} /></label>
+      <label>Heading (highlighted line, optional)<input name="options_heading_accent" maxLength={80} defaultValue={options.headingAccent} /></label>
+      <label>Introduction<textarea name="options_intro" required rows={3} maxLength={500} defaultValue={options.intro} /></label>
+      {options.cards.map((card, index) => (
+        <fieldset className="cms-fieldset" key={index}>
+          <legend>Card {index + 1} ({index === 0 ? "move-out" : "move-in"})</legend>
+          <label>Label (the number is added automatically)<input name={`option_${index + 1}_label`} required maxLength={40} defaultValue={card.label} /></label>
+          <label>Title<input name={`option_${index + 1}_title`} required maxLength={100} defaultValue={card.title} /></label>
+          <label>Text<textarea name={`option_${index + 1}_body`} required rows={4} maxLength={400} defaultValue={card.body} /></label>
+          <label>Link label<input name={`option_${index + 1}_link_label`} required maxLength={60} defaultValue={card.linkLabel} /></label>
+        </fieldset>
+      ))}
+
+      <p className="cms-help"><strong>&quot;Make space&quot; section (3 cards)</strong></p>
+      <label>Small heading<input name="reasons_eyebrow" required maxLength={80} defaultValue={reasons.eyebrow} /></label>
+      <label>Heading (first line)<input name="reasons_heading_lead" required maxLength={80} defaultValue={reasons.headingLead} /></label>
+      <label>Heading (highlighted line, optional)<input name="reasons_heading_accent" maxLength={80} defaultValue={reasons.headingAccent} /></label>
+      <label>Introduction<textarea name="reasons_intro" required rows={3} maxLength={500} defaultValue={reasons.intro} /></label>
+      {reasons.cards.map((card, index) => (
+        <fieldset className="cms-fieldset" key={index}>
+          <legend>Card {index + 1}</legend>
+          <label>Title<input name={`reason_${index + 1}_title`} required maxLength={100} defaultValue={card.title} /></label>
+          <label>Text<textarea name={`reason_${index + 1}_body`} required rows={4} maxLength={400} defaultValue={card.body} /></label>
+        </fieldset>
+      ))}
+
+      <p className="cms-help"><strong>About this service</strong></p>
+      <label>Small heading<input name="about_eyebrow" required maxLength={80} defaultValue={about.eyebrow} /></label>
+      <label>Heading (first line)<input name="about_heading_lead" required maxLength={80} defaultValue={about.headingLead} /></label>
+      <label>Heading (highlighted line, optional)<input name="about_heading_accent" maxLength={80} defaultValue={about.headingAccent} /></label>
+      <label>Text (blank line = new paragraph)<textarea name="about_body" required rows={8} maxLength={2000} defaultValue={about.body} /></label>
+      <label>Button label<input name="about_button_label" required maxLength={40} defaultValue={about.buttonLabel} /></label>
+      <Result state={state} />
+      <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save page text"}</button>
+    </form>
   );
 }

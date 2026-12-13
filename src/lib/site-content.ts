@@ -34,6 +34,12 @@ import {
 } from "@/lib/light-deep-page";
 import type { LightDeepPageSettings } from "@/lib/light-deep-page";
 import {
+  MOVE_IN_MOVE_OUT_PAGE_KEY,
+  defaultMoveInMoveOutPageSettings,
+  parseMoveInMoveOutPageSettings,
+} from "@/lib/move-in-move-out-page";
+import type { MoveInMoveOutPageSettings } from "@/lib/move-in-move-out-page";
+import {
   defaultServiceRequestImageSettings,
   defaultServiceRequestPageSettings,
   parseServiceRequestImageSettings,
@@ -42,6 +48,7 @@ import {
   serviceRequestPageKey,
 } from "@/lib/service-request-page";
 import type {
+  ServiceHeroImageSlug,
   ServiceRequestImageSettings,
   ServiceRequestPageSettings,
   ServiceRequestPageSlug,
@@ -601,7 +608,7 @@ export async function getPublicServiceRequestPage(
 }
 
 export async function getPublicServiceRequestImage(
-  slug: ServiceRequestPageSlug,
+  slug: ServiceHeroImageSlug,
 ): Promise<ServiceRequestImageSettings> {
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -623,5 +630,29 @@ export async function getPublicServiceRequestImage(
       message: parseError instanceof Error ? parseError.message : "Invalid settings",
     });
     return defaultServiceRequestImageSettings[slug];
+  }
+}
+
+export async function getPublicMoveInMoveOutPage(): Promise<MoveInMoveOutPageSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", MOVE_IN_MOVE_OUT_PAGE_KEY)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the Move-In / Move-Out page text.", { cause: error });
+  }
+  if (!data) return defaultMoveInMoveOutPageSettings;
+
+  try {
+    return parseMoveInMoveOutPageSettings(data.value);
+  } catch (parseError) {
+    // Never take the public page down because of bad stored content.
+    console.error("Stored Move-In / Move-Out page settings are invalid.", {
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return defaultMoveInMoveOutPageSettings;
   }
 }

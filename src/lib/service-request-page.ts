@@ -21,8 +21,21 @@ export function serviceRequestPageKey(slug: ServiceRequestPageSlug): string {
   return `service_request_page_${slug}`;
 }
 
+/** Service pages whose hero image is editable in the CMS. */
+export const SERVICE_HERO_IMAGE_OPTIONS = [
+  ...SERVICE_REQUEST_PAGE_OPTIONS,
+  { slug: "move-in-move-out-cleaning", label: "Move-In / Move-Out Cleaning" },
+] as const;
+
+export type ServiceHeroImageSlug =
+  (typeof SERVICE_HERO_IMAGE_OPTIONS)[number]["slug"];
+
+export function isServiceHeroImageSlug(value: string): value is ServiceHeroImageSlug {
+  return SERVICE_HERO_IMAGE_OPTIONS.some((option) => option.slug === value);
+}
+
 /** `site_settings.key` that stores the hero image of one service page. */
-export function serviceRequestImageKey(slug: ServiceRequestPageSlug): string {
+export function serviceRequestImageKey(slug: ServiceHeroImageSlug): string {
   return `service_request_image_${slug}`;
 }
 
@@ -34,7 +47,7 @@ export type ServiceRequestImageSettings = {
 };
 
 export const defaultServiceRequestImageSettings: Record<
-  ServiceRequestPageSlug,
+  ServiceHeroImageSlug,
   ServiceRequestImageSettings
 > = {
   "carpet-cleaning": {
@@ -50,6 +63,11 @@ export const defaultServiceRequestImageSettings: Record<
   "post-construction-cleaning": {
     imagePath: null,
     imageAlt: "Illustrative stock image of a construction work area; not Crown project work",
+    isProjectPhoto: false,
+  },
+  "move-in-move-out-cleaning": {
+    imagePath: null,
+    imageAlt: "Illustrative stock image of a home interior; not Crown project work",
     isProjectPhoto: false,
   },
 };

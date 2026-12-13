@@ -5,23 +5,40 @@ import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import ServiceContactStrip from "@/components/service-contact-strip";
 import ServiceAreaSection from "@/components/service-area-section";
+import { getHomepageImageUrl } from "@/lib/homepage-media";
+import { splitMoveParagraphs } from "@/lib/move-in-move-out-page";
+import {
+  getPublicMoveInMoveOutPage,
+  getPublicServiceRequestImage,
+} from "@/lib/site-content";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
 
-export default function MoveInMoveOutCleaningPage({
+export default async function MoveInMoveOutCleaningPage({
   services,
   service,
 }: {
   services: PublishedService[];
   service: PublishedService;
 }) {
+  const [content, image] = await Promise.all([
+    getPublicMoveInMoveOutPage(),
+    getPublicServiceRequestImage("move-in-move-out-cleaning"),
+  ]);
+  const { hero, options, reasons, about } = content;
+  const num = (index: number) => String(index + 1).padStart(2, "0");
+
   return (
     <main id="main">
       <section className="crown-move-hero">
         <Image
           className="crown-move-hero-image"
-          src={getStockServiceImageUrl(service.category, 1800)}
-          alt="Illustrative stock image of a home interior; not Crown project work"
+          src={
+            image.imagePath
+              ? getHomepageImageUrl(image.imagePath)
+              : getStockServiceImageUrl(service.category, 1800)
+          }
+          alt={image.imageAlt}
           fill
           preload
           sizes="100vw"
@@ -37,23 +54,20 @@ export default function MoveInMoveOutCleaningPage({
             />
           </div>
           <div className="crown-move-hero-copy">
-            <p className="crown-eyebrow">A fresh start for your next chapter</p>
+            <p className="crown-eyebrow">{hero.eyebrow}</p>
             <h1>
-              Move-In / Move-Out
-              <span>Cleaning Services</span>
-              <small>Denver &amp; Metro Area</small>
+              {hero.headingLead}
+              {hero.headingAccent && <span>{hero.headingAccent}</span>}
+              {hero.headingSmall && <small>{hero.headingSmall}</small>}
             </h1>
-            <p>
-              Moving brings enough to organize. Whether you’re preparing to
-              leave or settle in, share the details that matter—from floor care
-              to the inside of cabinets or appliances. The team will follow up
-              to discuss the requested scope and availability.
-            </p>
+            <p>{hero.intro}</p>
             <Link className="crown-button crown-button-primary" href="#estimate">
-              Request an estimate <span aria-hidden="true">↗</span>
+              {hero.buttonLabel} <span aria-hidden="true">↗</span>
             </Link>
             <span className="crown-move-photo-note">
-              Illustrative stock image · not Crown project work
+              {image.isProjectPhoto
+                ? "Crown project photo · shared with permission"
+                : "Illustrative stock image · not Crown project work"}
             </span>
           </div>
         </div>
@@ -63,42 +77,32 @@ export default function MoveInMoveOutCleaningPage({
         <div className="crown-container">
           <div className="crown-section-heading">
             <div>
-              <p className="crown-eyebrow">Cleaning around a move</p>
+              <p className="crown-eyebrow">{options.eyebrow}</p>
               <h2 id="move-options-heading">
-                Two moments.<br />
-                <span>One fresh start.</span>
+                {options.headingLead}
+                {options.headingAccent && (
+                  <>
+                    <br />
+                    <span>{options.headingAccent}</span>
+                  </>
+                )}
               </h2>
             </div>
-            <p>
-              Moving out and moving in come with different priorities. Tell
-              Crown which stage you’re at and what you’d like to discuss.
-            </p>
+            <p>{options.intro}</p>
           </div>
           <div className="crown-move-options-grid">
-            <article className="crown-move-option">
-              <span className="crown-move-option-number">01 / Move-out</span>
-              <h3>Prepare for the handoff</h3>
-              <p>
-                A move-out request can help you plan around packing and the
-                transition. Share the rooms and tasks you want to discuss,
-                including floor care or cabinet and appliance interiors.
-              </p>
-              <Link className="crown-move-option-link" href="#estimate">
-                Request move-out cleaning <span aria-hidden="true">↗</span>
-              </Link>
-            </article>
-            <article className="crown-move-option">
-              <span className="crown-move-option-number">02 / Move-in</span>
-              <h3>Settle into your next space</h3>
-              <p>
-                Before you unpack, describe what matters for the space you’re
-                moving into. The team can discuss your requested tasks and
-                confirm the service details with you.
-              </p>
-              <Link className="crown-move-option-link" href="#estimate">
-                Request move-in cleaning <span aria-hidden="true">↗</span>
-              </Link>
-            </article>
+            {options.cards.map((card, index) => (
+              <article className="crown-move-option" key={index}>
+                <span className="crown-move-option-number">
+                  {num(index)} / {card.label}
+                </span>
+                <h3>{card.title}</h3>
+                <p>{card.body}</p>
+                <Link className="crown-move-option-link" href="#estimate">
+                  {card.linkLabel} <span aria-hidden="true">↗</span>
+                </Link>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -107,43 +111,27 @@ export default function MoveInMoveOutCleaningPage({
         <div className="crown-container">
           <div className="crown-section-heading crown-move-reasons-heading">
             <div>
-              <p className="crown-eyebrow">A little more breathing room</p>
+              <p className="crown-eyebrow">{reasons.eyebrow}</p>
               <h2 id="move-reasons-heading">
-                Make space for<br />
-                <span>what comes next.</span>
+                {reasons.headingLead}
+                {reasons.headingAccent && (
+                  <>
+                    <br />
+                    <span>{reasons.headingAccent}</span>
+                  </>
+                )}
               </h2>
             </div>
-            <p>
-              A move has plenty of moving parts. A clear request helps you
-              share your priorities before the team follows up.
-            </p>
+            <p>{reasons.intro}</p>
           </div>
           <div className="crown-move-reasons-grid">
-            <article className="crown-move-reason">
-              <span>01</span>
-              <h3>Save time for the move</h3>
-              <p>
-                Add cleaning to your plan and keep your attention on the many
-                other details involved in a move.
-              </p>
-            </article>
-            <article className="crown-move-reason">
-              <span>02</span>
-              <h3>Make your priorities clear</h3>
-              <p>
-                Note the property type, approximate size, and whether you need
-                move-in or move-out cleaning so the team can discuss your
-                request.
-              </p>
-            </article>
-            <article className="crown-move-reason">
-              <span>03</span>
-              <h3>Plan with fewer unknowns</h3>
-              <p>
-                Share your ZIP code and preferred details. The team will
-                confirm coverage, scope, and availability with you.
-              </p>
-            </article>
+            {reasons.cards.map((card, index) => (
+              <article className="crown-move-reason" key={index}>
+                <span>{num(index)}</span>
+                <h3>{card.title}</h3>
+                <p>{card.body}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -151,26 +139,23 @@ export default function MoveInMoveOutCleaningPage({
       <section className="crown-section crown-move-about" aria-labelledby="move-about-heading">
         <div className="crown-container crown-move-about-grid">
           <div>
-            <p className="crown-eyebrow">About this service</p>
+            <p className="crown-eyebrow">{about.eyebrow}</p>
             <h2 id="move-about-heading">
-              A clean transition,<br />
-              <span>planned together.</span>
+              {about.headingLead}
+              {about.headingAccent && (
+                <>
+                  <br />
+                  <span>{about.headingAccent}</span>
+                </>
+              )}
             </h2>
           </div>
           <div className="crown-move-about-copy">
-            <p>
-              Crown Cleaning Solutions offers move-in and move-out cleaning
-              requests in Denver and the surrounding metro area. Share the type
-              of move,
-              property details, and areas you’d like to discuss.
-            </p>
-            <p>
-              A team member will follow up to clarify the requested scope and
-              availability. Submitting a request does not reserve a date or
-              confirm an appointment.
-            </p>
+            {splitMoveParagraphs(about.body).map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
             <Link className="crown-button crown-button-primary" href="#estimate">
-              Share your request <span aria-hidden="true">↗</span>
+              {about.buttonLabel} <span aria-hidden="true">↗</span>
             </Link>
           </div>
         </div>

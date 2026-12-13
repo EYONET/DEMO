@@ -5,16 +5,20 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
+  MOVE_IN_MOVE_OUT_PAGE_KEY,
+  parseMoveInMoveOutPageForm,
+} from "@/lib/move-in-move-out-page";
+import {
   defaultServiceRequestImageSettings,
-  isServiceRequestPageSlug,
+  isServiceHeroImageSlug,
   parseServiceRequestImageSettings,
   parseServiceRequestPageForm,
   serviceRequestImageKey,
   serviceRequestPageKey,
 } from "@/lib/service-request-page";
 import type {
+  ServiceHeroImageSlug,
   ServiceRequestImageSettings,
-  ServiceRequestPageSlug,
 } from "@/lib/service-request-page";
 import {
   ABOUT_PAGE_KEY,
@@ -1925,7 +1929,7 @@ export async function saveServiceRequestPage(
 
 async function readCurrentServiceRequestImage(
   supabase: StaffSupabase,
-  slug: ServiceRequestPageSlug,
+  slug: ServiceHeroImageSlug,
 ): Promise<{ settings: ServiceRequestImageSettings; hasStoredRow: boolean; error?: string }> {
   const { data, error } = await supabase
     .from("site_settings")
@@ -1962,7 +1966,7 @@ async function readCurrentServiceRequestImage(
 function writeServiceRequestImage(
   supabase: StaffSupabase,
   userId: string,
-  slug: ServiceRequestPageSlug,
+  slug: ServiceHeroImageSlug,
   settings: ServiceRequestImageSettings,
 ) {
   return supabase.from("site_settings").upsert({
@@ -1978,7 +1982,7 @@ export async function saveServiceRequestImage(
   formData: FormData,
 ): Promise<ContentActionState> {
   const slug = value(formData, "slug");
-  if (!isServiceRequestPageSlug(slug)) return { message: "Choose a valid service page." };
+  if (!isServiceHeroImageSlug(slug)) return { message: "Choose a valid service page." };
 
   const parsed = homepageAboutImageSchema.safeParse({
     image_alt: value(formData, "image_alt"),
@@ -2035,7 +2039,7 @@ export async function restoreServiceRequestImage(
   formData: FormData,
 ): Promise<ContentActionState> {
   const slug = value(formData, "slug");
-  if (!isServiceRequestPageSlug(slug)) return { message: "Choose a valid service page." };
+  if (!isServiceHeroImageSlug(slug)) return { message: "Choose a valid service page." };
   if (value(formData, "restore_default") !== "true") {
     return { message: "Confirm restoring the stock image and try again." };
   }
@@ -2068,4 +2072,32 @@ export async function restoreServiceRequestImage(
       ? "Illustrative stock image restored."
       : "Stock image restored, but the previous file could not be removed from storage.",
   };
+}
+
+// ---------------------------------------------------------------------------
+// Move-In / Move-Out page text.
+// ---------------------------------------------------------------------------
+
+export async function saveMoveInMoveOutPage(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const parsed = parseMoveInMoveOutPageForm((name) => value(formData, name));
+  if (!parsed.ok) return { message: parsed.message };
+
+  const { supabase, user } = await requireContentStaff();
+  const { error } = await supabase.from("site_settings").upsert({
+    key: MOVE_IN_MOVE_OUT_PAGE_KEY,
+    value: parsed.data as unknown as Json,
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (error) {
+    console.error("Unable to save the Move-In / Move-Out page text.", { code: error.code });
+    return { message: "Unable to save the page text. Please try again." };
+  }
+
+  revalidatePath("/services/[slug]", "page");
+  revalidatePath("/admin/content");
+  return { success: true, message: "Page text saved." };
 }

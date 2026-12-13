@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AdminShell from "@/app/admin/admin-shell";
 import {
+  MoveInMoveOutPageForm,
   ServiceRequestImageForm,
   ServiceRequestPageForm,
   AboutPageCopyForm,
@@ -28,6 +29,7 @@ import {
   ServicePageAreaForm,
 } from "@/app/admin/content/cms-forms";
 import {
+  getPublicMoveInMoveOutPage,
   getPublicServiceRequestImage,
   getPublicServiceRequestPage,
   getPublicAboutPage,
@@ -101,6 +103,8 @@ export default async function ContentManagementPage({
     aboutPage,
     serviceRequestPages,
     serviceRequestImages,
+    moveInMoveOutPage,
+    moveImage,
   ] = await Promise.all([
     supabase
       .from("services")
@@ -132,6 +136,8 @@ export default async function ContentManagementPage({
     Promise.all(
       SERVICE_REQUEST_PAGE_OPTIONS.map((option) => getPublicServiceRequestImage(option.slug)),
     ),
+    getPublicMoveInMoveOutPage(),
+    getPublicServiceRequestImage("move-in-move-out-cleaning"),
   ]);
 
   if (serviceError) throw new Error("Unable to load editable services.", { cause: serviceError });
@@ -335,6 +341,31 @@ export default async function ContentManagementPage({
                 <ServiceRequestPageForm slug={option.slug} values={serviceRequestPages[index]} />
               </article>
             ))}
+          </div>
+        </section>
+
+        <section className="cms-section" id="move-in-move-out-page">
+          <div className="cms-section-heading">
+            <div><span className="eyebrow">Service pages</span><h2>Move-In / Move-Out page</h2></div>
+            <p>The background image and all the text on the Move-In / Move-Out page. The estimate form and the shared sections below are managed elsewhere.</p>
+          </div>
+          <div className="cms-grid">
+            <article className="cms-card cms-narrow">
+              <div className="cms-card-heading"><h3>Move-In / Move-Out Cleaning</h3></div>
+              <ServiceRequestImageForm
+                slug="move-in-move-out-cleaning"
+                values={moveImage}
+                imageUrl={
+                  moveImage.imagePath
+                    ? getHomepageImageUrl(moveImage.imagePath)
+                    : getStockServiceImageUrl(
+                        services.find((service) => service.slug === "move-in-move-out-cleaning")?.category ?? services[0].category,
+                        900,
+                      )
+                }
+              />
+              <MoveInMoveOutPageForm values={moveInMoveOutPage} />
+            </article>
           </div>
         </section>
 
