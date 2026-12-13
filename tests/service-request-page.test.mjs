@@ -3,7 +3,10 @@ import test from "node:test";
 import {
   SERVICE_REQUEST_PAGE_OPTIONS,
   defaultServiceRequestPageSettings,
+  defaultServiceRequestImageSettings,
   isServiceRequestPageSlug,
+  parseServiceRequestImageSettings,
+  serviceRequestImageKey,
   parseServiceRequestPageForm,
   parseServiceRequestPageSettings,
   serviceRequestPageKey,
@@ -66,6 +69,18 @@ test("the form rejects an unknown service, no details, and too many details", ()
   const nine = Array.from({ length: 9 }, (_, i) => `Item ${i + 1}`).join("\n");
   assert.equal(parseServiceRequestPageForm(formFor("carpet-cleaning", { details_items: nine })).ok, false);
   assert.equal(parseServiceRequestPageForm(formFor("carpet-cleaning", { hero_intro: "" })).ok, false);
+});
+
+test("hero image settings: defaults are valid, bad data is rejected", () => {
+  for (const { slug } of SERVICE_REQUEST_PAGE_OPTIONS) {
+    const stored = toStored(defaultServiceRequestImageSettings[slug]);
+    assert.equal(parseServiceRequestImageSettings(stored).imagePath, null);
+    assert.equal(serviceRequestImageKey(slug), `service_request_image_${slug}`);
+  }
+  const bad = toStored(defaultServiceRequestImageSettings["carpet-cleaning"]);
+  bad.imageAlt = "  ";
+  assert.throws(() => parseServiceRequestImageSettings(bad));
+  assert.throws(() => parseServiceRequestImageSettings({ ...bad, imageAlt: "ok", extra: 1 }));
 });
 
 test("stored content with an unknown field is rejected; lines split cleanly", () => {

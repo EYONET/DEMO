@@ -5,8 +5,16 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
+  defaultServiceRequestImageSettings,
+  isServiceRequestPageSlug,
+  parseServiceRequestImageSettings,
   parseServiceRequestPageForm,
+  serviceRequestImageKey,
   serviceRequestPageKey,
+} from "@/lib/service-request-page";
+import type {
+  ServiceRequestImageSettings,
+  ServiceRequestPageSlug,
 } from "@/lib/service-request-page";
 import {
   ABOUT_PAGE_KEY,
@@ -800,7 +808,7 @@ async function validateImageFile(
 
 async function uploadHomepageImage(
   supabase: Awaited<ReturnType<typeof requireContentStaff>>["supabase"],
-  folder: "gallery" | "before-after" | "hero" | "about" | "about-page",
+  folder: "gallery" | "before-after" | "hero" | "about" | "about-page" | "service-pages",
   image: ValidatedImage,
 ) {
   const path = `homepage/${folder}/${randomUUID()}.${image.extension}`;
@@ -1909,4 +1917,155 @@ export async function saveServiceRequestPage(
   revalidatePath("/services/[slug]", "page");
   revalidatePath("/admin/content");
   return { success: true, message: "Page text saved." };
+}
+
+// ---------------------------------------------------------------------------
+// Hero image of the Carpet, Upholstery and Post-Construction pages.
+// ---------------------------------------------------------------------------
+
+async function readCurrentServiceRequestImage(
+  supabase: StaffSupabase,
+  slug: ServiceRequestPageSlug,
+): Promise<{ settings: ServiceRequestImageSettings; hasStoredRow: boolean; error?: string }> {
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", serviceRequestImageKey(slug))
+    .maybeSingle();
+
+  if (error) {
+    console.error("Unable to read the service page image.", { code: error.code });
+    return {
+      settings: defaultServiceRequestImageSettings[slug],
+      hasStoredRow: false,
+      error: "Unable to verify the current page image.",
+    };
+  }
+  if (!data) {
+    return { settings: defaultServiceRequestImageSettings[slug], hasStoredRow: false };
+  }
+
+  try {
+    return { settings: parseServiceRequestImageSettings(data.value), hasStoredRow: true };
+  } catch (parseError) {
+    console.error("Stored service page image settings are invalid.", {
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return {
+      settings: defaultServiceRequestImageSettings[slug],
+      hasStoredRow: true,
+      error: "The current page image settings are invalid. No changes were made.",
+    };
+  }
+}
+
+function writeServiceRequestImage(
+  supabase: StaffSupabase,
+  userId: string,
+  slug: ServiceRequestPageSlug,
+  settings: ServiceRequestImageSettings,
+) {
+  return supabase.from("site_settings").upsert({
+    key: serviceRequestImageKey(slug),
+    value: settings as unknown as Json,
+    is_public: true,
+    updated_by: userId,
+  });
+}
+
+export async function saveServiceRequestImage(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const slug = value(formData, "slug");
+  if (!isServiceRequestPageSlug(slug)) return { message: "Choose a valid service page." };
+
+  const parsed = homepageAboutImageSchema.safeParse({
+    image_alt: value(formData, "image_alt"),
+    is_project_photo: formData.get("is_project_photo") === "on",
+  });
+  if (!parsed.success) {
+    return { message: parsed.error.issues[0]?.message ?? "Review the image details." };
+  }
+
+  const { supabase, user } = await requireContentStaff();
+  const current = await readCurrentServiceRequestImage(supabase, slug);
+  if (current.error) return { message: current.error };
+
+  const imageResult = await validateImageFile(formData, "image", true);
+  if (imageResult.error || !imageResult.image) {
+    return { message: imageResult.error ?? "Choose an image." };
+  }
+
+  const upload = await uploadHomepageImage(supabase, "service-pages", imageResult.image);
+  if (upload.error || !upload.path) {
+    return { message: upload.error ?? "Image upload failed." };
+  }
+
+  const previousPath = current.settings.imagePath;
+  const { error: saveError } = await writeServiceRequestImage(supabase, user.id, slug, {
+    imagePath: upload.path,
+    imageAlt: parsed.data.image_alt,
+    isProjectPhoto: parsed.data.is_project_photo,
+  });
+  if (saveError) {
+    const cleanedUp = await removeHomepageImage(supabase, [upload.path]);
+    if (!cleanedUp) {
+      console.error("Unable to clean up an unreferenced service page image.", {
+        path: upload.path,
+      });
+    }
+    console.error("Unable to save the service page image.", { code: saveError.code });
+    return { message: "The image uploaded, but the page settings could not be saved." };
+  }
+
+  const oldImageRemoved = !previousPath || (await removeHomepageImage(supabase, [previousPath]));
+  revalidatePath("/services/[slug]", "page");
+  revalidatePath("/admin/content");
+  return {
+    success: true,
+    message: oldImageRemoved
+      ? "Page image saved."
+      : "Page image saved, but the previous file could not be removed from storage.",
+  };
+}
+
+export async function restoreServiceRequestImage(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const slug = value(formData, "slug");
+  if (!isServiceRequestPageSlug(slug)) return { message: "Choose a valid service page." };
+  if (value(formData, "restore_default") !== "true") {
+    return { message: "Confirm restoring the stock image and try again." };
+  }
+
+  const { supabase, user } = await requireContentStaff();
+  const current = await readCurrentServiceRequestImage(supabase, slug);
+  if (current.error) return { message: current.error };
+  const previousPath = current.settings.imagePath;
+  if (!current.hasStoredRow || !previousPath) {
+    return { success: true, message: "The stock image is already active." };
+  }
+
+  const { error } = await writeServiceRequestImage(
+    supabase,
+    user.id,
+    slug,
+    defaultServiceRequestImageSettings[slug],
+  );
+  if (error) {
+    console.error("Unable to restore the service page stock image.", { code: error.code });
+    return { message: "Unable to restore the stock image." };
+  }
+
+  const oldImageRemoved = await removeHomepageImage(supabase, [previousPath]);
+  revalidatePath("/services/[slug]", "page");
+  revalidatePath("/admin/content");
+  return {
+    success: true,
+    message: oldImageRemoved
+      ? "Illustrative stock image restored."
+      : "Stock image restored, but the previous file could not be removed from storage.",
+  };
 }

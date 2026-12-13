@@ -5,7 +5,11 @@ import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import ServiceContactStrip from "@/components/service-contact-strip";
 import ServiceAreaSection from "@/components/service-area-section";
-import { getPublicServiceRequestPage } from "@/lib/site-content";
+import { getHomepageImageUrl } from "@/lib/homepage-media";
+import {
+  getPublicServiceRequestImage,
+  getPublicServiceRequestPage,
+} from "@/lib/site-content";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
 
@@ -16,7 +20,10 @@ export default async function UpholsteryCleaningPage({
   services: PublishedService[];
   service: PublishedService;
 }) {
-  const content = await getPublicServiceRequestPage("upholstery-cleaning");
+  const [content, image] = await Promise.all([
+    getPublicServiceRequestPage("upholstery-cleaning"),
+    getPublicServiceRequestImage("upholstery-cleaning"),
+  ]);
   const { hero, details } = content;
 
   return (
@@ -24,8 +31,12 @@ export default async function UpholsteryCleaningPage({
       <section className="crown-service-request-hero">
         <Image
           className="crown-service-request-image"
-          src={getStockServiceImageUrl(service.category, 1800)}
-          alt="Illustrative stock image of upholstered furniture; not Crown project work"
+          src={
+            image.imagePath
+              ? getHomepageImageUrl(image.imagePath)
+              : getStockServiceImageUrl(service.category, 1800)
+          }
+          alt={image.imageAlt}
           fill
           preload
           sizes="100vw"
@@ -47,7 +58,9 @@ export default async function UpholsteryCleaningPage({
               {hero.buttonLabel} <span aria-hidden="true">↓</span>
             </Link>
             <span className="crown-service-request-photo-note">
-              Illustrative stock image · not Crown project work
+              {image.isProjectPhoto
+                ? "Crown project photo · shared with permission"
+                : "Illustrative stock image · not Crown project work"}
             </span>
           </div>
         </div>

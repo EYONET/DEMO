@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AdminShell from "@/app/admin/admin-shell";
 import {
+  ServiceRequestImageForm,
   ServiceRequestPageForm,
   AboutPageCopyForm,
   AboutPageImageForm,
@@ -27,6 +28,7 @@ import {
   ServicePageAreaForm,
 } from "@/app/admin/content/cms-forms";
 import {
+  getPublicServiceRequestImage,
   getPublicServiceRequestPage,
   getPublicAboutPage,
   getPublicCarDetailingLevels,
@@ -47,6 +49,7 @@ import { SERVICE_REQUEST_PAGE_OPTIONS } from "@/lib/service-request-page";
 import { DEFAULT_HOMEPAGE_ABOUT_IMAGE_URL } from "@/lib/homepage-about";
 import { DEFAULT_HOMEPAGE_HERO_IMAGE_URL } from "@/lib/homepage-hero";
 import { getHomepageImageUrl } from "@/lib/homepage-media";
+import { getStockServiceImageUrl } from "@/lib/services";
 import { requireContentStaff } from "@/lib/staff-auth";
 
 export const metadata: Metadata = {
@@ -97,6 +100,7 @@ export default async function ContentManagementPage({
     servicePageArea,
     aboutPage,
     serviceRequestPages,
+    serviceRequestImages,
   ] = await Promise.all([
     supabase
       .from("services")
@@ -124,6 +128,9 @@ export default async function ContentManagementPage({
     getPublicAboutPage(),
     Promise.all(
       SERVICE_REQUEST_PAGE_OPTIONS.map((option) => getPublicServiceRequestPage(option.slug)),
+    ),
+    Promise.all(
+      SERVICE_REQUEST_PAGE_OPTIONS.map((option) => getPublicServiceRequestImage(option.slug)),
     ),
   ]);
 
@@ -307,12 +314,24 @@ export default async function ContentManagementPage({
         <section className="cms-section" id="service-request-pages">
           <div className="cms-section-heading">
             <div><span className="eyebrow">Service pages</span><h2>Carpet, Upholstery &amp; Post-Construction pages</h2></div>
-            <p>The text at the top of each page and its &quot;details to share&quot; section. The estimate form, image, and the shared sections below them are managed elsewhere.</p>
+            <p>The background image, the text at the top of each page, and its &quot;details to share&quot; section. The estimate form and the shared sections below are managed elsewhere.</p>
           </div>
           <div className="cms-grid">
             {SERVICE_REQUEST_PAGE_OPTIONS.map((option, index) => (
               <article className="cms-card cms-narrow" id={`service-request-${option.slug}`} key={option.slug}>
                 <div className="cms-card-heading"><h3>{option.label}</h3></div>
+                <ServiceRequestImageForm
+                  slug={option.slug}
+                  values={serviceRequestImages[index]}
+                  imageUrl={
+                    serviceRequestImages[index].imagePath
+                      ? getHomepageImageUrl(serviceRequestImages[index].imagePath)
+                      : getStockServiceImageUrl(
+                          services.find((service) => service.slug === option.slug)?.category ?? services[0].category,
+                          900,
+                        )
+                  }
+                />
                 <ServiceRequestPageForm slug={option.slug} values={serviceRequestPages[index]} />
               </article>
             ))}

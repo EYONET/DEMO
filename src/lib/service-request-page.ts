@@ -21,6 +21,39 @@ export function serviceRequestPageKey(slug: ServiceRequestPageSlug): string {
   return `service_request_page_${slug}`;
 }
 
+/** `site_settings.key` that stores the hero image of one service page. */
+export function serviceRequestImageKey(slug: ServiceRequestPageSlug): string {
+  return `service_request_image_${slug}`;
+}
+
+export type ServiceRequestImageSettings = {
+  /** Path of an uploaded image in the site-media bucket, or null for the stock image. */
+  imagePath: string | null;
+  imageAlt: string;
+  isProjectPhoto: boolean;
+};
+
+export const defaultServiceRequestImageSettings: Record<
+  ServiceRequestPageSlug,
+  ServiceRequestImageSettings
+> = {
+  "carpet-cleaning": {
+    imagePath: null,
+    imageAlt: "Illustrative stock image of a carpeted room; not Crown project work",
+    isProjectPhoto: false,
+  },
+  "upholstery-cleaning": {
+    imagePath: null,
+    imageAlt: "Illustrative stock image of upholstered furniture; not Crown project work",
+    isProjectPhoto: false,
+  },
+  "post-construction-cleaning": {
+    imagePath: null,
+    imageAlt: "Illustrative stock image of a construction work area; not Crown project work",
+    isProjectPhoto: false,
+  },
+};
+
 export type ServiceRequestPageSettings = {
   hero: {
     eyebrow: string;
@@ -233,4 +266,25 @@ export function parseServiceRequestPageForm(
     };
   }
   return { ok: true, slug, data: parsed.data };
+}
+
+const imageSchema = z
+  .object({
+    imagePath: z.string().trim().min(1).max(300).nullable(),
+    imageAlt: text("The image description", 300),
+    isProjectPhoto: z.boolean(),
+  })
+  .strict();
+
+/** Validates a stored hero image. Throws if it is invalid. */
+export function parseServiceRequestImageSettings(
+  value: unknown,
+): ServiceRequestImageSettings {
+  const parsed = imageSchema.safeParse(value);
+  if (!parsed.success) {
+    throw new Error("Stored service page image settings are invalid.", {
+      cause: parsed.error,
+    });
+  }
+  return parsed.data;
 }

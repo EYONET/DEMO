@@ -8,6 +8,8 @@ import {
   serviceCategoryOptions,
 } from "@/lib/service-categories";
 import {
+  restoreServiceRequestImage,
+  saveServiceRequestImage,
   saveServiceRequestPage,
   restoreAboutPageMainImage,
   restoreAboutPageSecondImage,
@@ -48,6 +50,7 @@ import { ToastResult } from "@/app/admin/cms-feedback";
 import type { HomepageAboutSettings } from "@/lib/homepage-about";
 import type { AboutPageSection, AboutPageSectionKey } from "@/lib/about-page";
 import type {
+  ServiceRequestImageSettings,
   ServiceRequestPageSettings,
   ServiceRequestPageSlug,
 } from "@/lib/service-request-page";
@@ -392,6 +395,7 @@ function HomepageSingleImageForm({
   imageUrl,
   saveAction,
   restoreAction,
+  hiddenFields,
   fileLabel,
   submitLabel,
   restoreLabel,
@@ -403,6 +407,8 @@ function HomepageSingleImageForm({
   imageUrl: string;
   saveAction: (previous: ContentActionState, formData: FormData) => Promise<ContentActionState>;
   restoreAction: (previous: ContentActionState, formData: FormData) => Promise<ContentActionState>;
+  /** Extra hidden fields sent with both forms (for example which page it is). */
+  hiddenFields?: Record<string, string>;
   fileLabel: string;
   submitLabel: string;
   restoreLabel: string;
@@ -432,6 +438,9 @@ function HomepageSingleImageForm({
         </span>
       </div>
       <form className="cms-form" action={action}>
+        {Object.entries(hiddenFields ?? {}).map(([name, fieldValue]) => (
+          <input key={name} type="hidden" name={name} value={fieldValue} />
+        ))}
         <label>
           {fileLabel}
           <input
@@ -479,6 +488,9 @@ function HomepageSingleImageForm({
           }}
         >
           <input type="hidden" name="restore_default" value="true" />
+          {Object.entries(hiddenFields ?? {}).map(([name, fieldValue]) => (
+            <input key={name} type="hidden" name={name} value={fieldValue} />
+          ))}
           <button className="cms-delete-button" disabled={resetPending}>
             {resetPending ? "Restoring…" : restoreLabel}
           </button>
@@ -1976,5 +1988,31 @@ export function ServiceRequestPageForm({
       <Result state={state} />
       <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save page text"}</button>
     </form>
+  );
+}
+
+export function ServiceRequestImageForm({
+  slug,
+  values,
+  imageUrl,
+}: {
+  slug: ServiceRequestPageSlug;
+  values: ServiceRequestImageSettings;
+  imageUrl: string;
+}) {
+  return (
+    <HomepageSingleImageForm
+      imagePath={values.imagePath}
+      imageAlt={values.imageAlt}
+      isProjectPhoto={values.isProjectPhoto}
+      imageUrl={imageUrl}
+      saveAction={saveServiceRequestImage}
+      restoreAction={restoreServiceRequestImage}
+      hiddenFields={{ slug }}
+      fileLabel="Page background image"
+      submitLabel="Upload image"
+      restoreLabel="Restore illustrative stock image"
+      restoreConfirm="Restore the illustrative stock image and remove the current CMS image?"
+    />
   );
 }

@@ -34,11 +34,15 @@ import {
 } from "@/lib/light-deep-page";
 import type { LightDeepPageSettings } from "@/lib/light-deep-page";
 import {
+  defaultServiceRequestImageSettings,
   defaultServiceRequestPageSettings,
+  parseServiceRequestImageSettings,
   parseServiceRequestPageSettings,
+  serviceRequestImageKey,
   serviceRequestPageKey,
 } from "@/lib/service-request-page";
 import type {
+  ServiceRequestImageSettings,
   ServiceRequestPageSettings,
   ServiceRequestPageSlug,
 } from "@/lib/service-request-page";
@@ -593,5 +597,31 @@ export async function getPublicServiceRequestPage(
       message: parseError instanceof Error ? parseError.message : "Invalid settings",
     });
     return defaultServiceRequestPageSettings[slug];
+  }
+}
+
+export async function getPublicServiceRequestImage(
+  slug: ServiceRequestPageSlug,
+): Promise<ServiceRequestImageSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", serviceRequestImageKey(slug))
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the service page image.", { cause: error });
+  }
+  if (!data) return defaultServiceRequestImageSettings[slug];
+
+  try {
+    return parseServiceRequestImageSettings(data.value);
+  } catch (parseError) {
+    console.error("Stored service page image settings are invalid.", {
+      slug,
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return defaultServiceRequestImageSettings[slug];
   }
 }
