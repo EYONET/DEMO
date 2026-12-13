@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import LoginForm from "@/app/admin/login/login-form";
-import SiteHeader from "@/components/site-header";
+import StaffHeader from "@/components/staff-header";
 import { getStaffSession } from "@/lib/staff-auth";
 
 export const metadata: Metadata = {
@@ -29,7 +29,7 @@ export default async function StaffLoginPage({
 
   return (
     <>
-      <SiteHeader />
+      <StaffHeader />
       <main id="main" className="staff-page">
         <section className="staff-panel">
           <Link className="back-link" href="/">← Back to website</Link>
