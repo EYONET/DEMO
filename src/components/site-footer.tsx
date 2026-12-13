@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ContactStrip from "@/components/contact-strip";
+import PageAwareLink from "@/components/page-aware-link";
 import { getPublicContactDetails, getPublicHomeCopy } from "@/lib/site-content";
 
 export default async function SiteFooter() {
@@ -33,17 +34,17 @@ export default async function SiteFooter() {
         </nav>
         <nav className="crown-footer-column" aria-label="Company information">
           <h2>Company</h2>
-          <Link href="/#about">About Crown</Link>
+          <PageAwareLink to="about">About Crown</PageAwareLink>
           <Link href="/light-and-deep-cleaning">Standard &amp; Deep Cleaning</Link>
           {homeCopy.galleryEnabled && <Link href="/#gallery">Evidence of Craft</Link>}
           {homeCopy.beforeAfterEnabled && <Link href="/#before-after">Before &amp; after</Link>}
-          <Link href="/customer-feedback">Customer feedback</Link>
+          <PageAwareLink to="feedback">Customer feedback</PageAwareLink>
         </nav>
         <nav className="crown-footer-column" aria-label="Customer inquiries">
           <h2>Inquiries</h2>
-          <Link href="/#service-area">Service area</Link>
+          <PageAwareLink to="areas">Service area</PageAwareLink>
           <Link href="/#protocol">How It Works</Link>
-          <Link href="/contact">Contact</Link>
+          <PageAwareLink to="contact">Contact</PageAwareLink>
           <Link className="crown-footer-cta" href="/#quote">
             Request an estimate <span aria-hidden="true">↗</span>
           </Link>

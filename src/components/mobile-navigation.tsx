@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { FocusEvent, KeyboardEvent, MouseEvent } from "react";
+import { resolveNavHref } from "@/lib/nav-links";
 
 // The full desktop menu is shown above 1200px (see globals.css).
 const HOVER_QUERY = "(min-width: 1201px) and (hover: hover)";
@@ -132,10 +133,10 @@ export default function MobileNavigation({
         </details>
         {showBeforeAfter && <Link href="/#before-after" onClick={closeMenu}>Before &amp; after</Link>}
         <Link href="/#protocol" onClick={goToHowItWorks}>How It Works</Link>
-        <Link href="/#about" onClick={closeMenu}>About</Link>
-        <Link href="/#service-area" onClick={closeMenu}>Areas We Serve</Link>
-        <Link href="/#testimonials" onClick={closeMenu}>Customer Feedback</Link>
-        <Link href="/#contact" onClick={closeMenu}>Contacts</Link>
+        <Link href={resolveNavHref("about", pathname)} onClick={closeMenu}>About</Link>
+        <Link href={resolveNavHref("areas", pathname)} onClick={closeMenu}>Areas We Serve</Link>
+        <Link href={resolveNavHref("feedback", pathname)} onClick={closeMenu}>Customer Feedback</Link>
+        <Link href={resolveNavHref("contact", pathname)} onClick={closeMenu}>Contacts</Link>
         <Link className="button button-small button-dark nav-cta" href="/#quote" onClick={closeMenu}>
           Get a quote <span aria-hidden="true">↗</span>
         </Link>
