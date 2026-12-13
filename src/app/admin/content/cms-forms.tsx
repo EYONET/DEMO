@@ -8,6 +8,7 @@ import {
   serviceCategoryOptions,
 } from "@/lib/service-categories";
 import {
+  saveServiceRequestPage,
   restoreAboutPageMainImage,
   restoreAboutPageSecondImage,
   saveAboutPageMainCopy,
@@ -46,6 +47,10 @@ import {
 import { ToastResult } from "@/app/admin/cms-feedback";
 import type { HomepageAboutSettings } from "@/lib/homepage-about";
 import type { AboutPageSection, AboutPageSectionKey } from "@/lib/about-page";
+import type {
+  ServiceRequestPageSettings,
+  ServiceRequestPageSlug,
+} from "@/lib/service-request-page";
 import type { HomepageHeroSettings } from "@/lib/homepage-hero";
 import {
   defaultCustomerFeedbackSettings,
@@ -1934,5 +1939,42 @@ export function AboutPageImageForm({
       restoreLabel="Restore illustrative stock image"
       restoreConfirm="Restore the illustrative stock image and remove the current CMS image?"
     />
+  );
+}
+
+export function ServiceRequestPageForm({
+  slug,
+  values,
+}: {
+  slug: ServiceRequestPageSlug;
+  values: ServiceRequestPageSettings;
+}) {
+  const [state, action, pending] = useActionState(saveServiceRequestPage, emptyState);
+  const { hero, details } = values;
+  return (
+    <form className="cms-form" action={action}>
+      <input type="hidden" name="slug" value={slug} />
+      <p className="cms-help">
+        Plain text only. Do not add unapproved claims, prices, or HTML. The
+        sections shared by every service page (How it works, guarantee, Service
+        area, contact strip) are edited in their own cards.
+      </p>
+      <p className="cms-help"><strong>Top of the page</strong></p>
+      <label>Small heading<input name="hero_eyebrow" required maxLength={80} defaultValue={hero.eyebrow} /></label>
+      <label>Heading (first line)<input name="hero_heading_lead" required maxLength={80} defaultValue={hero.headingLead} /></label>
+      <label>Heading (highlighted line, optional)<input name="hero_heading_accent" maxLength={80} defaultValue={hero.headingAccent} /></label>
+      <label>Line under the heading (optional)<input name="hero_heading_small" maxLength={80} defaultValue={hero.headingSmall} /></label>
+      <label>Introduction<textarea name="hero_intro" required rows={4} maxLength={500} defaultValue={hero.intro} /></label>
+      <label>Button label<input name="hero_button_label" required maxLength={40} defaultValue={hero.buttonLabel} /></label>
+      <p className="cms-help"><strong>Details section</strong></p>
+      <label>Small heading<input name="details_eyebrow" required maxLength={80} defaultValue={details.eyebrow} /></label>
+      <label>Heading (first line)<input name="details_heading_lead" required maxLength={80} defaultValue={details.headingLead} /></label>
+      <label>Heading (highlighted line, optional)<input name="details_heading_accent" maxLength={80} defaultValue={details.headingAccent} /></label>
+      <label>Introduction<textarea name="details_intro" required rows={3} maxLength={500} defaultValue={details.intro} /></label>
+      <label>Details (one per line, 1 to 8)<textarea name="details_items" required rows={6} defaultValue={details.items.join("\n")} /></label>
+      <label>Note under the details (optional)<textarea name="details_note" rows={3} maxLength={500} defaultValue={details.note} /></label>
+      <Result state={state} />
+      <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save page text"}</button>
+    </form>
   );
 }

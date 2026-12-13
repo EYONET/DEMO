@@ -39,6 +39,9 @@ const contentSectionGroups = [
       { href: "/admin/content#service-page-area", label: "Service area text" },
       { href: "/admin/content#residential-cleaning-options", label: "Residential: Standard & Deep" },
       { href: "/admin/content#car-detailing-levels", label: "Car Detailing: levels" },
+      { href: "/admin/content#service-request-carpet-cleaning", label: "Carpet Cleaning page" },
+      { href: "/admin/content#service-request-upholstery-cleaning", label: "Upholstery Cleaning page" },
+      { href: "/admin/content#service-request-post-construction-cleaning", label: "Post-Construction page" },
     ],
   },
   {

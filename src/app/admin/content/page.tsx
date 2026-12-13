@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AdminShell from "@/app/admin/admin-shell";
 import {
+  ServiceRequestPageForm,
   AboutPageCopyForm,
   AboutPageImageForm,
   CarDetailingLevelsForm,
@@ -26,6 +27,7 @@ import {
   ServicePageAreaForm,
 } from "@/app/admin/content/cms-forms";
 import {
+  getPublicServiceRequestPage,
   getPublicAboutPage,
   getPublicCarDetailingLevels,
   getPublicContactDetails,
@@ -41,6 +43,7 @@ import {
   getPublicServiceHowItWorks,
   getPublicServicePageArea,
 } from "@/lib/site-content";
+import { SERVICE_REQUEST_PAGE_OPTIONS } from "@/lib/service-request-page";
 import { DEFAULT_HOMEPAGE_ABOUT_IMAGE_URL } from "@/lib/homepage-about";
 import { DEFAULT_HOMEPAGE_HERO_IMAGE_URL } from "@/lib/homepage-hero";
 import { getHomepageImageUrl } from "@/lib/homepage-media";
@@ -93,6 +96,7 @@ export default async function ContentManagementPage({
     carDetailingLevels,
     servicePageArea,
     aboutPage,
+    serviceRequestPages,
   ] = await Promise.all([
     supabase
       .from("services")
@@ -118,6 +122,9 @@ export default async function ContentManagementPage({
     getPublicCarDetailingLevels(),
     getPublicServicePageArea(),
     getPublicAboutPage(),
+    Promise.all(
+      SERVICE_REQUEST_PAGE_OPTIONS.map((option) => getPublicServiceRequestPage(option.slug)),
+    ),
   ]);
 
   if (serviceError) throw new Error("Unable to load editable services.", { cause: serviceError });
@@ -295,6 +302,21 @@ export default async function ContentManagementPage({
           <article className="cms-card">
             <ResidentialCleaningOptionsForm settings={residentialCleaningOptions} />
           </article>
+        </section>
+
+        <section className="cms-section" id="service-request-pages">
+          <div className="cms-section-heading">
+            <div><span className="eyebrow">Service pages</span><h2>Carpet, Upholstery &amp; Post-Construction pages</h2></div>
+            <p>The text at the top of each page and its &quot;details to share&quot; section. The estimate form, image, and the shared sections below them are managed elsewhere.</p>
+          </div>
+          <div className="cms-grid">
+            {SERVICE_REQUEST_PAGE_OPTIONS.map((option, index) => (
+              <article className="cms-card cms-narrow" id={`service-request-${option.slug}`} key={option.slug}>
+                <div className="cms-card-heading"><h3>{option.label}</h3></div>
+                <ServiceRequestPageForm slug={option.slug} values={serviceRequestPages[index]} />
+              </article>
+            ))}
+          </div>
         </section>
 
         <section className="cms-section" id="car-detailing-levels">

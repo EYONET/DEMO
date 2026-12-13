@@ -5,23 +5,20 @@ import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import ServiceContactStrip from "@/components/service-contact-strip";
 import ServiceAreaSection from "@/components/service-area-section";
+import { getPublicServiceRequestPage } from "@/lib/site-content";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
 
-const requestDetails = [
-  "Property type and approximate number of rooms",
-  "Larger carpeted areas and stairs",
-  "Which floors have carpet",
-  "Pet-related concerns or other priorities",
-];
-
-export default function CarpetCleaningPage({
+export default async function CarpetCleaningPage({
   services,
   service,
 }: {
   services: PublishedService[];
   service: PublishedService;
 }) {
+  const content = await getPublicServiceRequestPage("carpet-cleaning");
+  const { hero, details } = content;
+
   return (
     <main id="main">
       <section className="crown-carpet-hero">
@@ -39,19 +36,15 @@ export default function CarpetCleaningPage({
             <InquiryForm services={services} defaultServiceId={service.id} />
           </div>
           <div className="crown-carpet-hero-copy">
-            <p className="crown-eyebrow">Carpet cleaning</p>
+            <p className="crown-eyebrow">{hero.eyebrow}</p>
             <h1>
-              Carpet care
-              <span>for your space</span>
-              <small>Denver &amp; Metro Area</small>
+              {hero.headingLead}
+              {hero.headingAccent && <span>{hero.headingAccent}</span>}
+              {hero.headingSmall && <small>{hero.headingSmall}</small>}
             </h1>
-            <p>
-              Tell Crown about the carpeted areas you would like to discuss.
-              Add room count, stairs, floors, and any special requests to your
-              message so the team can follow up about scope and availability.
-            </p>
+            <p>{hero.intro}</p>
             <Link className="crown-button crown-button-primary" href="#details">
-              Details to share <span aria-hidden="true">↓</span>
+              {hero.buttonLabel} <span aria-hidden="true">↓</span>
             </Link>
             <span className="crown-carpet-photo-note">
               Illustrative stock image · not Crown project work
@@ -68,31 +61,28 @@ export default function CarpetCleaningPage({
         <div className="crown-container">
           <div className="crown-section-heading">
             <div>
-              <p className="crown-eyebrow">Help us understand your request</p>
+              <p className="crown-eyebrow">{details.eyebrow}</p>
               <h2 id="carpet-details-heading">
-                A few details help
-                <br />
-                <span>start the conversation.</span>
+                {details.headingLead}
+                {details.headingAccent && (
+                  <>
+                    <br />
+                    <span>{details.headingAccent}</span>
+                  </>
+                )}
               </h2>
             </div>
-            <p>
-              The shared estimate form keeps things simple. Use its message
-              field for any details or requests you want the team to review.
-            </p>
+            <p>{details.intro}</p>
           </div>
           <ul className="crown-carpet-detail-grid">
-            {requestDetails.map((detail, index) => (
-              <li key={detail}>
+            {details.items.map((detail, index) => (
+              <li key={`${index}-${detail}`}>
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <h3>{detail}</h3>
               </li>
             ))}
           </ul>
-          <p className="crown-carpet-options-note">
-            If you have pet-related concerns or a preferred drying window,
-            mention them in your request. The team can discuss options and
-            availability with you.
-          </p>
+          {details.note && <p className="crown-carpet-options-note">{details.note}</p>}
         </div>
       </section>
 

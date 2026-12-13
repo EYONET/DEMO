@@ -5,6 +5,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
+  parseServiceRequestPageForm,
+  serviceRequestPageKey,
+} from "@/lib/service-request-page";
+import {
   ABOUT_PAGE_KEY,
   DEFAULT_ABOUT_MAIN_IMAGE_ALT,
   DEFAULT_ABOUT_SECOND_IMAGE_ALT,
@@ -1877,4 +1881,32 @@ export async function restoreAboutPageSecondImage(
   formData: FormData,
 ): Promise<ContentActionState> {
   return restoreAboutPageImage("second", formData);
+}
+
+// ---------------------------------------------------------------------------
+// Carpet, Upholstery and Post-Construction page text (one key per service).
+// ---------------------------------------------------------------------------
+
+export async function saveServiceRequestPage(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const parsed = parseServiceRequestPageForm((name) => value(formData, name));
+  if (!parsed.ok) return { message: parsed.message };
+
+  const { supabase, user } = await requireContentStaff();
+  const { error } = await supabase.from("site_settings").upsert({
+    key: serviceRequestPageKey(parsed.slug),
+    value: parsed.data as unknown as Json,
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (error) {
+    console.error("Unable to save service page text.", { code: error.code });
+    return { message: "Unable to save the page text. Please try again." };
+  }
+
+  revalidatePath("/services/[slug]", "page");
+  revalidatePath("/admin/content");
+  return { success: true, message: "Page text saved." };
 }

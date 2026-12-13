@@ -5,23 +5,20 @@ import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import ServiceContactStrip from "@/components/service-contact-strip";
 import ServiceAreaSection from "@/components/service-area-section";
+import { getPublicServiceRequestPage } from "@/lib/site-content";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
 
-const requestDetails = [
-  "Type of property and areas to discuss",
-  "Current stage of the project",
-  "Approximate size of the areas",
-  "Your ZIP code and preferred way to be contacted",
-];
-
-export default function PostConstructionCleaningPage({
+export default async function PostConstructionCleaningPage({
   services,
   service,
 }: {
   services: PublishedService[];
   service: PublishedService;
 }) {
+  const content = await getPublicServiceRequestPage("post-construction-cleaning");
+  const { hero, details } = content;
+
   return (
     <main id="main">
       <section className="crown-service-request-hero">
@@ -36,19 +33,15 @@ export default function PostConstructionCleaningPage({
         <div className="crown-service-request-overlay" />
         <div className="crown-container crown-service-request-grid crown-service-request-grid-reversed">
           <div className="crown-service-request-copy">
-            <p className="crown-eyebrow">Post-construction cleaning</p>
+            <p className="crown-eyebrow">{hero.eyebrow}</p>
             <h1>
-              A new space
-              <span>after the work</span>
-              <small>Denver &amp; Metro Area</small>
+              {hero.headingLead}
+              {hero.headingAccent && <span>{hero.headingAccent}</span>}
+              {hero.headingSmall && <small>{hero.headingSmall}</small>}
             </h1>
-            <p>
-              Share a few details about the property and project so Crown can
-              follow up to discuss your post-construction cleaning request,
-              scope, and availability.
-            </p>
+            <p>{hero.intro}</p>
             <Link className="crown-button crown-button-primary" href="#request-details">
-              Details to share <span aria-hidden="true">↓</span>
+              {hero.buttonLabel} <span aria-hidden="true">↓</span>
             </Link>
             <span className="crown-service-request-photo-note">
               Illustrative stock image · not Crown project work
@@ -68,32 +61,28 @@ export default function PostConstructionCleaningPage({
         <div className="crown-container">
           <div className="crown-section-heading">
             <div>
-              <p className="crown-eyebrow">Help us understand the project</p>
+              <p className="crown-eyebrow">{details.eyebrow}</p>
               <h2 id="construction-details-heading">
-                Put the important
-                <br />
-                <span>context in your request.</span>
+                {details.headingLead}
+                {details.headingAccent && (
+                  <>
+                    <br />
+                    <span>{details.headingAccent}</span>
+                  </>
+                )}
               </h2>
             </div>
-            <p>
-              Use the optional message field to describe the space and what
-              you would like the team to review. The requested scope is
-              confirmed with Crown.
-            </p>
+            <p>{details.intro}</p>
           </div>
           <ul className="crown-service-request-detail-grid">
-            {requestDetails.map((detail, index) => (
-              <li key={detail}>
+            {details.items.map((detail, index) => (
+              <li key={`${index}-${detail}`}>
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <h3>{detail}</h3>
               </li>
             ))}
           </ul>
-          <p className="crown-service-request-note">
-            Worksite conditions, requested tasks, and timing are discussed
-            with Crown. An inquiry does not confirm that a project is within
-            scope or reserve a service date.
-          </p>
+          {details.note && <p className="crown-service-request-note">{details.note}</p>}
         </div>
       </section>
 

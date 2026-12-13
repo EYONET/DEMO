@@ -5,23 +5,20 @@ import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import ServiceContactStrip from "@/components/service-contact-strip";
 import ServiceAreaSection from "@/components/service-area-section";
+import { getPublicServiceRequestPage } from "@/lib/site-content";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
 
-const requestDetails = [
-  "Type of upholstered item",
-  "How many pieces you would like to discuss",
-  "Any particular areas or concerns",
-  "Your ZIP code and preferred way to be contacted",
-];
-
-export default function UpholsteryCleaningPage({
+export default async function UpholsteryCleaningPage({
   services,
   service,
 }: {
   services: PublishedService[];
   service: PublishedService;
 }) {
+  const content = await getPublicServiceRequestPage("upholstery-cleaning");
+  const { hero, details } = content;
+
   return (
     <main id="main">
       <section className="crown-service-request-hero">
@@ -39,19 +36,15 @@ export default function UpholsteryCleaningPage({
             <InquiryForm services={services} defaultServiceId={service.id} />
           </div>
           <div className="crown-service-request-copy">
-            <p className="crown-eyebrow">Upholstery cleaning</p>
+            <p className="crown-eyebrow">{hero.eyebrow}</p>
             <h1>
-              Care for
-              <span>upholstered furnishings</span>
-              <small>Denver &amp; Metro Area</small>
+              {hero.headingLead}
+              {hero.headingAccent && <span>{hero.headingAccent}</span>}
+              {hero.headingSmall && <small>{hero.headingSmall}</small>}
             </h1>
-            <p>
-              Tell Crown which upholstered items you would like to discuss and
-              what you would like the team to know. They will follow up to
-              discuss the requested scope and availability.
-            </p>
+            <p>{hero.intro}</p>
             <Link className="crown-button crown-button-primary" href="#request-details">
-              Details to share <span aria-hidden="true">↓</span>
+              {hero.buttonLabel} <span aria-hidden="true">↓</span>
             </Link>
             <span className="crown-service-request-photo-note">
               Illustrative stock image · not Crown project work
@@ -68,31 +61,28 @@ export default function UpholsteryCleaningPage({
         <div className="crown-container">
           <div className="crown-section-heading">
             <div>
-              <p className="crown-eyebrow">Help us understand your request</p>
+              <p className="crown-eyebrow">{details.eyebrow}</p>
               <h2 id="upholstery-details-heading">
-                Start with a few
-                <br />
-                <span>useful details.</span>
+                {details.headingLead}
+                {details.headingAccent && (
+                  <>
+                    <br />
+                    <span>{details.headingAccent}</span>
+                  </>
+                )}
               </h2>
             </div>
-            <p>
-              There is no separate furniture checklist on this page. Use the
-              optional message field to describe what you would like Crown to
-              review.
-            </p>
+            <p>{details.intro}</p>
           </div>
           <ul className="crown-service-request-detail-grid">
-            {requestDetails.map((detail, index) => (
-              <li key={detail}>
+            {details.items.map((detail, index) => (
+              <li key={`${index}-${detail}`}>
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <h3>{detail}</h3>
               </li>
             ))}
           </ul>
-          <p className="crown-service-request-note">
-            Cleaning methods, fabric suitability, and the final task list are
-            confirmed with Crown before service.
-          </p>
+          {details.note && <p className="crown-service-request-note">{details.note}</p>}
         </div>
       </section>
 
