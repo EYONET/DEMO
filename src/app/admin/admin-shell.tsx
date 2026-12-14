@@ -47,6 +47,7 @@ const contentSectionGroups = [
       { href: "/admin/content#commercial-page", label: "Commercial Cleaning page" },
       { href: "/admin/content#residential-page", label: "Residential page" },
       { href: "/admin/content#car-detailing-page", label: "Car Detailing page" },
+      { href: "/admin/content#service-about", label: "About this service" },
     ],
   },
   {

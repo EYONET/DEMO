@@ -34,6 +34,12 @@ import {
 } from "@/lib/light-deep-page";
 import type { LightDeepPageSettings } from "@/lib/light-deep-page";
 import {
+  defaultServiceAboutSettings,
+  parseServiceAboutSettings,
+  serviceAboutKey,
+} from "@/lib/service-about";
+import type { ServiceAboutSettings, ServiceAboutSlug } from "@/lib/service-about";
+import {
   CAR_DETAILING_PAGE_KEY,
   defaultCarDetailingPageSettings,
   parseCarDetailingPageSettings,
@@ -745,5 +751,30 @@ export async function getPublicCarDetailingPage(): Promise<CarDetailingPageSetti
       message: parseError instanceof Error ? parseError.message : "Invalid settings",
     });
     return defaultCarDetailingPageSettings;
+  }
+}
+
+export async function getPublicServiceAbout(slug: ServiceAboutSlug): Promise<ServiceAboutSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", serviceAboutKey(slug))
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the About this service text.", { cause: error });
+  }
+  if (!data) return defaultServiceAboutSettings[slug];
+
+  try {
+    return parseServiceAboutSettings(data.value);
+  } catch (parseError) {
+    // Never take the public page down because of bad stored content.
+    console.error("Stored About this service settings are invalid.", {
+      slug,
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return defaultServiceAboutSettings[slug];
   }
 }

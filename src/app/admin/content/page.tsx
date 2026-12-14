@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AdminShell from "@/app/admin/admin-shell";
 import {
+  ServiceAboutForm,
   CarDetailingPageForm,
   ResidentialPageForm,
   CommercialPageForm,
@@ -32,6 +33,7 @@ import {
   ServicePageAreaForm,
 } from "@/app/admin/content/cms-forms";
 import {
+  getPublicServiceAbout,
   getPublicCarDetailingPage,
   getPublicResidentialPage,
   getPublicCommercialPage,
@@ -56,6 +58,7 @@ import {
 import apartmentImageOne from "../../../../img/a1.jpg";
 import apartmentImageTwo from "../../../../img/a2.jpg";
 import apartmentImageThree from "../../../../img/a3.jpg";
+import { SERVICE_ABOUT_OPTIONS } from "@/lib/service-about";
 import { SERVICE_REQUEST_PAGE_OPTIONS } from "@/lib/service-request-page";
 import { DEFAULT_HOMEPAGE_ABOUT_IMAGE_URL } from "@/lib/homepage-about";
 import { DEFAULT_HOMEPAGE_HERO_IMAGE_URL } from "@/lib/homepage-hero";
@@ -128,6 +131,7 @@ export default async function ContentManagementPage({
     apartmentImages,
     carDetailingPage,
     carImage,
+    serviceAbouts,
   ] = await Promise.all([
     supabase
       .from("services")
@@ -168,6 +172,7 @@ export default async function ContentManagementPage({
     Promise.all(APARTMENT_SLUGS.map((slug) => getPublicServiceRequestImage(slug))),
     getPublicCarDetailingPage(),
     getPublicServiceRequestImage("car-detailing"),
+    Promise.all(SERVICE_ABOUT_OPTIONS.map((option) => getPublicServiceAbout(option.slug))),
   ]);
 
   if (serviceError) throw new Error("Unable to load editable services.", { cause: serviceError });
@@ -482,6 +487,21 @@ export default async function ContentManagementPage({
               />
               <CarDetailingPageForm values={carDetailingPage} />
             </article>
+          </div>
+        </section>
+
+        <section className="cms-section" id="service-about">
+          <div className="cms-section-heading">
+            <div><span className="eyebrow">Service pages</span><h2>About this service</h2></div>
+            <p>The &quot;About this service&quot; block near the bottom of each service page: a heading, a short text and a button that scrolls to the estimate form. Move-In / Move-Out edits its own in its page card.</p>
+          </div>
+          <div className="cms-grid">
+            {SERVICE_ABOUT_OPTIONS.map((option, index) => (
+              <article className="cms-card" id={`service-about-${option.slug}`} key={option.slug}>
+                <div className="cms-card-heading"><h3>{option.label}</h3></div>
+                <ServiceAboutForm slug={option.slug} values={serviceAbouts[index]} />
+              </article>
+            ))}
           </div>
         </section>
 

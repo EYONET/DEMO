@@ -6,6 +6,7 @@ import apartmentImageThree from "../../img/a3.jpg";
 import CleaningOptionsSummary from "@/components/cleaning-options-summary";
 import InquiryForm from "@/components/inquiry-form";
 import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
+import ServiceAboutSection from "@/components/service-about-section";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import ServiceContactStrip from "@/components/service-contact-strip";
 import ServiceAreaSection from "@/components/service-area-section";
@@ -166,6 +167,8 @@ export default async function ResidentialDeepCleaningPage({
           </div>
         </div>
       </section>
+
+      <ServiceAboutSection slug="residential-deep-cleaning" />
 
       <SatisfactionGuarantee />
 

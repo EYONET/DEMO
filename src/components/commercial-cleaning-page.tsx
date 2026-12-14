@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import InquiryForm from "@/components/inquiry-form";
 import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
+import ServiceAboutSection from "@/components/service-about-section";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import ServiceContactStrip from "@/components/service-contact-strip";
 import ServiceAreaSection from "@/components/service-area-section";
@@ -133,6 +134,8 @@ export default async function CommercialCleaningPage({
           </div>
         </div>
       </section>
+
+      <ServiceAboutSection slug="commercial-cleaning" />
 
       <SatisfactionGuarantee />
 

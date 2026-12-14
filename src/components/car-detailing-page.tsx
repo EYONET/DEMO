@@ -3,6 +3,7 @@ import Link from "next/link";
 import CarDetailingLevels from "@/components/car-detailing-levels";
 import InquiryForm from "@/components/inquiry-form";
 import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
+import ServiceAboutSection from "@/components/service-about-section";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import ServiceContactStrip from "@/components/service-contact-strip";
 import ServiceAreaSection from "@/components/service-area-section";
@@ -70,6 +71,8 @@ export default async function CarDetailingPage({
       <CarDetailingLevels />
 
       <SatisfactionGuarantee />
+
+      <ServiceAboutSection slug="car-detailing" />
 
       <ServiceHowItWorks slug="car-detailing" />
 

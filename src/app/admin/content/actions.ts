@@ -7,6 +7,7 @@ import { z } from "zod";
 import { CAR_DETAILING_PAGE_KEY, parseCarDetailingPageForm } from "@/lib/car-detailing-page";
 import { COMMERCIAL_PAGE_KEY, parseCommercialPageForm } from "@/lib/commercial-page";
 import { RESIDENTIAL_PAGE_KEY, parseResidentialPageForm } from "@/lib/residential-page";
+import { parseServiceAboutForm, serviceAboutKey } from "@/lib/service-about";
 import {
   MOVE_IN_MOVE_OUT_PAGE_KEY,
   parseMoveInMoveOutPageForm,
@@ -2184,4 +2185,32 @@ export async function saveCarDetailingPage(
   revalidatePath("/services/[slug]", "page");
   revalidatePath("/admin/content");
   return { success: true, message: "Page text saved." };
+}
+
+// ---------------------------------------------------------------------------
+// "About this service" section of the service pages.
+// ---------------------------------------------------------------------------
+
+export async function saveServiceAbout(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const parsed = parseServiceAboutForm((name) => value(formData, name));
+  if (!parsed.ok) return { message: parsed.message };
+
+  const { supabase, user } = await requireContentStaff();
+  const { error } = await supabase.from("site_settings").upsert({
+    key: serviceAboutKey(parsed.slug),
+    value: parsed.data as unknown as Json,
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (error) {
+    console.error("Unable to save the About this service text.", { code: error.code });
+    return { message: "Unable to save the text. Please try again." };
+  }
+
+  revalidatePath("/services/[slug]", "page");
+  revalidatePath("/admin/content");
+  return { success: true, message: "Text saved." };
 }

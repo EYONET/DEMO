@@ -8,6 +8,7 @@ import {
   serviceCategoryOptions,
 } from "@/lib/service-categories";
 import {
+  saveServiceAbout,
   saveCarDetailingPage,
   saveResidentialPage,
   saveCommercialPage,
@@ -56,6 +57,7 @@ import type { AboutPageSection, AboutPageSectionKey } from "@/lib/about-page";
 import type { CarDetailingPageSettings } from "@/lib/car-detailing-page";
 import type { CommercialPageSettings } from "@/lib/commercial-page";
 import type { ResidentialPageSettings } from "@/lib/residential-page";
+import type { ServiceAboutSettings, ServiceAboutSlug } from "@/lib/service-about";
 import type { MoveInMoveOutPageSettings } from "@/lib/move-in-move-out-page";
 import type {
   ServiceHeroImageSlug,
@@ -2185,6 +2187,32 @@ export function CarDetailingPageForm({ values }: { values: CarDetailingPageSetti
       <label>Button label<input name="hero_button_label" required maxLength={40} defaultValue={hero.buttonLabel} /></label>
       <Result state={state} />
       <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save page text"}</button>
+    </form>
+  );
+}
+
+export function ServiceAboutForm({
+  slug,
+  values,
+}: {
+  slug: ServiceAboutSlug;
+  values: ServiceAboutSettings;
+}) {
+  const [state, action, pending] = useActionState(saveServiceAbout, emptyState);
+  return (
+    <form className="cms-form" action={action}>
+      <input type="hidden" name="slug" value={slug} />
+      <p className="cms-help">
+        Plain text only. Separate paragraphs with a blank line. The button
+        scrolls to the estimate form.
+      </p>
+      <label>Small heading<input name="eyebrow" required maxLength={80} defaultValue={values.eyebrow} /></label>
+      <label>Heading (first line)<input name="heading_lead" required maxLength={80} defaultValue={values.headingLead} /></label>
+      <label>Heading (highlighted line, optional)<input name="heading_accent" maxLength={80} defaultValue={values.headingAccent} /></label>
+      <label>Text<textarea name="body" required rows={8} maxLength={1500} defaultValue={values.body} /></label>
+      <label>Button label<input name="button_label" required maxLength={40} defaultValue={values.buttonLabel} /></label>
+      <Result state={state} />
+      <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save text"}</button>
     </form>
   );
 }
