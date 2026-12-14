@@ -4,7 +4,9 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { CAR_DETAILING_PAGE_KEY, parseCarDetailingPageForm } from "@/lib/car-detailing-page";
 import { COMMERCIAL_PAGE_KEY, parseCommercialPageForm } from "@/lib/commercial-page";
+import { RESIDENTIAL_PAGE_KEY, parseResidentialPageForm } from "@/lib/residential-page";
 import {
   MOVE_IN_MOVE_OUT_PAGE_KEY,
   parseMoveInMoveOutPageForm,
@@ -2123,6 +2125,59 @@ export async function saveCommercialPage(
   });
   if (error) {
     console.error("Unable to save the Commercial page text.", { code: error.code });
+    return { message: "Unable to save the page text. Please try again." };
+  }
+
+  revalidatePath("/services/[slug]", "page");
+  revalidatePath("/admin/content");
+  return { success: true, message: "Page text saved." };
+}
+
+// ---------------------------------------------------------------------------
+// Residential and Car Detailing page text.
+// ---------------------------------------------------------------------------
+
+export async function saveResidentialPage(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const parsed = parseResidentialPageForm((name) => value(formData, name));
+  if (!parsed.ok) return { message: parsed.message };
+
+  const { supabase, user } = await requireContentStaff();
+  const { error } = await supabase.from("site_settings").upsert({
+    key: RESIDENTIAL_PAGE_KEY,
+    value: parsed.data as unknown as Json,
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (error) {
+    console.error("Unable to save the Residential page text.", { code: error.code });
+    return { message: "Unable to save the page text. Please try again." };
+  }
+
+  revalidatePath("/services/[slug]", "page");
+  revalidatePath("/admin/content");
+  return { success: true, message: "Page text saved." };
+}
+
+
+export async function saveCarDetailingPage(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const parsed = parseCarDetailingPageForm((name) => value(formData, name));
+  if (!parsed.ok) return { message: parsed.message };
+
+  const { supabase, user } = await requireContentStaff();
+  const { error } = await supabase.from("site_settings").upsert({
+    key: CAR_DETAILING_PAGE_KEY,
+    value: parsed.data as unknown as Json,
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (error) {
+    console.error("Unable to save the Car Detailing page text.", { code: error.code });
     return { message: "Unable to save the page text. Please try again." };
   }
 

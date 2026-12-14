@@ -6,23 +6,38 @@ import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import ServiceContactStrip from "@/components/service-contact-strip";
 import ServiceAreaSection from "@/components/service-area-section";
+import { getHomepageImageUrl } from "@/lib/homepage-media";
+import {
+  getPublicCarDetailingPage,
+  getPublicServiceRequestImage,
+} from "@/lib/site-content";
 import type { PublishedService } from "@/lib/services";
 import { getStockServiceImageUrl } from "@/lib/services";
 
-export default function CarDetailingPage({
+export default async function CarDetailingPage({
   services,
   service,
 }: {
   services: PublishedService[];
   service: PublishedService;
 }) {
+  const [content, image] = await Promise.all([
+    getPublicCarDetailingPage(),
+    getPublicServiceRequestImage("car-detailing"),
+  ]);
+  const { hero } = content;
+
   return (
     <main id="main">
       <section className="crown-car-hero">
         <Image
           className="crown-car-hero-image"
-          src={getStockServiceImageUrl(service.category, 1800)}
-          alt="Illustrative stock image of a car; not Crown project work"
+          src={
+            image.imagePath
+              ? getHomepageImageUrl(image.imagePath)
+              : getStockServiceImageUrl(service.category, 1800)
+          }
+          alt={image.imageAlt}
           fill
           preload
           sizes="100vw"
@@ -30,22 +45,20 @@ export default function CarDetailingPage({
         <div className="crown-car-hero-overlay" />
         <div className="crown-container crown-car-hero-grid">
           <div className="crown-car-hero-copy">
-            <p className="crown-eyebrow">Car detailing</p>
+            <p className="crown-eyebrow">{hero.eyebrow}</p>
             <h1>
-              Standard or Deep
-              <span>Car Detailing</span>
-              <small>Denver &amp; Metro Area</small>
+              {hero.headingLead}
+              {hero.headingAccent && <span>{hero.headingAccent}</span>}
+              {hero.headingSmall && <small>{hero.headingSmall}</small>}
             </h1>
-            <p>
-              Choose the level you would like to discuss, then share a few
-              details about your vehicle. Crown will follow up to confirm
-              requested work and availability.
-            </p>
+            <p>{hero.intro}</p>
             <Link className="crown-button crown-button-primary" href="#detailing-levels">
-              Explore the options <span aria-hidden="true">↓</span>
+              {hero.buttonLabel} <span aria-hidden="true">↓</span>
             </Link>
             <span className="crown-car-photo-note">
-              Illustrative stock image · not Crown project work
+              {image.isProjectPhoto
+                ? "Crown project photo · shared with permission"
+                : "Illustrative stock image · not Crown project work"}
             </span>
           </div>
           <div className="crown-car-hero-form" id="estimate">

@@ -8,6 +8,8 @@ import {
   serviceCategoryOptions,
 } from "@/lib/service-categories";
 import {
+  saveCarDetailingPage,
+  saveResidentialPage,
   saveCommercialPage,
   saveMoveInMoveOutPage,
   restoreServiceRequestImage,
@@ -51,7 +53,9 @@ import {
 import { ToastResult } from "@/app/admin/cms-feedback";
 import type { HomepageAboutSettings } from "@/lib/homepage-about";
 import type { AboutPageSection, AboutPageSectionKey } from "@/lib/about-page";
+import type { CarDetailingPageSettings } from "@/lib/car-detailing-page";
 import type { CommercialPageSettings } from "@/lib/commercial-page";
+import type { ResidentialPageSettings } from "@/lib/residential-page";
 import type { MoveInMoveOutPageSettings } from "@/lib/move-in-move-out-page";
 import type {
   ServiceHeroImageSlug,
@@ -2119,6 +2123,66 @@ export function CommercialPageForm({ values }: { values: CommercialPageSettings 
           <label>Checklist (one line per task, 1 to 10)<textarea name={`area_${index + 1}_tasks`} required rows={6} defaultValue={card.tasks.join("\n")} /></label>
         </fieldset>
       ))}
+      <Result state={state} />
+      <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save page text"}</button>
+    </form>
+  );
+}
+
+export function ResidentialPageForm({ values }: { values: ResidentialPageSettings }) {
+  const [state, action, pending] = useActionState(saveResidentialPage, emptyState);
+  const { hero, apartments } = values;
+  return (
+    <form className="cms-form" action={action}>
+      <p className="cms-help">
+        Plain text only. Do not add unapproved claims, prices, or HTML. The
+        Standard &amp; Deep section is edited in its own card (Residential:
+        Standard &amp; Deep), and the sections shared by every service page in
+        theirs. The estimate form is fixed.
+      </p>
+      <p className="cms-help"><strong>Top of the page</strong></p>
+      <label>Small heading<input name="hero_eyebrow" required maxLength={80} defaultValue={hero.eyebrow} /></label>
+      <label>Heading (first line)<input name="hero_heading_lead" required maxLength={80} defaultValue={hero.headingLead} /></label>
+      <label>Heading (second line, optional)<input name="hero_heading_accent" maxLength={80} defaultValue={hero.headingAccent} /></label>
+      <label>Introduction<textarea name="hero_intro" required rows={7} maxLength={800} defaultValue={hero.intro} /></label>
+      <label>Main button label<input name="hero_primary_button_label" required maxLength={40} defaultValue={hero.primaryButtonLabel} /></label>
+      <label>Second button label<input name="hero_secondary_button_label" required maxLength={40} defaultValue={hero.secondaryButtonLabel} /></label>
+
+      <p className="cms-help"><strong>Apartment cleaning section (3 cards)</strong></p>
+      <label>Small heading<input name="apartments_eyebrow" required maxLength={80} defaultValue={apartments.eyebrow} /></label>
+      <label>Heading (first line)<input name="apartments_heading_lead" required maxLength={80} defaultValue={apartments.headingLead} /></label>
+      <label>Heading (second line, optional)<input name="apartments_heading_accent" maxLength={80} defaultValue={apartments.headingAccent} /></label>
+      <label>Introduction<textarea name="apartments_intro" required rows={3} maxLength={500} defaultValue={apartments.intro} /></label>
+      <label>Card link label (same on every card)<input name="apartments_link_label" required maxLength={40} defaultValue={apartments.linkLabel} /></label>
+      {apartments.cards.map((card, index) => (
+        <fieldset className="cms-fieldset" key={index}>
+          <legend>Card {index + 1}</legend>
+          <label>Title<input name={`apartment_${index + 1}_title`} required maxLength={100} defaultValue={card.title} /></label>
+          <label>Text<textarea name={`apartment_${index + 1}_description`} required rows={5} maxLength={500} defaultValue={card.description} /></label>
+        </fieldset>
+      ))}
+      <Result state={state} />
+      <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save page text"}</button>
+    </form>
+  );
+}
+
+export function CarDetailingPageForm({ values }: { values: CarDetailingPageSettings }) {
+  const [state, action, pending] = useActionState(saveCarDetailingPage, emptyState);
+  const { hero } = values;
+  return (
+    <form className="cms-form" action={action}>
+      <p className="cms-help">
+        Plain text only. The two-level cards are edited in their own card (Car
+        Detailing: levels). The estimate form is fixed.
+      </p>
+      <p className="cms-help"><strong>Top of the page</strong></p>
+      <label>Small heading<input name="hero_eyebrow" required maxLength={80} defaultValue={hero.eyebrow} /></label>
+      <label>Heading (first line)<input name="hero_heading_lead" required maxLength={80} defaultValue={hero.headingLead} /></label>
+      <label>Heading (highlighted line, optional)<input name="hero_heading_accent" maxLength={80} defaultValue={hero.headingAccent} /></label>
+      <label>Line under the heading (optional)<input name="hero_heading_small" maxLength={80} defaultValue={hero.headingSmall} /></label>
+      <label>Introduction<textarea name="hero_intro" required rows={4} maxLength={500} defaultValue={hero.intro} /></label>
+      <label>Button label<input name="hero_button_label" required maxLength={40} defaultValue={hero.buttonLabel} /></label>
       <Result state={state} />
       <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save page text"}</button>
     </form>

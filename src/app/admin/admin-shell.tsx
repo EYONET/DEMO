@@ -45,6 +45,8 @@ const contentSectionGroups = [
       { href: "/admin/content#service-request-post-construction-cleaning", label: "Post-Construction page" },
       { href: "/admin/content#move-in-move-out-page", label: "Move-In / Move-Out page" },
       { href: "/admin/content#commercial-page", label: "Commercial Cleaning page" },
+      { href: "/admin/content#residential-page", label: "Residential page" },
+      { href: "/admin/content#car-detailing-page", label: "Car Detailing page" },
     ],
   },
   {

@@ -9,44 +9,29 @@ import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import ServiceContactStrip from "@/components/service-contact-strip";
 import ServiceAreaSection from "@/components/service-area-section";
+import { getHomepageImageUrl } from "@/lib/homepage-media";
+import {
+  getPublicResidentialPage,
+  getPublicServiceRequestImage,
+} from "@/lib/site-content";
 import type { ActiveServiceArea } from "@/lib/site-content";
 import { getStockServiceImageUrl, type PublishedService } from "@/lib/services";
-
-const apartmentServices = [
-  {
-    title: "Professional Cleaning for Apartments",
-    image: apartmentImageOne,
-    alt: "A flat mop cleaning an apartment floor",
-    description:
-      "Apartment living has plenty of conveniences, but keeping everything clean can be difficult when life is busy. Crown’s apartment cleaning is designed to help you enjoy a spotless living space without the hassle.",
-  },
-  {
-    title: "Condo Cleaning",
-    image: apartmentImageTwo,
-    alt: "Cleaning team members working together",
-    description:
-      "Condos can have distinct layouts and shared spaces that call for specialized cleaning. Crown’s condo-cleaning approach considers the needs of your home, including both the interior of your unit and common areas.",
-  },
-  {
-    title: "Other Apartment Cleaning Services",
-    image: apartmentImageThree,
-    alt: "A cleaner vacuuming a living room",
-    description:
-      "Crown takes pride in offering exceptional cleaning services for other residential properties. The goal is to make your apartment a place you enjoy coming home to, with flexible scheduling to fit a busy lifestyle. Compare the home-cleaning options above to explore the types of cleaning available.",
-  },
-];
 
 function ImageCard({
   title,
   image,
   alt,
   description,
+  linkLabel,
+  isProjectPhoto,
   index,
 }: {
   title: string;
-  image: StaticImageData;
+  image: StaticImageData | string;
   alt: string;
   description: string;
+  linkLabel: string;
+  isProjectPhoto: boolean;
   index: number;
 }) {
   return (
@@ -54,7 +39,9 @@ function ImageCard({
       <div className="crown-residential-card-image">
         <Image src={image} alt={alt} fill sizes="(max-width: 760px) 100vw, 33vw" />
         <span className="crown-image-label">
-          Illustrative image · not Crown project work
+          {isProjectPhoto
+            ? "Crown project photo · shared with permission"
+            : "Illustrative image · not Crown project work"}
         </span>
       </div>
       <div className="crown-residential-card-copy">
@@ -68,27 +55,45 @@ function ImageCard({
           aria-label={`Request an estimate for ${title}`}
           className="crown-residential-card-link"
         >
-          Discuss this service <span aria-hidden="true">↗</span>
+          {linkLabel} <span aria-hidden="true">↗</span>
         </Link>
       </div>
     </article>
   );
 }
 
-export default function ResidentialDeepCleaningPage({
+export default async function ResidentialDeepCleaningPage({
   services,
 }: {
   services: PublishedService[];
   /** No longer used: the Service area section loads its own data. */
   serviceAreas?: ActiveServiceArea[];
 }) {
+  const [content, heroImage, cardOne, cardTwo, cardThree] = await Promise.all([
+    getPublicResidentialPage(),
+    getPublicServiceRequestImage("residential-deep-cleaning"),
+    getPublicServiceRequestImage("residential-apartment-1"),
+    getPublicServiceRequestImage("residential-apartment-2"),
+    getPublicServiceRequestImage("residential-apartment-3"),
+  ]);
+  const { hero, apartments } = content;
+  const cardImages = [
+    { data: cardOne, fallback: apartmentImageOne },
+    { data: cardTwo, fallback: apartmentImageTwo },
+    { data: cardThree, fallback: apartmentImageThree },
+  ];
+
   return (
     <main id="main">
       <section className="crown-residential-hero">
         <Image
           className="crown-residential-hero-image"
-          src={getStockServiceImageUrl("residential_deep", 1800)}
-          alt="Illustrative stock image of a clean home; not Crown project work"
+          src={
+            heroImage.imagePath
+              ? getHomepageImageUrl(heroImage.imagePath)
+              : getStockServiceImageUrl("residential_deep", 1800)
+          }
+          alt={heroImage.imageAlt}
           fill
           preload
           sizes="100vw"
@@ -96,29 +101,24 @@ export default function ResidentialDeepCleaningPage({
         <div className="crown-residential-hero-overlay" />
         <div className="crown-container crown-residential-hero-grid">
           <div className="crown-residential-hero-copy">
-            <p className="crown-eyebrow">Residential cleaning</p>
+            <p className="crown-eyebrow">{hero.eyebrow}</p>
             <h1>
-              Residential Deep Cleaning
-              <span>Denver &amp; Metro Area</span>
+              {hero.headingLead}
+              {hero.headingAccent && <span>{hero.headingAccent}</span>}
             </h1>
-            <p>
-              A busy schedule can make it hard to keep up with cleaning. Crown
-              is a phone call away, and our experienced cleaners can handle the
-              work while you relax or get on with your day. Explore Standard,
-              Deep, and move-in / move-out options below to discuss what a
-              visit may include. Send an estimate request and the team will
-              follow up about your space and service needs.
-            </p>
+            <p>{hero.intro}</p>
             <div className="crown-residential-hero-actions">
               <Link className="crown-button crown-button-primary" href="#residential-services">
-                Explore cleaning options <span aria-hidden="true">↓</span>
+                {hero.primaryButtonLabel} <span aria-hidden="true">↓</span>
               </Link>
               <Link className="crown-button crown-button-secondary" href="#how-it-works">
-                How it works
+                {hero.secondaryButtonLabel}
               </Link>
             </div>
             <span className="crown-residential-photo-note">
-              Illustrative stock image · not Crown project work
+              {heroImage.isProjectPhoto
+                ? "Crown project photo · shared with permission"
+                : "Illustrative stock image · not Crown project work"}
             </span>
           </div>
           <div className="crown-residential-hero-form" id="estimate">
@@ -133,21 +133,35 @@ export default function ResidentialDeepCleaningPage({
         <div className="crown-container">
           <div className="crown-section-heading">
             <div>
-              <p className="crown-eyebrow">Homes of different sizes</p>
+              <p className="crown-eyebrow">{apartments.eyebrow}</p>
               <h2>
-                Apartment Cleaning
-                <br />
-                <span>Services in Colorado</span>
+                {apartments.headingLead}
+                {apartments.headingAccent && (
+                  <>
+                    <br />
+                    <span>{apartments.headingAccent}</span>
+                  </>
+                )}
               </h2>
             </div>
-            <p>
-              Apartment and condo cleaning can be shaped around the layout of
-              your home, shared spaces, and day-to-day routine.
-            </p>
+            <p>{apartments.intro}</p>
           </div>
           <div className="crown-residential-card-grid">
-            {apartmentServices.map((service, index) => (
-              <ImageCard key={service.title} {...service} index={index + 1} />
+            {apartments.cards.map((card, index) => (
+              <ImageCard
+                key={index}
+                title={card.title}
+                description={card.description}
+                linkLabel={apartments.linkLabel}
+                image={
+                  cardImages[index].data.imagePath
+                    ? getHomepageImageUrl(cardImages[index].data.imagePath)
+                    : cardImages[index].fallback
+                }
+                alt={cardImages[index].data.imageAlt}
+                isProjectPhoto={cardImages[index].data.isProjectPhoto}
+                index={index + 1}
+              />
             ))}
           </div>
         </div>

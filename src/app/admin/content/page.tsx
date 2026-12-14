@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AdminShell from "@/app/admin/admin-shell";
 import {
+  CarDetailingPageForm,
+  ResidentialPageForm,
   CommercialPageForm,
   MoveInMoveOutPageForm,
   ServiceRequestImageForm,
@@ -30,6 +32,8 @@ import {
   ServicePageAreaForm,
 } from "@/app/admin/content/cms-forms";
 import {
+  getPublicCarDetailingPage,
+  getPublicResidentialPage,
   getPublicCommercialPage,
   getPublicMoveInMoveOutPage,
   getPublicServiceRequestImage,
@@ -49,12 +53,22 @@ import {
   getPublicServiceHowItWorks,
   getPublicServicePageArea,
 } from "@/lib/site-content";
+import apartmentImageOne from "../../../../img/a1.jpg";
+import apartmentImageTwo from "../../../../img/a2.jpg";
+import apartmentImageThree from "../../../../img/a3.jpg";
 import { SERVICE_REQUEST_PAGE_OPTIONS } from "@/lib/service-request-page";
 import { DEFAULT_HOMEPAGE_ABOUT_IMAGE_URL } from "@/lib/homepage-about";
 import { DEFAULT_HOMEPAGE_HERO_IMAGE_URL } from "@/lib/homepage-hero";
 import { getHomepageImageUrl } from "@/lib/homepage-media";
 import { getStockServiceImageUrl } from "@/lib/services";
 import { requireContentStaff } from "@/lib/staff-auth";
+
+const APARTMENT_SLUGS = [
+  "residential-apartment-1",
+  "residential-apartment-2",
+  "residential-apartment-3",
+] as const;
+const APARTMENT_DEFAULT_IMAGES = [apartmentImageOne, apartmentImageTwo, apartmentImageThree];
 
 export const metadata: Metadata = {
   title: "Site content | Crown Cleaning Solutions",
@@ -109,6 +123,11 @@ export default async function ContentManagementPage({
     moveImage,
     commercialPage,
     commercialImage,
+    residentialPage,
+    residentialImage,
+    apartmentImages,
+    carDetailingPage,
+    carImage,
   ] = await Promise.all([
     supabase
       .from("services")
@@ -144,6 +163,11 @@ export default async function ContentManagementPage({
     getPublicServiceRequestImage("move-in-move-out-cleaning"),
     getPublicCommercialPage(),
     getPublicServiceRequestImage("commercial-cleaning"),
+    getPublicResidentialPage(),
+    getPublicServiceRequestImage("residential-deep-cleaning"),
+    Promise.all(APARTMENT_SLUGS.map((slug) => getPublicServiceRequestImage(slug))),
+    getPublicCarDetailingPage(),
+    getPublicServiceRequestImage("car-detailing"),
   ]);
 
   if (serviceError) throw new Error("Unable to load editable services.", { cause: serviceError });
@@ -396,6 +420,67 @@ export default async function ContentManagementPage({
                 }
               />
               <CommercialPageForm values={commercialPage} />
+            </article>
+          </div>
+        </section>
+
+        <section className="cms-section" id="residential-page">
+          <div className="cms-section-heading">
+            <div><span className="eyebrow">Service pages</span><h2>Residential Deep Cleaning page</h2></div>
+            <p>The background image, the text at the top, and the apartment cleaning section with its three cards and their pictures. The Standard &amp; Deep section, the estimate form and the shared sections are managed elsewhere.</p>
+          </div>
+          <div className="cms-grid">
+            <article className="cms-card cms-narrow">
+              <div className="cms-card-heading"><h3>Residential Deep Cleaning</h3></div>
+              <ServiceRequestImageForm
+                slug="residential-deep-cleaning"
+                values={residentialImage}
+                imageUrl={
+                  residentialImage.imagePath
+                    ? getHomepageImageUrl(residentialImage.imagePath)
+                    : getStockServiceImageUrl("residential_deep", 900)
+                }
+              />
+              <ResidentialPageForm values={residentialPage} />
+            </article>
+            {apartmentImages.map((image, index) => (
+              <article className="cms-card" key={index}>
+                <div className="cms-card-heading"><h3>Apartment card {index + 1}: picture</h3></div>
+                <ServiceRequestImageForm
+                  slug={APARTMENT_SLUGS[index]}
+                  values={image}
+                  imageUrl={
+                    image.imagePath
+                      ? getHomepageImageUrl(image.imagePath)
+                      : APARTMENT_DEFAULT_IMAGES[index].src
+                  }
+                />
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="cms-section" id="car-detailing-page">
+          <div className="cms-section-heading">
+            <div><span className="eyebrow">Service pages</span><h2>Car Detailing page</h2></div>
+            <p>The background image and the text at the top of the Car Detailing page. The two-level cards (&quot;Car Detailing: levels&quot;), the estimate form and the shared sections are managed elsewhere.</p>
+          </div>
+          <div className="cms-grid">
+            <article className="cms-card cms-narrow">
+              <div className="cms-card-heading"><h3>Car Detailing</h3></div>
+              <ServiceRequestImageForm
+                slug="car-detailing"
+                values={carImage}
+                imageUrl={
+                  carImage.imagePath
+                    ? getHomepageImageUrl(carImage.imagePath)
+                    : getStockServiceImageUrl(
+                        services.find((service) => service.slug === "car-detailing")?.category ?? services[0].category,
+                        900,
+                      )
+                }
+              />
+              <CarDetailingPageForm values={carDetailingPage} />
             </article>
           </div>
         </section>

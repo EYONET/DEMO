@@ -34,6 +34,18 @@ import {
 } from "@/lib/light-deep-page";
 import type { LightDeepPageSettings } from "@/lib/light-deep-page";
 import {
+  CAR_DETAILING_PAGE_KEY,
+  defaultCarDetailingPageSettings,
+  parseCarDetailingPageSettings,
+} from "@/lib/car-detailing-page";
+import type { CarDetailingPageSettings } from "@/lib/car-detailing-page";
+import {
+  RESIDENTIAL_PAGE_KEY,
+  defaultResidentialPageSettings,
+  parseResidentialPageSettings,
+} from "@/lib/residential-page";
+import type { ResidentialPageSettings } from "@/lib/residential-page";
+import {
   COMMERCIAL_PAGE_KEY,
   defaultCommercialPageSettings,
   parseCommercialPageSettings,
@@ -684,5 +696,54 @@ export async function getPublicCommercialPage(): Promise<CommercialPageSettings>
       message: parseError instanceof Error ? parseError.message : "Invalid settings",
     });
     return defaultCommercialPageSettings;
+  }
+}
+
+export async function getPublicResidentialPage(): Promise<ResidentialPageSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", RESIDENTIAL_PAGE_KEY)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the Residential page text.", { cause: error });
+  }
+  if (!data) return defaultResidentialPageSettings;
+
+  try {
+    return parseResidentialPageSettings(data.value);
+  } catch (parseError) {
+    // Never take the public page down because of bad stored content.
+    console.error("Stored Residential page settings are invalid.", {
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return defaultResidentialPageSettings;
+  }
+}
+
+
+export async function getPublicCarDetailingPage(): Promise<CarDetailingPageSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", CAR_DETAILING_PAGE_KEY)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the Car Detailing page text.", { cause: error });
+  }
+  if (!data) return defaultCarDetailingPageSettings;
+
+  try {
+    return parseCarDetailingPageSettings(data.value);
+  } catch (parseError) {
+    // Never take the public page down because of bad stored content.
+    console.error("Stored Car Detailing page settings are invalid.", {
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return defaultCarDetailingPageSettings;
   }
 }

@@ -26,6 +26,11 @@ export const SERVICE_HERO_IMAGE_OPTIONS = [
   ...SERVICE_REQUEST_PAGE_OPTIONS,
   { slug: "move-in-move-out-cleaning", label: "Move-In / Move-Out Cleaning" },
   { slug: "commercial-cleaning", label: "Commercial Cleaning" },
+  { slug: "residential-deep-cleaning", label: "Residential Deep Cleaning" },
+  { slug: "car-detailing", label: "Car Detailing" },
+  { slug: "residential-apartment-1", label: "Residential: apartment card 1" },
+  { slug: "residential-apartment-2", label: "Residential: apartment card 2" },
+  { slug: "residential-apartment-3", label: "Residential: apartment card 3" },
 ] as const;
 
 export type ServiceHeroImageSlug =
@@ -74,6 +79,31 @@ export const defaultServiceRequestImageSettings: Record<
   "commercial-cleaning": {
     imagePath: null,
     imageAlt: "Illustrative stock image of a commercial interior; not Crown project work",
+    isProjectPhoto: false,
+  },
+  "residential-deep-cleaning": {
+    imagePath: null,
+    imageAlt: "Illustrative stock image of a clean home; not Crown project work",
+    isProjectPhoto: false,
+  },
+  "car-detailing": {
+    imagePath: null,
+    imageAlt: "Illustrative stock image of a car; not Crown project work",
+    isProjectPhoto: false,
+  },
+  "residential-apartment-1": {
+    imagePath: null,
+    imageAlt: "A flat mop cleaning an apartment floor",
+    isProjectPhoto: false,
+  },
+  "residential-apartment-2": {
+    imagePath: null,
+    imageAlt: "Cleaning team members working together",
+    isProjectPhoto: false,
+  },
+  "residential-apartment-3": {
+    imagePath: null,
+    imageAlt: "A cleaner vacuuming a living room",
     isProjectPhoto: false,
   },
 };
