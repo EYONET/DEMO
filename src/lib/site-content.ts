@@ -34,6 +34,12 @@ import {
 } from "@/lib/light-deep-page";
 import type { LightDeepPageSettings } from "@/lib/light-deep-page";
 import {
+  CAR_DETAILING_CHECKLIST_KEY,
+  defaultCarDetailingChecklistSettings,
+  parseCarDetailingChecklistSettings,
+} from "@/lib/car-detailing-checklist";
+import type { CarDetailingChecklistSettings } from "@/lib/car-detailing-checklist";
+import {
   defaultServiceAboutSettings,
   parseServiceAboutSettings,
   serviceAboutKey,
@@ -776,5 +782,29 @@ export async function getPublicServiceAbout(slug: ServiceAboutSlug): Promise<Ser
       message: parseError instanceof Error ? parseError.message : "Invalid settings",
     });
     return defaultServiceAboutSettings[slug];
+  }
+}
+
+export async function getPublicCarDetailingChecklist(): Promise<CarDetailingChecklistSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", CAR_DETAILING_CHECKLIST_KEY)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the car detailing checklist.", { cause: error });
+  }
+  if (!data) return defaultCarDetailingChecklistSettings;
+
+  try {
+    return parseCarDetailingChecklistSettings(data.value);
+  } catch (parseError) {
+    // Never take the public page down because of bad stored content.
+    console.error("Stored car detailing checklist settings are invalid.", {
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return defaultCarDetailingChecklistSettings;
   }
 }

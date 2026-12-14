@@ -37,13 +37,20 @@ const contentSectionGroups: SubnavGroup[] = [
       { href: `${C}customer-feedback`, label: "Customer feedback" },
       { href: `${C}homepage-gallery`, label: "Project gallery" },
       { href: `${C}homepage-before-after`, label: "Before & after" },
-      { href: `${C}standard-deep-page`, label: "Standard & Deep page" },
     ],
   },
   {
     id: "about-page",
     title: "About page",
     sections: [{ href: `${C}about-page`, label: "About page (/about)" }],
+  },
+  {
+    id: "standard-deep",
+    title: "Standard & Deep page",
+    sections: [
+      { href: `${C}standard-deep-page`, label: "Residential text & checklist" },
+      { href: `${C}car-detailing-checklist`, label: "Car detailing checklist" },
+    ],
   },
   {
     id: "service-pages",

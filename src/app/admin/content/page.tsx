@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AdminShell from "@/app/admin/admin-shell";
 import {
+  CarDetailingChecklistForm,
   ServiceAboutForm,
   CarDetailingPageForm,
   ResidentialPageForm,
@@ -33,6 +34,7 @@ import {
   ServicePageAreaForm,
 } from "@/app/admin/content/cms-forms";
 import {
+  getPublicCarDetailingChecklist,
   getPublicServiceAbout,
   getPublicCarDetailingPage,
   getPublicResidentialPage,
@@ -132,6 +134,7 @@ export default async function ContentManagementPage({
     carDetailingPage,
     carImage,
     serviceAbouts,
+    carDetailingChecklist,
   ] = await Promise.all([
     supabase
       .from("services")
@@ -173,6 +176,7 @@ export default async function ContentManagementPage({
     getPublicCarDetailingPage(),
     getPublicServiceRequestImage("car-detailing"),
     Promise.all(SERVICE_ABOUT_OPTIONS.map((option) => getPublicServiceAbout(option.slug))),
+    getPublicCarDetailingChecklist(),
   ]);
 
   if (serviceError) throw new Error("Unable to load editable services.", { cause: serviceError });
@@ -319,6 +323,16 @@ export default async function ContentManagementPage({
           </div>
           <article className="cms-card">
             <LightDeepPageForm settings={lightDeepPage} />
+          </article>
+        </section>
+
+        <section className="cms-section" id="car-detailing-checklist">
+          <div className="cms-section-heading">
+            <div><span className="eyebrow">Public page</span><h2>Standard &amp; Deep: car detailing checklist</h2></div>
+            <p>An explanation and a Standard / Deep comparison table for car detailing, shown on the Standard &amp; Deep Cleaning page under the home cleaning checklist. It stays hidden until you add the tasks and switch it on.</p>
+          </div>
+          <article className="cms-card">
+            <CarDetailingChecklistForm settings={carDetailingChecklist} />
           </article>
         </section>
 

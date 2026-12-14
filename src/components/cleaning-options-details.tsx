@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { splitChecklistParagraphs } from "@/lib/car-detailing-checklist";
 import {
   LIGHT_DEEP_VEHICLE_HREF,
+  type ChecklistGroup,
   type LightDeepPageSettings,
 } from "@/lib/light-deep-page";
+import { getPublicCarDetailingChecklist } from "@/lib/site-content";
 
 function TickCell({ included }: { included: boolean }) {
   return (
@@ -16,12 +19,13 @@ function TickCell({ included }: { included: boolean }) {
   );
 }
 
-export default function CleaningOptionsDetails({
+export default async function CleaningOptionsDetails({
   settings,
 }: {
   settings: LightDeepPageSettings;
 }) {
   const { suppliesNote, checklist, addons, vehicleNote } = settings;
+  const carChecklist = await getPublicCarDetailingChecklist();
 
   return (
     <>
@@ -72,6 +76,43 @@ export default function CleaningOptionsDetails({
         </div>
       )}
 
+      {carChecklist.enabled && carChecklist.groups.length > 0 && (
+        <div className="crown-cleaning-includes" id="car-detailing-checklist">
+          <div>
+            <span className="crown-cleaning-includes-label">{carChecklist.eyebrow}</span>
+            <h2>{carChecklist.heading}</h2>
+            {splitChecklistParagraphs(carChecklist.intro).map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </div>
+          <div
+            className="crown-cleaning-table-scroll"
+            role="region"
+            aria-label="Car detailing Standard and Deep task comparison"
+            tabIndex={0}
+          >
+            <table className="crown-cleaning-table">
+              <caption className="sr-only">
+                Tasks included with Standard and Deep car detailing
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Service</th>
+                  <th scope="col">{carChecklist.standardLabel}</th>
+                  <th scope="col">{carChecklist.deepLabel}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {carChecklist.groups.map((group, groupIndex) => (
+                  <GroupRows key={`${groupIndex}-${group.title}`} group={group} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {carChecklist.note && <p className="cms-help">{carChecklist.note}</p>}
+        </div>
+      )}
+
       {vehicleNote.enabled && (
         <aside className="crown-cleaning-vehicle-note">
           <div>
@@ -91,7 +132,7 @@ export default function CleaningOptionsDetails({
 function GroupRows({
   group,
 }: {
-  group: LightDeepPageSettings["checklist"]["groups"][number];
+  group: ChecklistGroup;
 }) {
   return (
     <>

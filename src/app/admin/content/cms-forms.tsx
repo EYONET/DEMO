@@ -8,6 +8,7 @@ import {
   serviceCategoryOptions,
 } from "@/lib/service-categories";
 import {
+  saveCarDetailingChecklist,
   saveServiceAbout,
   saveCarDetailingPage,
   saveResidentialPage,
@@ -54,6 +55,7 @@ import {
 import { ToastResult } from "@/app/admin/cms-feedback";
 import type { HomepageAboutSettings } from "@/lib/homepage-about";
 import type { AboutPageSection, AboutPageSectionKey } from "@/lib/about-page";
+import type { CarDetailingChecklistSettings } from "@/lib/car-detailing-checklist";
 import type { CarDetailingPageSettings } from "@/lib/car-detailing-page";
 import type { CommercialPageSettings } from "@/lib/commercial-page";
 import type { ResidentialPageSettings } from "@/lib/residential-page";
@@ -2213,6 +2215,232 @@ export function ServiceAboutForm({
       <label>Button label<input name="button_label" required maxLength={40} defaultValue={values.buttonLabel} /></label>
       <Result state={state} />
       <button className="button button-dark" disabled={pending}>{pending ? "Saving…" : "Save text"}</button>
+    </form>
+  );
+}
+
+
+export function CarDetailingChecklistForm({
+  settings,
+}: {
+  settings: CarDetailingChecklistSettings;
+}) {
+  const [state, action, pending] = useActionState(saveCarDetailingChecklist, emptyState);
+  const [enabled, setEnabled] = useState(settings.enabled);
+  const [groups, setGroups] = useState<DraftGroup[]>(() =>
+    toDraftGroups(settings.groups, "saved"),
+  );
+
+  function updateGroup(groupIndex: number, title: string) {
+    setGroups((previous) =>
+      previous.map((group, index) => (index === groupIndex ? { ...group, title } : group)),
+    );
+  }
+
+  function updateItem(groupIndex: number, itemIndex: number, patch: Partial<ChecklistItem>) {
+    setGroups((previous) =>
+      previous.map((group, gIndex) =>
+        gIndex === groupIndex
+          ? {
+              ...group,
+              items: group.items.map((item, iIndex) =>
+                iIndex === itemIndex ? { ...item, ...patch } : item,
+              ),
+            }
+          : group,
+      ),
+    );
+  }
+
+  function addGroup() {
+    setGroups((previous) => [
+      ...previous,
+      {
+        key: crypto.randomUUID(),
+        title: "",
+        items: [{ key: crypto.randomUUID(), label: "", standard: true, deep: true }],
+      },
+    ]);
+  }
+
+  function removeGroup(groupIndex: number) {
+    const group = groups[groupIndex];
+    const name = group.title.trim() || "this group";
+    if (!window.confirm(`Remove ${name} and its ${group.items.length} item(s)?`)) return;
+    setGroups((previous) => previous.filter((_, index) => index !== groupIndex));
+  }
+
+  function addItem(groupIndex: number) {
+    setGroups((previous) =>
+      previous.map((group, index) =>
+        index === groupIndex
+          ? {
+              ...group,
+              items: [
+                ...group.items,
+                { key: crypto.randomUUID(), label: "", standard: true, deep: true },
+              ],
+            }
+          : group,
+      ),
+    );
+  }
+
+  function removeItem(groupIndex: number, itemIndex: number) {
+    setGroups((previous) =>
+      previous.map((group, gIndex) =>
+        gIndex === groupIndex
+          ? { ...group, items: group.items.filter((_, iIndex) => iIndex !== itemIndex) }
+          : group,
+      ),
+    );
+  }
+
+  function moveItem(groupIndex: number, itemIndex: number, delta: number) {
+    setGroups((previous) =>
+      previous.map((group, gIndex) =>
+        gIndex === groupIndex
+          ? { ...group, items: moveEntry(group.items, itemIndex, itemIndex + delta) }
+          : group,
+      ),
+    );
+  }
+
+  const checklistJson = JSON.stringify(
+    groups.map((group) => ({
+      title: group.title,
+      items: group.items.map(({ label, standard, deep }) => ({ label, standard, deep })),
+    })),
+  );
+
+  return (
+    <form className="cms-form cms-light-deep-form" action={action}>
+      <p className="cms-help">
+        Plain text only. Do not add unapproved claims, prices, or HTML. The
+        section appears on the Standard &amp; Deep page, under the home cleaning
+        checklist, only while it is switched on and has at least one group.
+      </p>
+      <input type="hidden" name="checklist_groups" value={checklistJson} />
+
+      <label className="cms-checkbox">
+        <input
+          type="checkbox"
+          name="enabled"
+          checked={enabled}
+          onChange={(event) => setEnabled(event.target.checked)}
+        />{" "}
+        Show the car detailing checklist on the page
+      </label>
+
+      <fieldset className="cms-fieldset">
+        <legend>Explanation</legend>
+        <label>Small heading<input name="eyebrow" required maxLength={80} defaultValue={settings.eyebrow} /></label>
+        <label>Heading<input name="heading" required maxLength={120} defaultValue={settings.heading} /></label>
+        <label>Explanation (optional, blank line between paragraphs)<textarea name="intro" rows={5} maxLength={1200} defaultValue={settings.intro} /></label>
+        <label>Note under the table (optional)<textarea name="note" rows={2} maxLength={300} defaultValue={settings.note} /></label>
+      </fieldset>
+
+      <fieldset className="cms-fieldset">
+        <legend>Checklist table</legend>
+        <div className="form-row">
+          <label>Standard column heading<input name="standard_label" required maxLength={40} defaultValue={settings.standardLabel} /></label>
+          <label>Deep column heading<input name="deep_label" required maxLength={40} defaultValue={settings.deepLabel} /></label>
+        </div>
+        <p className="cms-help">
+          Tick Standard and/or Deep for each item. An unticked box shows a dash on
+          the website. Use the arrows to reorder and ✕ to remove.
+        </p>
+        {groups.map((group, groupIndex) => (
+          <div className="cms-checklist-group" key={group.key}>
+            <div className="cms-checklist-row cms-checklist-group-head">
+              <label className="cms-checklist-grow">
+                Group heading
+                <input
+                  value={group.title}
+                  maxLength={120}
+                  required
+                  onChange={(event) => updateGroup(groupIndex, event.target.value)}
+                />
+              </label>
+              <RowControls
+                label={`group ${group.title.trim() || groupIndex + 1}`}
+                canMoveUp={groupIndex > 0}
+                canMoveDown={groupIndex < groups.length - 1}
+                canRemove
+                onMoveUp={() => setGroups((previous) => moveEntry(previous, groupIndex, groupIndex - 1))}
+                onMoveDown={() => setGroups((previous) => moveEntry(previous, groupIndex, groupIndex + 1))}
+                onRemove={() => removeGroup(groupIndex)}
+              />
+            </div>
+            {group.items.map((item, itemIndex) => (
+              <div className="cms-checklist-row" key={item.key}>
+                <label className="cms-checklist-grow">
+                  <span className="sr-only">Item name</span>
+                  <input
+                    value={item.label}
+                    maxLength={120}
+                    required
+                    placeholder="Item name"
+                    onChange={(event) =>
+                      updateItem(groupIndex, itemIndex, { label: event.target.value })
+                    }
+                  />
+                </label>
+                <label className="cms-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={item.standard}
+                    onChange={(event) =>
+                      updateItem(groupIndex, itemIndex, { standard: event.target.checked })
+                    }
+                  />{" "}
+                  Standard
+                </label>
+                <label className="cms-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={item.deep}
+                    onChange={(event) =>
+                      updateItem(groupIndex, itemIndex, { deep: event.target.checked })
+                    }
+                  />{" "}
+                  Deep
+                </label>
+                <RowControls
+                  label={`item ${item.label.trim() || itemIndex + 1}`}
+                  canMoveUp={itemIndex > 0}
+                  canMoveDown={itemIndex < group.items.length - 1}
+                  canRemove={group.items.length > 1}
+                  onMoveUp={() => moveItem(groupIndex, itemIndex, -1)}
+                  onMoveDown={() => moveItem(groupIndex, itemIndex, 1)}
+                  onRemove={() => removeItem(groupIndex, itemIndex)}
+                />
+              </div>
+            ))}
+            <button
+              type="button"
+              className="button button-small button-outline"
+              onClick={() => addItem(groupIndex)}
+              disabled={group.items.length >= LIGHT_DEEP_PAGE_LIMITS.maxItemsPerGroup}
+            >
+              Add item
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          className="button button-small button-outline"
+          onClick={addGroup}
+          disabled={groups.length >= LIGHT_DEEP_PAGE_LIMITS.maxGroups}
+        >
+          Add group
+        </button>
+      </fieldset>
+
+      <Result state={state} />
+      <button className="button button-dark" disabled={pending}>
+        {pending ? "Saving…" : "Save car detailing checklist"}
+      </button>
     </form>
   );
 }
