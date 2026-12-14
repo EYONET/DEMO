@@ -448,6 +448,8 @@ export default async function ContentManagementPage({
               />
               <ResidentialPageForm values={residentialPage} />
             </article>
+          </div>
+          <div className="cms-grid">
             {apartmentImages.map((image, index) => (
               <article className="cms-card" key={index}>
                 <div className="cms-card-heading"><h3>Apartment card {index + 1}: picture</h3></div>

@@ -15,53 +15,110 @@ import { signOutStaff } from "./actions";
  * Homepage = used only on the homepage, Service pages = used only on the
  * service pages, Shared = used on both.
  */
-const contentSectionGroups = [
+type SubnavLink = { href: string; label: string };
+type SubnavSubgroup = { id: string; title: string; sections: SubnavLink[] };
+type SubnavGroup = {
+  id: string;
+  title: string;
+  sections: SubnavLink[];
+  /** Nested collapsible groups, one per service. */
+  subgroups?: SubnavSubgroup[];
+};
+
+const C = "/admin/content#";
+
+const contentSectionGroups: SubnavGroup[] = [
   {
     id: "homepage",
     title: "Homepage",
     sections: [
-      { href: "/admin/content#services", label: "Services" },
-      { href: "/admin/content#homepage", label: "Homepage" },
-      { href: "/admin/content#customer-feedback", label: "Customer feedback" },
-      { href: "/admin/content#homepage-gallery", label: "Project gallery" },
-      { href: "/admin/content#homepage-before-after", label: "Before & after" },
-      { href: "/admin/content#standard-deep-page", label: "Standard & Deep page" },
+      { href: `${C}services`, label: "Services" },
+      { href: `${C}homepage`, label: "Homepage" },
+      { href: `${C}customer-feedback`, label: "Customer feedback" },
+      { href: `${C}homepage-gallery`, label: "Project gallery" },
+      { href: `${C}homepage-before-after`, label: "Before & after" },
+      { href: `${C}standard-deep-page`, label: "Standard & Deep page" },
     ],
   },
   {
     id: "about-page",
     title: "About page",
-    sections: [{ href: "/admin/content#about-page", label: "About page (/about)" }],
+    sections: [{ href: `${C}about-page`, label: "About page (/about)" }],
   },
   {
     id: "service-pages",
     title: "Service pages",
-    sections: [
-      { href: "/admin/content#service-page-area", label: "Service area text" },
-      { href: "/admin/content#residential-cleaning-options", label: "Residential: Standard & Deep" },
-      { href: "/admin/content#car-detailing-levels", label: "Car Detailing: levels" },
-      { href: "/admin/content#service-request-carpet-cleaning", label: "Carpet Cleaning page" },
-      { href: "/admin/content#service-request-upholstery-cleaning", label: "Upholstery Cleaning page" },
-      { href: "/admin/content#service-request-post-construction-cleaning", label: "Post-Construction page" },
-      { href: "/admin/content#move-in-move-out-page", label: "Move-In / Move-Out page" },
-      { href: "/admin/content#commercial-page", label: "Commercial Cleaning page" },
-      { href: "/admin/content#residential-page", label: "Residential page" },
-      { href: "/admin/content#car-detailing-page", label: "Car Detailing page" },
-      { href: "/admin/content#service-about", label: "About this service" },
+    sections: [{ href: `${C}service-page-area`, label: "Service area text" }],
+    subgroups: [
+      {
+        id: "svc-residential",
+        title: "Residential",
+        sections: [
+          { href: `${C}residential-page`, label: "Page & pictures" },
+          { href: `${C}residential-cleaning-options`, label: "Standard & Deep" },
+          { href: `${C}service-about-residential-deep-cleaning`, label: "About this service" },
+        ],
+      },
+      {
+        id: "svc-car",
+        title: "Car Detailing",
+        sections: [
+          { href: `${C}car-detailing-page`, label: "Page & picture" },
+          { href: `${C}car-detailing-levels`, label: "Levels" },
+          { href: `${C}service-about-car-detailing`, label: "About this service" },
+        ],
+      },
+      {
+        id: "svc-carpet",
+        title: "Carpet Cleaning",
+        sections: [
+          { href: `${C}service-request-carpet-cleaning`, label: "Page & picture" },
+          { href: `${C}service-about-carpet-cleaning`, label: "About this service" },
+        ],
+      },
+      {
+        id: "svc-upholstery",
+        title: "Upholstery Cleaning",
+        sections: [
+          { href: `${C}service-request-upholstery-cleaning`, label: "Page & picture" },
+          { href: `${C}service-about-upholstery-cleaning`, label: "About this service" },
+        ],
+      },
+      {
+        id: "svc-post-construction",
+        title: "Post-Construction",
+        sections: [
+          { href: `${C}service-request-post-construction-cleaning`, label: "Page & picture" },
+          { href: `${C}service-about-post-construction-cleaning`, label: "About this service" },
+        ],
+      },
+      {
+        id: "svc-move",
+        title: "Move-In / Move-Out",
+        sections: [{ href: `${C}move-in-move-out-page`, label: "Page, picture & about" }],
+      },
+      {
+        id: "svc-commercial",
+        title: "Commercial Cleaning",
+        sections: [
+          { href: `${C}commercial-page`, label: "Page & picture" },
+          { href: `${C}service-about-commercial-cleaning`, label: "About this service" },
+        ],
+      },
     ],
   },
   {
     id: "shared",
     title: "Shared (homepage + service pages)",
     sections: [
-      { href: "/admin/content#service-how-it-works", label: "How it works" },
-      { href: "/admin/content#satisfaction-guarantee", label: "Satisfaction guarantee" },
-      { href: "/admin/content#contact", label: "Contact details" },
-      { href: "/admin/content#service-areas", label: "Service areas" },
-      { href: "/admin/content#faq", label: "FAQ decision tree" },
+      { href: `${C}service-how-it-works`, label: "How it works" },
+      { href: `${C}satisfaction-guarantee`, label: "Satisfaction guarantee" },
+      { href: `${C}contact`, label: "Contact details" },
+      { href: `${C}service-areas`, label: "Service areas" },
+      { href: `${C}faq`, label: "FAQ decision tree" },
     ],
   },
-] as const;
+];
 
 export default function AdminShell({
   children,
@@ -216,6 +273,41 @@ export default function AdminShell({
                                   {section.label}
                                 </Link>
                               ))}
+                              {group.subgroups?.map((sub) => {
+                                const subOpen = openGroups.includes(sub.id);
+                                return (
+                                  <div className="admin-subnav-subgroup" key={sub.id}>
+                                    <button
+                                      className="admin-subnav-title admin-subnav-subtitle"
+                                      type="button"
+                                      aria-expanded={subOpen}
+                                      aria-controls={`admin-subnav-${sub.id}`}
+                                      onClick={() => toggleGroup(sub.id)}
+                                    >
+                                      <span>{sub.title}</span>
+                                      <span className="admin-subnav-chevron" aria-hidden="true">
+                                        {subOpen ? "▾" : "▸"}
+                                      </span>
+                                    </button>
+                                    {subOpen && (
+                                      <div
+                                        className="admin-subnav-links admin-subnav-sublinks"
+                                        id={`admin-subnav-${sub.id}`}
+                                      >
+                                        {sub.sections.map((section) => (
+                                          <Link
+                                            key={section.href}
+                                            href={section.href}
+                                            onClick={closeDrawer}
+                                          >
+                                            {section.label}
+                                          </Link>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })}
                             </div>
                           )}
                         </div>
