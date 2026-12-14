@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
+import type { FormEvent } from "react";
 import type { Database } from "@/lib/supabase/database.types";
 import {
   legacyServiceCategoryValues,
@@ -514,6 +515,20 @@ function HomepageSingleImageForm({
   );
 }
 
+/**
+ * Submit handler for forms whose checkboxes are controlled by React state.
+ * React 19 resets a form after a <form action> finishes, which snaps
+ * controlled checkboxes back to the state they were first rendered with until
+ * the page is reloaded. Submitting through onSubmit keeps what the user sees.
+ */
+function submitWithoutReset(formAction: (formData: FormData) => void) {
+  return (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => formAction(formData));
+  };
+}
+
 type DraftItem = ChecklistItem & { key: string };
 type DraftGroup = { key: string; title: string; items: DraftItem[] };
 type DraftAddon = { key: string; label: string };
@@ -797,7 +812,7 @@ function LightDeepPageEditor({ settings }: { settings: LightDeepPageSettings }) 
   const addonsJson = JSON.stringify(addons.map((addon) => addon.label));
 
   return (
-    <form className="cms-form cms-light-deep-form" action={action}>
+    <form className="cms-form cms-light-deep-form" onSubmit={submitWithoutReset(action)}>
       <p className="cms-help">
         Plain-text content for the public Standard and Deep Cleaning page. Do not
         add unapproved claims, prices, or HTML. Changes appear on the website
@@ -1335,7 +1350,7 @@ function ServiceHowItWorksEditor({ settings }: { settings: ServiceHowItWorksSett
   }
 
   return (
-    <form className="cms-form" action={action}>
+    <form className="cms-form" onSubmit={submitWithoutReset(action)}>
       <p className="cms-help">
         One How it works section shared by the homepage and all seven service pages. The step
         numbers and arrows are set automatically. Do not add unapproved claims,
@@ -2314,7 +2329,7 @@ export function CarDetailingChecklistForm({
   );
 
   return (
-    <form className="cms-form cms-light-deep-form" action={action}>
+    <form className="cms-form cms-light-deep-form" onSubmit={submitWithoutReset(action)}>
       <p className="cms-help">
         Plain text only. Do not add unapproved claims, prices, or HTML. The
         section appears on the Standard &amp; Deep page, under the home cleaning
