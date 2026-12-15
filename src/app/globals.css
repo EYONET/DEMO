@@ -1502,3 +1502,15 @@ a.chat-option { display: inline-block; text-decoration: none; }
     line-height: 1.12;
   }
 }
+
+/* Hide the "Illustrative stock image" / "Crown project photo" labels on images.
+   Paste at the very bottom of globals.css. To bring the labels back, delete this block. */
+.crown-image-label,
+.crown-residential-photo-note,
+.crown-move-photo-note,
+.crown-commercial-photo-note,
+.crown-carpet-photo-note,
+.crown-car-photo-note,
+.crown-service-request-photo-note {
+  display: none !important;
+}

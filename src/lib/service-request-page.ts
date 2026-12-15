@@ -58,37 +58,37 @@ export const defaultServiceRequestImageSettings: Record<
 > = {
   "carpet-cleaning": {
     imagePath: null,
-    imageAlt: "Illustrative stock image of a carpeted room; not Crown project work",
+    imageAlt: "A clean, carpeted living room",
     isProjectPhoto: false,
   },
   "upholstery-cleaning": {
     imagePath: null,
-    imageAlt: "Illustrative stock image of upholstered furniture; not Crown project work",
+    imageAlt: "A clean upholstered sofa",
     isProjectPhoto: false,
   },
   "post-construction-cleaning": {
     imagePath: null,
-    imageAlt: "Illustrative stock image of a construction work area; not Crown project work",
+    imageAlt: "A freshly finished interior after construction work",
     isProjectPhoto: false,
   },
   "move-in-move-out-cleaning": {
     imagePath: null,
-    imageAlt: "Illustrative stock image of a home interior; not Crown project work",
+    imageAlt: "A clean, empty living room ready for a move",
     isProjectPhoto: false,
   },
   "commercial-cleaning": {
     imagePath: null,
-    imageAlt: "Illustrative stock image of a commercial interior; not Crown project work",
+    imageAlt: "A clean, modern office interior",
     isProjectPhoto: false,
   },
   "residential-deep-cleaning": {
     imagePath: null,
-    imageAlt: "Illustrative stock image of a clean home; not Crown project work",
+    imageAlt: "A clean, bright home interior",
     isProjectPhoto: false,
   },
   "car-detailing": {
     imagePath: null,
-    imageAlt: "Illustrative stock image of a car; not Crown project work",
+    imageAlt: "A clean, well-kept car",
     isProjectPhoto: false,
   },
   "residential-apartment-1": {

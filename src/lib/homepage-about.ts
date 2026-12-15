@@ -5,7 +5,7 @@ export const DEFAULT_HOMEPAGE_ABOUT_IMAGE_URL =
   "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80";
 
 export const DEFAULT_HOMEPAGE_ABOUT_IMAGE_ALT =
-  "Illustrative stock photograph of a clean, bright living room";
+  "A clean, bright living room";
 
 export const defaultHomepageAboutSettings = {
   eyebrow: "About Crown",
