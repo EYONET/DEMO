@@ -10,7 +10,7 @@ export default async function SiteHeader() {
     <>
       <div className="crown-ticker">
         <div className="container crown-ticker-inner">
-          <span>Professional cleaning for homes, businesses and vehicles</span>
+          <span>Professional cleaning for your commercial and residential space</span>
           <Link href="/#quote">Request an estimate <span aria-hidden="true">↗</span></Link>
         </div>
       </div>
