@@ -1427,3 +1427,78 @@ a.chat-option { display: inline-block; text-decoration: none; }
   opacity: 0.9;
 }
 .admin-subnav-sublinks { padding-left: 14px; }
+
+/* Service page polish. Paste at the very bottom of globals.css. */
+
+/* Highlighted note panels: Carpet, Upholstery, Post-Construction, Car Detailing. */
+.crown-carpet-options-note,
+.crown-service-request-note,
+.crown-car-level-note {
+  position: relative;
+  max-width: none;
+  margin: 32px 0 0;
+  padding: 26px 32px 26px 78px;
+  border-left: 5px solid #d1b66e;
+  color: #fff;
+  background: #0b1a30;
+  box-shadow: 0 14px 34px #0b1a3026;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+.crown-carpet-options-note::before,
+.crown-service-request-note::before,
+.crown-car-level-note::before {
+  content: "✦";
+  position: absolute;
+  top: 25px;
+  left: 28px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  color: #0b1a30;
+  background: #d1b66e;
+  font-size: 15px;
+  line-height: 1;
+}
+
+@media (max-width: 760px) {
+  .crown-carpet-options-note,
+  .crown-service-request-note,
+  .crown-car-level-note {
+    margin-top: 24px;
+    padding: 22px 20px 22px 66px;
+    font-size: 16px;
+  }
+  .crown-carpet-options-note::before,
+  .crown-service-request-note::before,
+  .crown-car-level-note::before {
+    top: 21px;
+    left: 18px;
+  }
+}
+
+/* Move-In / Move-Out hero heading: smaller on desktop so it sits cleanly. */
+@media (min-width: 1001px) {
+  .crown-move-hero-copy h1 {
+    font-size: clamp(32px, 3.3vw, 48px);
+    line-height: 1.1;
+  }
+  .crown-move-hero-copy h1 span { font-size: .78em; }
+}
+
+/* Car Detailing "two levels" heading: smaller, stacked above the intro text. */
+.crown-car-levels .crown-section-heading {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 16px;
+}
+.crown-car-levels .crown-section-heading > p { max-width: 760px; }
+@media (min-width: 761px) {
+  .crown-car-levels .crown-section-heading h2 {
+    font-size: clamp(28px, 3vw, 42px);
+    line-height: 1.12;
+  }
+}
