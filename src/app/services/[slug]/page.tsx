@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
@@ -10,14 +9,8 @@ import CarpetCleaningPage from "@/components/carpet-cleaning-page";
 import CarDetailingPage from "@/components/car-detailing-page";
 import UpholsteryCleaningPage from "@/components/upholstery-cleaning-page";
 import PostConstructionCleaningPage from "@/components/post-construction-cleaning-page";
-import ServiceCardImage from "@/components/service-card-image";
-import {
-  getPublishedServices,
-  getPublishedService,
-  getServiceImageUrl,
-  getStockServiceImageUrl,
-  getStringList,
-} from "@/lib/services";
+import AddedServicePage from "@/components/added-service-page";
+import { getPublishedServices, getPublishedService } from "@/lib/services";
 import { getActiveServiceAreas } from "@/lib/site-content";
 
 type ServicePageProps = {
@@ -186,64 +179,12 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
     );
   }
 
-  const inclusions = getStringList(service.inclusions);
-  const exclusions = getStringList(service.exclusions);
+  const services = await getPublishedServices();
 
   return (
     <div className="crown-site">
       <SiteHeader />
-      <main id="main">
-        <section className="page-hero section">
-          <div className="container">
-            <Link className="back-link" href="/#solutions">← All services</Link>
-            <div className="eyebrow"><span className="eyebrow-dot" /> Service details</div>
-            <h1>{service.title}</h1>
-            <p className="page-lead">{service.summary}</p>
-          </div>
-        </section>
-        <section className="section service-detail-section">
-          <div className="container service-detail-grid">
-            <article className="service-detail-copy">
-              <ServiceCardImage
-                imageUrl={service.image_path ? getServiceImageUrl(service.image_path) : null}
-                stockImageUrl={getStockServiceImageUrl(service.category, 1200)}
-                title={service.title}
-                alt={service.image_alt}
-                className="service-detail-photo crown-service-image crown-detail-image"
-              />
-              <h2>About this service</h2>
-              <p>{service.description}</p>
-              {inclusions.length > 0 && (
-                <div className="detail-list">
-                  <h3>What may be included</h3>
-                  <ul>
-                    {inclusions.map((item) => <li key={item}>{item}</li>)}
-                  </ul>
-                </div>
-              )}
-              {exclusions.length > 0 && (
-                <div className="detail-list">
-                  <h3>What may not be included</h3>
-                  <ul>
-                    {exclusions.map((item) => <li key={item}>{item}</li>)}
-                  </ul>
-                </div>
-              )}
-            </article>
-            <aside className="service-detail-aside">
-              <span className="eyebrow">Next step</span>
-              <h2>Let’s talk about your space.</h2>
-              <p>
-                Send an estimate request to discuss your needs and service
-                availability with the team.
-              </p>
-              <Link className="button button-dark" href="/#quote">
-                Request an estimate <span aria-hidden="true">↗</span>
-              </Link>
-            </aside>
-          </div>
-        </section>
-      </main>
+      <AddedServicePage services={services} service={service} />
       <SiteFooter />
     </div>
   );

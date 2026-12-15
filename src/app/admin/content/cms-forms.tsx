@@ -139,7 +139,11 @@ function ServiceEditor({
   );
   return (
     <div className="cms-editor">
-    <form className="cms-form" action={action}>
+    <form
+      className="cms-form"
+      action={service ? undefined : action}
+      onSubmit={service ? submitWithoutReset(action) : undefined}
+    >
       <input type="hidden" name="id" value={service?.id ?? ""} />
       <div className="form-row">
         <label>Title<input name="title" required maxLength={120} defaultValue={service?.title ?? ""} /></label>
@@ -333,7 +337,7 @@ function ContactForm({
 }) {
   const [state, action, pending] = useActionState(saveContactSettings, emptyState);
   return (
-    <form className="cms-form" action={action}>
+    <form className="cms-form" onSubmit={submitWithoutReset(action)}>
       <p className="cms-help">Only publish business contact details that are approved for the public website.</p>
       <label>Public email<input type="email" name="email" maxLength={320} defaultValue={email} /></label>
       <label>Public phone<input type="tel" name="phone" maxLength={30} defaultValue={phone} /></label>
@@ -360,7 +364,7 @@ function HomeCopyForm({
 }) {
   const [state, action, pending] = useActionState(saveHomeCopy, emptyState);
   return (
-    <form className="cms-form" action={action}>
+    <form className="cms-form" onSubmit={submitWithoutReset(action)}>
       <p className="cms-help">Public homepage text. Do not add unapproved claims, prices, testimonials, or service promises.</p>
       <label>Small heading<input name="eyebrow" required maxLength={120} defaultValue={eyebrow} /></label>
       <label>Main headline<input name="headline" required maxLength={240} defaultValue={headline} /></label>
@@ -388,7 +392,7 @@ function HomeAboutCopyForm({
 }) {
   const [state, action, pending] = useActionState(saveHomepageAboutCopy, emptyState);
   return (
-    <form className="cms-form" action={action}>
+    <form className="cms-form" onSubmit={submitWithoutReset(action)}>
       <p className="cms-help">
         Plain-text copy for the homepage About Crown section. Separate paragraphs
         with a blank line; do not add unapproved claims, prices, or HTML.
@@ -1093,7 +1097,7 @@ function HomeCleaningOptionsEditor({
   }
 
   return (
-    <form className="cms-form" action={action}>
+    <form className="cms-form" onSubmit={submitWithoutReset(action)}>
       <p className="cms-help">{help}</p>
       <fieldset className="cms-fieldset">
         <legend>Section heading</legend>
@@ -1173,7 +1177,7 @@ function HomeServiceAreaEditor({ settings }: { settings: HomeServiceAreaSettings
   }
 
   return (
-    <form className="cms-form" action={action}>
+    <form className="cms-form" onSubmit={submitWithoutReset(action)}>
       <p className="cms-help">
         Plain-text content for the homepage Service area section. The section
         number is set automatically. Other cities in the list come from the
@@ -1245,7 +1249,7 @@ function CustomerFeedbackEditor({ settings }: { settings: CustomerFeedbackSettin
   }
 
   return (
-    <form className="cms-form" action={action}>
+    <form className="cms-form" onSubmit={submitWithoutReset(action)}>
       <p className="cms-help">
         Reviews come from a Featurable widget. Paste only the widget ID (from
         the Featurable dashboard, API tab), not the whole embed code. While the
@@ -1446,7 +1450,7 @@ function SatisfactionGuaranteeEditor({ settings }: { settings: SatisfactionGuara
   }
 
   return (
-    <form className="cms-form" action={action}>
+    <form className="cms-form" onSubmit={submitWithoutReset(action)}>
       <p className="cms-help">
         One guarantee band shared by the homepage and all seven service pages.
         Do not add unapproved claims or HTML.
@@ -1520,7 +1524,7 @@ function CarDetailingLevelsEditor({ settings }: { settings: CarDetailingLevelsSe
   }
 
   return (
-    <form className="cms-form" action={action}>
+    <form className="cms-form" onSubmit={submitWithoutReset(action)}>
       <p className="cms-help">
         Plain-text content for the &quot;two levels&quot; section of the Car Detailing page.
         The card numbers (01, 02) are set automatically. Do not add unapproved
@@ -1602,7 +1606,7 @@ function ServicePageAreaEditor({ settings }: { settings: ServicePageAreaSettings
   }
 
   return (
-    <form className="cms-form" action={action}>
+    <form className="cms-form" onSubmit={submitWithoutReset(action)}>
       <p className="cms-help">
         The text on the left of the Service area section, shared by all seven
         service pages. The list on the right is not edited here: the main area
@@ -1629,7 +1633,11 @@ function ServicePageAreaEditor({ settings }: { settings: ServicePageAreaSettings
 function AreaEditor({ area }: { area: AreaRow | null }) {
   const [state, action, pending] = useActionState(saveServiceArea, emptyState);
   return (
-    <form className="cms-form cms-area-form" action={action}>
+    <form
+      className="cms-form cms-area-form"
+      action={area ? undefined : action}
+      onSubmit={area ? submitWithoutReset(action) : undefined}
+    >
       <input type="hidden" name="id" value={area?.id ?? ""} />
       <div className="form-row">
         <label>City<input name="city" required maxLength={120} defaultValue={area?.city ?? ""} /></label>
@@ -1658,7 +1666,7 @@ function FaqNodeEditor({
   const [nodeState, nodeAction, nodePending] = useActionState(saveFaqNode, emptyState);
   return (
     <article className="cms-faq-node">
-      <form className="cms-form" action={nodeAction}>
+      <form className="cms-form" onSubmit={submitWithoutReset(nodeAction)}>
         <input type="hidden" name="id" value={node.id} />
         <div className="form-row">
           <label>Node slug<input name="slug" required maxLength={100} defaultValue={node.slug} /></label>
@@ -1704,7 +1712,11 @@ function FaqOptionEditor({
     : option?.action ?? "quote";
   return (
     <div className="cms-faq-option">
-      <form className="cms-form" action={action}>
+      <form
+        className="cms-form"
+        action={option ? undefined : action}
+        onSubmit={option ? submitWithoutReset(action) : undefined}
+      >
         <input type="hidden" name="id" value={option?.id ?? ""} />
         <input type="hidden" name="node_id" value={nodeId} />
         <label>Button label<input name="label" required maxLength={160} defaultValue={option?.label ?? ""} /></label>
@@ -1932,7 +1944,7 @@ function AboutPageCopyEditor({
 }) {
   const [state, action, pending] = useActionState(aboutPageCopyActions[section], emptyState);
   return (
-    <form className="cms-form" action={action}>
+    <form className="cms-form" onSubmit={submitWithoutReset(action)}>
       <p className="cms-help">
         Plain text for this block of the About page. Separate paragraphs with a
         blank line. The highlighted heading line is optional. Do not add
@@ -1992,7 +2004,7 @@ export function ServiceRequestPageForm({
   const [state, action, pending] = useActionState(saveServiceRequestPage, emptyState);
   const { hero, details } = values;
   return (
-    <form className="cms-form" action={action}>
+    <form className="cms-form" onSubmit={submitWithoutReset(action)}>
       <input type="hidden" name="slug" value={slug} />
       <p className="cms-help">
         Plain text only. Do not add unapproved claims, prices, or HTML. The
@@ -2049,7 +2061,7 @@ export function MoveInMoveOutPageForm({ values }: { values: MoveInMoveOutPageSet
   const [state, action, pending] = useActionState(saveMoveInMoveOutPage, emptyState);
   const { hero, options, reasons, about } = values;
   return (
-    <form className="cms-form" action={action}>
+    <form className="cms-form" onSubmit={submitWithoutReset(action)}>
       <p className="cms-help">
         Plain text only. Do not add unapproved claims, prices, or HTML. The
         sections shared by every service page (guarantee, How it works, Service
@@ -2108,7 +2120,7 @@ export function CommercialPageForm({ values }: { values: CommercialPageSettings 
   const [state, action, pending] = useActionState(saveCommercialPage, emptyState);
   const { hero, facilities, scope } = values;
   return (
-    <form className="cms-form" action={action}>
+    <form className="cms-form" onSubmit={submitWithoutReset(action)}>
       <p className="cms-help">
         Plain text only. Do not add unapproved claims, prices, or HTML. The
         sections shared by every service page (guarantee, How it works, Service
@@ -2152,7 +2164,7 @@ export function ResidentialPageForm({ values }: { values: ResidentialPageSetting
   const [state, action, pending] = useActionState(saveResidentialPage, emptyState);
   const { hero, apartments } = values;
   return (
-    <form className="cms-form" action={action}>
+    <form className="cms-form" onSubmit={submitWithoutReset(action)}>
       <p className="cms-help">
         Plain text only. Do not add unapproved claims, prices, or HTML. The
         Standard &amp; Deep section is edited in its own card (Residential:
@@ -2190,7 +2202,7 @@ export function CarDetailingPageForm({ values }: { values: CarDetailingPageSetti
   const [state, action, pending] = useActionState(saveCarDetailingPage, emptyState);
   const { hero } = values;
   return (
-    <form className="cms-form" action={action}>
+    <form className="cms-form" onSubmit={submitWithoutReset(action)}>
       <p className="cms-help">
         Plain text only. The two-level cards are edited in their own card (Car
         Detailing: levels). The estimate form is fixed.
@@ -2217,7 +2229,7 @@ export function ServiceAboutForm({
 }) {
   const [state, action, pending] = useActionState(saveServiceAbout, emptyState);
   return (
-    <form className="cms-form" action={action}>
+    <form className="cms-form" onSubmit={submitWithoutReset(action)}>
       <input type="hidden" name="slug" value={slug} />
       <p className="cms-help">
         Plain text only. Separate paragraphs with a blank line. The button

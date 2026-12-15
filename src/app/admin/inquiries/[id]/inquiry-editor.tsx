@@ -1,12 +1,26 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
+import type { FormEvent } from "react";
 import { deleteInquiry, updateInquiry } from "@/app/admin/actions";
 import { ToastResult } from "@/app/admin/cms-feedback";
 import type { InquiryActionState } from "@/lib/inquiry-action-state";
 import type { Database } from "@/lib/supabase/database.types";
 
 const initialState: InquiryActionState = {};
+
+/**
+ * React 19 resets a form after a <form action> finishes, which snaps the
+ * Status dropdown back to how it looked when the page loaded. Submitting
+ * through onSubmit keeps what the user selected.
+ */
+function submitWithoutReset(formAction: (formData: FormData) => void) {
+  return (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => formAction(formData));
+  };
+}
 
 type InquiryStatus = Database["public"]["Enums"]["inquiry_status"];
 
@@ -25,7 +39,7 @@ export default function InquiryEditor({
   );
 
   return (
-    <form className="inquiry-editor" action={formAction}>
+    <form className="inquiry-editor" onSubmit={submitWithoutReset(formAction)}>
       <input type="hidden" name="id" value={id} />
       <label>
         Status
@@ -33,7 +47,6 @@ export default function InquiryEditor({
           <option value="new">New</option>
           <option value="contacted">Contacted</option>
           <option value="quoted">Quoted</option>
-          <option value="assigned">Assigned</option>
           <option value="scheduled">Scheduled</option>
           <option value="closed">Closed</option>
         </select>

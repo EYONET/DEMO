@@ -1,10 +1,14 @@
 import Link from "next/link";
 import BrandMark from "@/components/brand-mark";
 import MobileNavigation from "@/components/mobile-navigation";
+import { getAddedServiceLinks } from "@/lib/added-services";
 import { getPublicHomeCopy } from "@/lib/site-content";
 
 export default async function SiteHeader() {
-  const homeCopy = await getPublicHomeCopy();
+  const [homeCopy, addedServices] = await Promise.all([
+    getPublicHomeCopy(),
+    getAddedServiceLinks(),
+  ]);
 
   return (
     <>
@@ -20,7 +24,10 @@ export default async function SiteHeader() {
             <BrandMark />
             <span>Crown <span className="brand-light">Cleaning Solutions</span></span>
           </Link>
-          <MobileNavigation showBeforeAfter={homeCopy.beforeAfterEnabled} />
+          <MobileNavigation
+            showBeforeAfter={homeCopy.beforeAfterEnabled}
+            addedServices={addedServices}
+          />
         </div>
       </header>
     </>

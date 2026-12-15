@@ -2,12 +2,14 @@ import Link from "next/link";
 import BrandMark from "@/components/brand-mark";
 import ContactStrip from "@/components/contact-strip";
 import PageAwareLink from "@/components/page-aware-link";
+import { getAddedServiceLinks } from "@/lib/added-services";
 import { getPublicContactDetails, getPublicHomeCopy } from "@/lib/site-content";
 
 export default async function SiteFooter() {
-  const [homeCopy, contact] = await Promise.all([
+  const [homeCopy, contact, addedServices] = await Promise.all([
     getPublicHomeCopy(),
     getPublicContactDetails(),
+    getAddedServiceLinks(),
   ]);
 
   return (
@@ -32,6 +34,9 @@ export default async function SiteFooter() {
           <Link href="/services/residential-deep-cleaning">Residential Deep Cleaning</Link>
           <Link href="/services/post-construction-cleaning">Post-Construction Cleaning</Link>
           <Link href="/services/car-detailing">Car Detailing</Link>
+          {addedServices.map((service) => (
+            <Link key={service.slug} href={`/services/${service.slug}`}>{service.title}</Link>
+          ))}
         </nav>
         <nav className="crown-footer-column" aria-label="Company information">
           <h2>Company</h2>

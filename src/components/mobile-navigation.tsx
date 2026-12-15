@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { FocusEvent, KeyboardEvent, MouseEvent } from "react";
 import { resolveNavHref } from "@/lib/nav-links";
+import type { ServiceLink } from "@/lib/premade-services";
 
 // The full desktop menu is shown above 1200px (see globals.css).
 const HOVER_QUERY = "(min-width: 1201px) and (hover: hover)";
@@ -16,8 +17,10 @@ function canHover() {
 
 export default function MobileNavigation({
   showBeforeAfter,
+  addedServices = [],
 }: {
   showBeforeAfter: boolean;
+  addedServices?: ServiceLink[];
 }) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
@@ -129,6 +132,11 @@ export default function MobileNavigation({
             <Link href="/services/residential-deep-cleaning" onClick={closeMenu}>Residential Deep Cleaning</Link>
             <Link href="/services/post-construction-cleaning" onClick={closeMenu}>Post-Construction Cleaning</Link>
             <Link href="/services/car-detailing" onClick={closeMenu}>Car Detailing</Link>
+            {addedServices.map((service) => (
+              <Link key={service.slug} href={`/services/${service.slug}`} onClick={closeMenu}>
+                {service.title}
+              </Link>
+            ))}
           </div>
         </details>
         {showBeforeAfter && <Link href="/#before-after" onClick={closeMenu}>Before &amp; after</Link>}
