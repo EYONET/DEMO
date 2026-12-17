@@ -579,6 +579,33 @@ export async function saveServiceArea(
   return { success: true, message: "Service area saved." };
 }
 
+export async function deleteServiceArea(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const id = value(formData, "id");
+  if (!z.uuid().safeParse(id).success) return { message: "Choose a valid service area to delete." };
+
+  const { supabase } = await requireContentStaff();
+  const { data: deleted, error } = await supabase
+    .from("service_areas")
+    .delete()
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
+  if (error) {
+    console.error("Unable to delete a service area.", { code: error.code });
+    return { message: "Unable to delete this service area. Nothing was changed." };
+  }
+  if (!deleted) {
+    return { message: "The service area was not deleted. It may already be gone, or you may not have permission." };
+  }
+
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/content");
+  return { success: true, message: "Service area deleted." };
+}
+
 export async function saveFaqNode(
   _previous: ContentActionState,
   formData: FormData,

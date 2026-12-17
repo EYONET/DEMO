@@ -30,6 +30,7 @@ import {
   deleteFaqOption,
   deleteHomepageBeforeAfterPair,
   deleteHomepageGalleryImage,
+  deleteServiceArea,
   restoreDefaultHomepageAboutImage,
   restoreDefaultHomepageHeroImage,
   saveCarDetailingLevels,
@@ -1635,7 +1636,9 @@ function ServicePageAreaEditor({ settings }: { settings: ServicePageAreaSettings
 
 function AreaEditor({ area }: { area: AreaRow | null }) {
   const [state, action, pending] = useActionState(saveServiceArea, emptyState);
+  const [deleteState, deleteAction, deletePending] = useActionState(deleteServiceArea, emptyState);
   return (
+    <>
     <form
       className="cms-form cms-area-form"
       action={area ? undefined : action}
@@ -1652,6 +1655,16 @@ function AreaEditor({ area }: { area: AreaRow | null }) {
       <Result state={state} />
       <button className="button button-small button-outline" disabled={pending}>{pending ? "Saving…" : area ? "Save area" : "Add area"}</button>
     </form>
+    {area && (
+      <form action={deleteAction} onSubmit={(event) => {
+        if (!window.confirm(`Delete the service area "${area.city}, ${area.state}" permanently? To keep it but hide it from the website, untick "Publish this service area" instead.`)) event.preventDefault();
+      }}>
+        <input type="hidden" name="id" value={area.id} />
+        <button className="cms-delete-button" type="submit" disabled={deletePending}>{deletePending ? "Deleting…" : "Delete area"}</button>
+        <Result state={deleteState} tone="delete" />
+      </form>
+    )}
+    </>
   );
 }
 
