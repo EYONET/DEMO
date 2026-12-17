@@ -210,7 +210,7 @@ export function buildDefaultFaqTree(contact: FaqContact): DefaultFaqTree {
       ),
     },
     [ID.DONE]: {
-      bubbles: ["Final pricing in US dollars (USD) is confirmed upfront by our team, based on size/vehicle, condition, and add-ons before work begins."],
+      bubbles: ["Final pricing in USD is confirmed upfront by our team, based on size/vehicle, condition, and add-ons before work begins."],
       buttons: [go("Confirm & Continue", ID.CONFIRM), TEAM, bM],
     },
     [ID.CONFIRM]: {
@@ -241,7 +241,7 @@ export function buildDefaultFaqTree(contact: FaqContact): DefaultFaqTree {
       ],
     },
     "03A_COST": {
-      bubbles: ["Rates are quoted in US dollars (USD) and depend on service type, space size or vehicle type, condition, and frequency. Our team confirms current prices—tap Speak with Our Team for a quote."],
+      bubbles: ["Rates are quoted in USD and depend on service type, space size or vehicle type, condition, and frequency. Our team confirms current prices—tap Speak with Our Team for a quote."],
       buttons: [TEAM, Q, bP, bM],
     },
     "03B_WHY_DEEP": {
@@ -249,7 +249,7 @@ export function buildDefaultFaqTree(contact: FaqContact): DefaultFaqTree {
       buttons: [CMP, bP, bM],
     },
     "03C_CALC": {
-      bubbles: ["Pricing depends on the job type and space layout or vehicle size. Our team confirms the exact quote in US dollars (USD) before work begins."],
+      bubbles: ["Pricing depends on the job type and space layout or vehicle size. Our team confirms the exact quote in USD before work begins."],
       buttons: [TEAM, Q, bP, bM],
     },
     "03D_PAY": {
