@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import FeaturableReviews from "@/components/featurable-reviews";
+import HomePricingNote from "@/components/home-pricing-note";
 import InquiryForm from "@/components/inquiry-form";
 import InquiryNoticeText from "@/components/inquiry-notice-text";
 import ServiceCarousel from "@/components/service-carousel";
@@ -372,6 +373,8 @@ export default async function Home() {
           eyebrowPrefix={`${String(processSectionNumber + 1).padStart(2, "0")} / `}
           buttonHref="#quote"
         />
+
+        <HomePricingNote />
 
         <section className="crown-section crown-quote-section" id="quote">
           <div className="crown-container crown-quote-grid">
