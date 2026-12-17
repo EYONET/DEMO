@@ -80,7 +80,7 @@ export default async function Home() {
               {headlineLead}
               {headlineEmphasis && <> <span>{headlineEmphasis}</span></>}
             </h1>
-            <p>{homeCopy.introduction}</p>
+            <p style={{ whiteSpace: "pre-line" }}>{homeCopy.introduction}</p>
             <div className="crown-actions">
               <Link className="crown-button crown-button-primary" href="#quote">
                 Request an estimate <span aria-hidden="true">↗</span>

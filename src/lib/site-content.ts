@@ -425,7 +425,7 @@ const defaultHomeCopy: PublicHomeCopy = {
   eyebrow: "Serving Denver and the Metro Area",
   headline: "The right clean for your space.",
   introduction:
-    "Explore Commercial Cleaning, Carpet Cleaning, Upholstery Cleaning, Move-in / Move-out Cleaning, Residential Deep Cleaning, Post-Construction Cleaning, and Car Detailing. Share your request with the team to discuss service details.",
+    "Explore our full range of professional cleaning solutions:\n\n1. Commercial Cleaning\n2. Residential Deep Cleaning\n3. Move-in / Move-out Cleaning\n4. Post-Construction Cleaning\n5. Carpet Cleaning\n6. Upholstery Cleaning\n7. Car Detailing\n\nReady to get started? Send us your request, and our team will be glad to discuss the details of your service.",
   galleryEnabled: false,
   beforeAfterEnabled: false,
 };
@@ -580,7 +580,8 @@ export async function getPublicHomeCopy(): Promise<PublicHomeCopy> {
         ? defaultHomeCopy.headline
         : headline ?? defaultHomeCopy.headline,
     introduction:
-      introduction === legacyDemoHomeCopy.introduction
+      introduction === legacyDemoHomeCopy.introduction ||
+      introduction === "Explore Commercial Cleaning, Carpet Cleaning, Upholstery Cleaning, Move-in / Move-out Cleaning, Residential Deep Cleaning, Post-Construction Cleaning, and Car Detailing. Share your request with the team to discuss service details."
         ? defaultHomeCopy.introduction
         : introduction ?? defaultHomeCopy.introduction,
     galleryEnabled: galleryEnabled && (galleryResult.count ?? 0) > 0,
