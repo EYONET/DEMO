@@ -3,13 +3,14 @@
  * visitor is on.
  *
  * - Homepage and other pages: the section on the homepage.
- * - Service pages (/services/...): "About" opens the full About page, "Areas
- *   we serve" and "Contacts" scroll to the same section of that page, and
+ * - Service pages (/services/...): "About" opens the full About page, "How it
+ *   works", "Areas we serve" and "Contacts" scroll to the same section of that
+ *   page, "Request an estimate" scrolls to that page's own estimate form, and
  *   "Customer feedback" opens the full feedback page.
  * - The About page (/about): same as a service page, using its own sections.
  */
 
-export type NavLinkKey = "about" | "areas" | "contact" | "feedback";
+export type NavLinkKey = "about" | "areas" | "contact" | "feedback" | "howitworks" | "estimate";
 
 const ABOUT_PAGE = "/about";
 const FEEDBACK_PAGE = "/customer-feedback";
@@ -42,6 +43,10 @@ export function resolveNavHref(
       if (kind === "about") return "#about-contact-bottom";
       if (kind === "contact") return CONTACT_PAGE;
       return "/#contact";
+    case "estimate":
+      return kind === "service" ? "#estimate" : "/#quote";
+    case "howitworks":
+      return kind === "service" ? "#how-it-works" : "/#protocol";
     case "feedback":
       return kind === "service" || kind === "about" || kind === "feedback"
         ? FEEDBACK_PAGE

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import BrandMark from "@/components/brand-mark";
 import MobileNavigation from "@/components/mobile-navigation";
+import PageAwareLink from "@/components/page-aware-link";
 import { getAddedServiceLinks } from "@/lib/added-services";
 import { getPublicHomeCopy } from "@/lib/site-content";
 
@@ -15,7 +16,7 @@ export default async function SiteHeader() {
       <div className="crown-ticker">
         <div className="container crown-ticker-inner">
           <span>Professional cleaning for your commercial and residential space</span>
-          <Link href="/#quote">Request an estimate <span aria-hidden="true">↗</span></Link>
+          <PageAwareLink to="estimate">Request an estimate <span aria-hidden="true">↗</span></PageAwareLink>
         </div>
       </div>
       <header className="site-header crown-header">

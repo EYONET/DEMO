@@ -145,7 +145,7 @@ export default function MobileNavigation({
         <Link href={resolveNavHref("areas", pathname)} onClick={closeMenu}>Areas We Serve</Link>
         <Link href={resolveNavHref("feedback", pathname)} onClick={closeMenu}>Customer Feedback</Link>
         <Link href={resolveNavHref("contact", pathname)} onClick={closeMenu}>Contacts</Link>
-        <Link className="button button-small button-dark nav-cta" href="/#quote" onClick={closeMenu}>
+        <Link className="button button-small button-dark nav-cta" href={resolveNavHref("estimate", pathname)} onClick={closeMenu}>
           Get a quote <span aria-hidden="true">↗</span>
         </Link>
       </nav>
