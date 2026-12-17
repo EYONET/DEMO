@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import SignOutButton from "@/app/admin/sign-out-button";
 import type { StaffRole } from "@/lib/staff-auth";
+import AdminNavProgress from "./admin-nav-progress";
 import { CmsToastProvider, ToastOnMount, type ToastTone } from "./cms-feedback";
 import { signOutStaff } from "./actions";
 
@@ -200,6 +201,7 @@ export default function AdminShell({
     <CmsToastProvider>
       {toast && <ToastOnMount message={toast.message} tone={toast.tone} />}
       <div className="admin-shell">
+        <AdminNavProgress />
         {drawerOpen && (
           <button
             className="admin-drawer-backdrop"
