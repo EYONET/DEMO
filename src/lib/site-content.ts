@@ -33,6 +33,8 @@ import {
   parseLightDeepPageSettings,
 } from "@/lib/light-deep-page";
 import type { LightDeepPageSettings } from "@/lib/light-deep-page";
+import { FAQ_TEXT_KEY, defaultFaqTextSettings, parseFaqTextSettings } from "@/lib/faq-text";
+import type { FaqTextSettings } from "@/lib/faq-text";
 import {
   CAR_DETAILING_CHECKLIST_KEY,
   defaultCarDetailingChecklistSettings,
@@ -806,5 +808,29 @@ export async function getPublicCarDetailingChecklist(): Promise<CarDetailingChec
       message: parseError instanceof Error ? parseError.message : "Invalid settings",
     });
     return defaultCarDetailingChecklistSettings;
+  }
+}
+
+export async function getPublicFaqText(): Promise<FaqTextSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", FAQ_TEXT_KEY)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to load the FAQ chatbot text.", { cause: error });
+  }
+  if (!data) return defaultFaqTextSettings;
+
+  try {
+    return parseFaqTextSettings(data.value);
+  } catch (parseError) {
+    // Never take the chatbot down because of bad stored content.
+    console.error("Stored FAQ chatbot text is invalid.", {
+      message: parseError instanceof Error ? parseError.message : "Invalid settings",
+    });
+    return defaultFaqTextSettings;
   }
 }

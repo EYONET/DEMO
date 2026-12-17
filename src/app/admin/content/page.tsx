@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AdminShell from "@/app/admin/admin-shell";
 import {
+  FaqTextForm,
   CarDetailingChecklistForm,
   ServiceAboutForm,
   CarDetailingPageForm,
@@ -34,6 +35,7 @@ import {
   ServicePageAreaForm,
 } from "@/app/admin/content/cms-forms";
 import {
+  getPublicFaqText,
   getPublicCarDetailingChecklist,
   getPublicServiceAbout,
   getPublicCarDetailingPage,
@@ -60,6 +62,8 @@ import {
 import apartmentImageOne from "../../../../img/a1.jpg";
 import apartmentImageTwo from "../../../../img/a2.jpg";
 import apartmentImageThree from "../../../../img/a3.jpg";
+import { buildDefaultFaqTree } from "@/lib/faq-default";
+import { applyFaqTextOverrides, listEditableFaqNodes } from "@/lib/faq-text";
 import { SERVICE_ABOUT_OPTIONS } from "@/lib/service-about";
 import { SERVICE_REQUEST_PAGE_OPTIONS } from "@/lib/service-request-page";
 import { DEFAULT_HOMEPAGE_ABOUT_IMAGE_URL } from "@/lib/homepage-about";
@@ -135,6 +139,7 @@ export default async function ContentManagementPage({
     carImage,
     serviceAbouts,
     carDetailingChecklist,
+    faqText,
   ] = await Promise.all([
     supabase
       .from("services")
@@ -177,9 +182,17 @@ export default async function ContentManagementPage({
     getPublicServiceRequestImage("car-detailing"),
     Promise.all(SERVICE_ABOUT_OPTIONS.map((option) => getPublicServiceAbout(option.slug))),
     getPublicCarDetailingChecklist(),
+    getPublicFaqText(),
   ]);
 
   if (serviceError) throw new Error("Unable to load editable services.", { cause: serviceError });
+
+  const faqEffectiveTree = applyFaqTextOverrides(
+    buildDefaultFaqTree({ phone: null, email: null, businessHours: null }),
+    faqText,
+  );
+  const faqEditableNodes = listEditableFaqNodes(faqEffectiveTree);
+  const faqHasChanges = faqText.scopeNote !== "" || Object.keys(faqText.nodes).length > 0;
   if (areaError) throw new Error("Unable to load editable service areas.", { cause: areaError });
   if (faqNodeError) throw new Error("Unable to load FAQ questions.", { cause: faqNodeError });
   if (faqOptionError) throw new Error("Unable to load FAQ choices.", { cause: faqOptionError });
@@ -630,10 +643,24 @@ export default async function ContentManagementPage({
           </div>
         </section>
 
+        <section className="cms-section" id="faq-text">
+          <div className="cms-section-heading">
+            <div><span className="eyebrow">Chatbot</span><h2>FAQ chatbot text</h2></div>
+            <p>The wording of the approved FAQ chatbot that visitors see on every page: the chat messages and the button labels of each question. The question flow itself is fixed.</p>
+          </div>
+          <article className="cms-card">
+            <FaqTextForm
+              nodes={faqEditableNodes}
+              scopeNote={faqEffectiveTree.scopeNote}
+              hasChanges={faqHasChanges}
+            />
+          </article>
+        </section>
+
         <section className="cms-section" id="faq">
           <div className="cms-section-heading">
             <div><span className="eyebrow">Guided answers</span><h2>FAQ decision tree</h2></div>
-            <p>Predefined buttons only; no AI. Publish the root and all connected questions before they appear to visitors.</p>
+            <p>Advanced and optional. Predefined buttons only; no AI. If you publish a complete tree here, it replaces the approved chatbot that you edit in &quot;FAQ chatbot text&quot;. Leave this empty to keep using the approved chatbot.</p>
           </div>
           <article className="cms-card cms-narrow">
             <div className="cms-card-heading"><h3>Add a question</h3><span className="status-pill status-closed">draft by default</span></div>

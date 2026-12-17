@@ -1,18 +1,27 @@
 import Link from "next/link";
 import BrandMark from "@/components/brand-mark";
 import ContactStrip from "@/components/contact-strip";
+import FaqChat from "@/components/faq-chat";
 import PageAwareLink from "@/components/page-aware-link";
 import { getAddedServiceLinks } from "@/lib/added-services";
-import { getPublicContactDetails, getPublicHomeCopy } from "@/lib/site-content";
+import { getPublishedFaqTree } from "@/lib/faq";
+import {
+  getPublicContactDetails,
+  getPublicFaqText,
+  getPublicHomeCopy,
+} from "@/lib/site-content";
 
 export default async function SiteFooter() {
-  const [homeCopy, contact, addedServices] = await Promise.all([
+  const [homeCopy, contact, addedServices, faqNodes, faqText] = await Promise.all([
     getPublicHomeCopy(),
     getPublicContactDetails(),
     getAddedServiceLinks(),
+    getPublishedFaqTree(),
+    getPublicFaqText(),
   ]);
 
   return (
+    <>
     <footer className="site-footer crown-footer">
       <div className="crown-container crown-footer-grid">
         <div className="crown-footer-brand">
@@ -63,5 +72,7 @@ export default async function SiteFooter() {
         <span>Estimate requests require team follow-up and are not confirmed appointments.</span>
       </div>
     </footer>
+    <FaqChat publishedNodes={faqNodes} contact={contact} textSettings={faqText} />
+    </>
   );
 }

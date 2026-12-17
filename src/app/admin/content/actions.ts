@@ -12,6 +12,8 @@ import {
 import { COMMERCIAL_PAGE_KEY, parseCommercialPageForm } from "@/lib/commercial-page";
 import { RESIDENTIAL_PAGE_KEY, parseResidentialPageForm } from "@/lib/residential-page";
 import { parseServiceAboutForm, serviceAboutKey } from "@/lib/service-about";
+import { buildDefaultFaqTree } from "@/lib/faq-default";
+import { FAQ_TEXT_KEY, parseFaqTextForm } from "@/lib/faq-text";
 import {
   MOVE_IN_MOVE_OUT_PAGE_KEY,
   parseMoveInMoveOutPageForm,
@@ -2245,4 +2247,50 @@ export async function saveCarDetailingChecklist(
   revalidatePath("/light-and-deep-cleaning");
   revalidatePath("/admin/content");
   return { success: true, message: "Car detailing checklist saved." };
+}
+
+// ---------------------------------------------------------------------------
+// Wording of the guided FAQ chatbot (the question tree itself stays in code).
+// ---------------------------------------------------------------------------
+
+export async function saveFaqText(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const { supabase, user } = await requireContentStaff();
+  const tree = buildDefaultFaqTree({ phone: null, email: null, businessHours: null });
+  const parsed = parseFaqTextForm(tree, (name) => value(formData, name));
+  if (!parsed.ok) return { message: parsed.message };
+
+  const { error } = await supabase.from("site_settings").upsert({
+    key: FAQ_TEXT_KEY,
+    value: parsed.data as unknown as Json,
+    is_public: true,
+    updated_by: user.id,
+  });
+  if (error) {
+    console.error("Unable to save the FAQ chatbot text.", { code: error.code });
+    return { message: "Unable to save the FAQ chatbot text. Please try again." };
+  }
+
+  revalidatePath("/", "layout");
+  return { success: true, message: "FAQ chatbot text saved." };
+}
+
+export async function restoreFaqText(
+  _previous: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  if (value(formData, "restore_default") !== "true") {
+    return { message: "Confirm restoring the original text and try again." };
+  }
+  const { supabase } = await requireContentStaff();
+  const { error } = await supabase.from("site_settings").delete().eq("key", FAQ_TEXT_KEY);
+  if (error) {
+    console.error("Unable to restore the FAQ chatbot text.", { code: error.code });
+    return { message: "Unable to restore the original text. Please try again." };
+  }
+
+  revalidatePath("/", "layout");
+  return { success: true, message: "The original FAQ chatbot text is back." };
 }

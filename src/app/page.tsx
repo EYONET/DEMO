@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import FaqChat from "@/components/faq-chat";
 import FeaturableReviews from "@/components/featurable-reviews";
 import InquiryForm from "@/components/inquiry-form";
 import ServiceCarousel from "@/components/service-carousel";
@@ -10,7 +9,6 @@ import ServiceAreaSection from "@/components/service-area-section";
 import ServiceHowItWorks from "@/components/service-how-it-works";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
-import { getPublishedFaqTree } from "@/lib/faq";
 import {
   getHomepageBeforeAfterPairs,
   getHomepageGalleryImages,
@@ -48,9 +46,8 @@ function splitHeadline(headline: string) {
 }
 
 export default async function Home() {
-  const [services, faqNodes, homeCopy, homeHero, homeAbout, contact, cleaningOptions, customerFeedback] = await Promise.all([
+  const [services, homeCopy, homeHero, homeAbout, contact, cleaningOptions, customerFeedback] = await Promise.all([
     getPublishedServices(),
-    getPublishedFaqTree(),
     getPublicHomeCopy(),
     getPublicHomeHero(),
     getPublicHomeAbout(),
@@ -428,7 +425,6 @@ export default async function Home() {
         </section>
       </main>
       <SiteFooter />
-      <FaqChat publishedNodes={faqNodes} contact={contact} />
     </div>
   );
 }

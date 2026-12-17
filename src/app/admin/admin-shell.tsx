@@ -122,7 +122,8 @@ const contentSectionGroups: SubnavGroup[] = [
       { href: `${C}satisfaction-guarantee`, label: "Satisfaction guarantee" },
       { href: `${C}contact`, label: "Contact details" },
       { href: `${C}service-areas`, label: "Service areas" },
-      { href: `${C}faq`, label: "FAQ decision tree" },
+      { href: `${C}faq-text`, label: "FAQ chatbot text" },
+      { href: `${C}faq`, label: "FAQ decision tree (advanced)" },
     ],
   },
 ];

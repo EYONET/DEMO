@@ -6,6 +6,8 @@ import {
   resolveFaqNode,
 } from "@/lib/faq-default";
 import type { FaqButton, FaqChoices, FaqContact } from "@/lib/faq-default";
+import { applyFaqTextOverrides } from "@/lib/faq-text";
+import type { FaqTextSettings } from "@/lib/faq-text";
 import type { PublicFaqNode } from "@/lib/faq";
 
 type FaqOption = {
@@ -33,16 +35,23 @@ const GUIDED_DELAY_MS = 700;
 export default function FaqChat({
   publishedNodes,
   contact,
+  textSettings,
 }: {
   publishedNodes: PublicFaqNode[] | null;
   contact: FaqContact;
+  textSettings?: FaqTextSettings;
 }) {
   const { phone, email, businessHours } = contact;
   // With no complete published tree in the CMS, use the default guided FAQ.
   const guidedTree = useMemo(
     () =>
-      publishedNodes ? null : buildDefaultFaqTree({ phone, email, businessHours }),
-    [publishedNodes, phone, email, businessHours],
+      publishedNodes
+        ? null
+        : applyFaqTextOverrides(
+            buildDefaultFaqTree({ phone, email, businessHours }),
+            textSettings ?? { scopeNote: "", nodes: {} },
+          ),
+    [publishedNodes, phone, email, businessHours, textSettings],
   );
   const [choices, setChoices] = useState<FaqChoices>({});
   const faqTree: Record<string, FaqNode> = publishedNodes

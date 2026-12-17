@@ -9,6 +9,8 @@ import {
   serviceCategoryOptions,
 } from "@/lib/service-categories";
 import {
+  restoreFaqText,
+  saveFaqText,
   saveCarDetailingChecklist,
   saveServiceAbout,
   saveCarDetailingPage,
@@ -57,6 +59,7 @@ import { ToastResult } from "@/app/admin/cms-feedback";
 import type { HomepageAboutSettings } from "@/lib/homepage-about";
 import type { AboutPageSection, AboutPageSectionKey } from "@/lib/about-page";
 import type { CarDetailingChecklistSettings } from "@/lib/car-detailing-checklist";
+import type { EditableFaqNode } from "@/lib/faq-text";
 import type { CarDetailingPageSettings } from "@/lib/car-detailing-page";
 import type { CommercialPageSettings } from "@/lib/commercial-page";
 import type { ResidentialPageSettings } from "@/lib/residential-page";
@@ -2469,5 +2472,103 @@ export function CarDetailingChecklistForm({
         {pending ? "Saving…" : "Save car detailing checklist"}
       </button>
     </form>
+  );
+}
+
+export function FaqTextForm({
+  nodes,
+  scopeNote,
+  hasChanges,
+}: {
+  nodes: EditableFaqNode[];
+  scopeNote: string;
+  hasChanges: boolean;
+}) {
+  const [state, action, pending] = useActionState(saveFaqText, emptyState);
+  const [resetState, resetAction, resetPending] = useActionState(restoreFaqText, emptyState);
+  const sections = nodes.reduce<Record<string, EditableFaqNode[]>>((groups, node) => {
+    (groups[node.section] ??= []).push(node);
+    return groups;
+  }, {});
+
+  return (
+    <div className="cms-editor">
+      <form className="cms-form" onSubmit={submitWithoutReset(action)}>
+        <p className="cms-help">
+          This changes the words of the approved chatbot. The question flow and
+          what each button opens stay as they are. Plain text only. Do not add
+          unapproved claims, prices, or HTML. Phone, email and hours come from
+          &quot;Contact details&quot;, and the quote-step choices (type of cleaning)
+          are fixed.
+        </p>
+        <label>
+          Pinned note at the top of the chat
+          <textarea name="scope_note" required rows={2} maxLength={300} defaultValue={scopeNote} />
+        </label>
+        {Object.entries(sections).map(([section, sectionNodes]) => (
+          <details className="cms-faq-section" key={section}>
+            <summary>
+              {section} <span className="optional">({sectionNodes.length})</span>
+            </summary>
+            {sectionNodes.map((node) => (
+              <fieldset className="cms-fieldset" key={node.id}>
+                <legend>{node.title}</legend>
+                <label>
+                  Chat messages <span className="optional">(one message per line)</span>
+                  <textarea
+                    name={`bubbles__${node.id}`}
+                    required
+                    rows={Math.min(8, node.bubbles.length + 2)}
+                    defaultValue={node.bubbles.join("\n")}
+                  />
+                </label>
+                {node.buttons.some((button) => button.editable) && (
+                  <>
+                    <p className="cms-help"><strong>Buttons</strong></p>
+                    {node.buttons
+                      .filter((button) => button.editable)
+                      .map((button) => (
+                        <label key={button.index}>
+                          <span className="sr-only">Button {button.index + 1}</span>
+                          <input
+                            name={`button__${node.id}__${button.index}`}
+                            required
+                            maxLength={60}
+                            defaultValue={button.label}
+                          />
+                        </label>
+                      ))}
+                  </>
+                )}
+              </fieldset>
+            ))}
+          </details>
+        ))}
+        <Result state={state} />
+        <button className="button button-dark" disabled={pending}>
+          {pending ? "Saving…" : "Save FAQ chatbot text"}
+        </button>
+      </form>
+      {hasChanges && (
+        <form
+          action={resetAction}
+          onSubmit={(event) => {
+            if (
+              !window.confirm(
+                "Restore the original approved chatbot text? Your changes to the wording will be removed.",
+              )
+            ) {
+              event.preventDefault();
+            }
+          }}
+        >
+          <input type="hidden" name="restore_default" value="true" />
+          <button className="cms-delete-button" disabled={resetPending}>
+            {resetPending ? "Restoring…" : "Restore the original text"}
+          </button>
+          <Result state={resetState} />
+        </form>
+      )}
+    </div>
   );
 }
