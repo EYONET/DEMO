@@ -1,3 +1,4 @@
+import InquiryNoticeText from "@/components/inquiry-notice-text";
 import { getHowItWorksSteps } from "@/lib/service-how-it-works";
 import { getPublicServiceHowItWorks } from "@/lib/site-content";
 
@@ -39,7 +40,7 @@ export default async function ServiceHowItWorks({
             <article key={item.key} tabIndex={0}>
               <span>{String(index + 1).padStart(2, "0")}</span>
               <h3>{item.title}</h3>
-              <p>{item.body}</p>
+              <p><InquiryNoticeText text={item.body} /></p>
               {index < steps.length - 1 && (
                 <span className="crown-process-arrow" aria-hidden="true">→</span>
               )}

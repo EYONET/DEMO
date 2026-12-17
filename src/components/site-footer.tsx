@@ -2,6 +2,7 @@ import Link from "next/link";
 import BrandMark from "@/components/brand-mark";
 import ContactStrip from "@/components/contact-strip";
 import FaqChat from "@/components/faq-chat";
+import HashLinkScroll from "@/components/hash-link-scroll";
 import PageAwareLink from "@/components/page-aware-link";
 import { getAddedServiceLinks } from "@/lib/added-services";
 import { getPublishedFaqTree } from "@/lib/faq";
@@ -72,6 +73,7 @@ export default async function SiteFooter() {
         <span>Estimate requests require team follow-up and are not confirmed appointments.</span>
       </div>
     </footer>
+    <HashLinkScroll />
     <FaqChat publishedNodes={faqNodes} contact={contact} textSettings={faqText} />
     </>
   );

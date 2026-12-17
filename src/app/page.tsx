@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import FeaturableReviews from "@/components/featurable-reviews";
 import InquiryForm from "@/components/inquiry-form";
+import InquiryNoticeText from "@/components/inquiry-notice-text";
 import ServiceCarousel from "@/components/service-carousel";
 import ServiceCard from "@/components/service-card";
 import SatisfactionGuarantee from "@/components/satisfaction-guarantee";
@@ -214,7 +215,7 @@ export default async function Home() {
                 {aboutHeadline.emphasis && <><br /><span>{aboutHeadline.emphasis}</span></>}
               </h2>
               {aboutParagraphs.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
+                <p key={index}><InquiryNoticeText text={paragraph} /></p>
               ))}
               <Link className="crown-text-link" href={ABOUT_PAGE_HREF}>
                 Learn more about us <span aria-hidden="true">↗</span>
@@ -382,7 +383,7 @@ export default async function Home() {
                 discuss your needs and confirm service availability.
               </p>
               <p className="crown-request-note">
-                An inquiry is not a confirmed appointment.
+                <InquiryNoticeText text="An inquiry is not a confirmed appointment." />
               </p>
               <dl className="crown-contact-details">
                 {contact.email && (

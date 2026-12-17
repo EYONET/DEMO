@@ -1,3 +1,4 @@
+import InquiryNoticeText from "@/components/inquiry-notice-text";
 import Image from "next/image";
 import { splitAboutParagraphs } from "@/lib/about-page";
 import type { AboutPageSection } from "@/lib/about-page";
@@ -62,7 +63,7 @@ export default function AboutStory({
             )}
           </Heading>
           {paragraphs.map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
+            <p key={index}><InquiryNoticeText text={paragraph} /></p>
           ))}
         </div>
       </div>
