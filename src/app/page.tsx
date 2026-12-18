@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import FeaturableReviews from "@/components/featurable-reviews";
 import HomePricingNote from "@/components/home-pricing-note";
+import LocalBusinessSchema from "@/components/local-business-schema";
 import InquiryForm from "@/components/inquiry-form";
 import InquiryNoticeText from "@/components/inquiry-notice-text";
 import ServiceCarousel from "@/components/service-carousel";
@@ -73,6 +74,11 @@ export default async function Home() {
 
   return (
     <div className="crown-site">
+      <LocalBusinessSchema
+        email={contact.email}
+        phone={contact.phone}
+        serviceNames={services.map((service) => service.title)}
+      />
       <SiteHeader />
       <main id="main">
         <section className="crown-hero">
