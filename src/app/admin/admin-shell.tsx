@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import SignOutButton from "@/app/admin/sign-out-button";
 import type { StaffRole } from "@/lib/staff-auth";
-import AdminNavProgress from "./admin-nav-progress";
 import { CmsToastProvider, ToastOnMount, type ToastTone } from "./cms-feedback";
 import { signOutStaff } from "./actions";
 
@@ -201,7 +200,6 @@ export default function AdminShell({
     <CmsToastProvider>
       {toast && <ToastOnMount message={toast.message} tone={toast.tone} />}
       <div className="admin-shell">
-        <AdminNavProgress />
         {drawerOpen && (
           <button
             className="admin-drawer-backdrop"
@@ -332,6 +330,9 @@ export default function AdminShell({
           <a className="admin-sidebar-public-link" href="/" target="_blank" rel="noreferrer">
             <span aria-hidden="true">↗</span> View public website
           </a>
+          <Link className="admin-sidebar-public-link" href="/admin/account" onClick={closeDrawer}>
+            <span aria-hidden="true">⚙</span> Change password
+          </Link>
           <div className="admin-sidebar-account">
             <span className="admin-account-avatar" aria-hidden="true">
               {(userEmail[0] ?? "C").toUpperCase()}
@@ -359,7 +360,7 @@ export default function AdminShell({
             <div className="admin-breadcrumb">
               <span>Staff workspace</span>
               <span aria-hidden="true">/</span>
-              <strong>{isContentPage ? "Site content" : pathname.includes("/inquiries/") ? "Inquiry details" : "Inquiries"}</strong>
+              <strong>{isContentPage ? "Site content" : pathname.includes("/inquiries/") ? "Inquiry details" : pathname.startsWith("/admin/account") ? "My account" : "Inquiries"}</strong>
             </div>
             <span className="admin-topbar-role">{role.replace("_", " ")}</span>
           </header>
