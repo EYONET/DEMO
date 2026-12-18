@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap');
-
 :root {
   color-scheme: light;
   --ink: #1e3028;
@@ -11,8 +9,8 @@
   --line: #e6e9e1;
   --orange: #efa96a;
   --white: #fff;
-  --heading: "Manrope", "Avenir Next", sans-serif;
-  --body: "DM Sans", "Avenir Next", sans-serif;
+  --heading: var(--font-manrope), "Manrope", "Avenir Next", sans-serif;
+  --body: var(--font-dm-sans), "DM Sans", "Avenir Next", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -288,8 +286,8 @@ h2 { margin: 13px 0 0; font-size: clamp(38px, 4.4vw, 54px); line-height: 1.16; f
   --cream: #fbfbfd;
   --line: #e5e5e7;
   --orange: #bfa15f;
-  --heading: "Playfair Display", Georgia, serif;
-  --body: "Inter", Arial, sans-serif;
+  --heading: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --body: var(--font-inter), "Inter", Arial, sans-serif;
   min-height: 100vh;
   overflow: clip;
   color: #111;
