@@ -12,7 +12,7 @@ export default function FeaturableReviews({
   featurableId,
 }: {
   featurableId: string;
-  /** Kept so existing pages still compile. The badge is part of the widget. */
+  /** Kept so existing pages still compile. The rating summary is part of the widget. */
   showBadge?: boolean;
 }) {
   return (
@@ -20,7 +20,7 @@ export default function FeaturableReviews({
       <div id={`featurable-${featurableId}`} data-featurable-async />
       <Script
         src="https://cdn.featurable.com/widget/v2/embed.js"
-        strategy="lazyOnload"
+        strategy="afterInteractive"
         charSet="UTF-8"
       />
     </div>
