@@ -757,13 +757,7 @@ export async function uploadServiceImage(
   const alt = value(formData, "image_alt").trim();
   const file = formData.get("image");
   if (!z.uuid().safeParse(serviceId).success) return { message: "Choose a valid service first." };
-  if (!(file instanceof File) || file.size === 0) return { message: "Choose an image file." };
-  if (file.size > MAX_IMAGE_BYTES) return { message: "Images must be 5 MB or smaller." };
   if (alt.length < 1 || alt.length > 300) return { message: "Add descriptive alt text (up to 300 characters)." };
-  const imageType = imageTypes[file.type as keyof typeof imageTypes];
-  if (!imageType) return { message: "Use a JPEG, PNG, WebP, or AVIF image." };
-  const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
-  if (!imageType.signature(bytes)) return { message: "The file contents do not match the selected image type." };
 
   const { supabase } = await requireContentStaff();
   const { data: existing, error: readError } = await supabase
@@ -773,6 +767,28 @@ export async function uploadServiceImage(
     .maybeSingle();
   if (readError) return { message: "Unable to verify the selected service." };
   if (!existing) return { message: "The selected service no longer exists." };
+
+  // No new file: when an image is already set, only the alt text changes.
+  if (!(file instanceof File) || file.size === 0) {
+    if (!existing.image_path) return { message: "Choose an image file." };
+    const { error: altError } = await supabase
+      .from("services")
+      .update({ image_alt: alt })
+      .eq("id", serviceId);
+    if (altError) {
+      console.error("Unable to save service image alt text.", { code: altError.code });
+      return { message: "The alt text could not be saved. Please try again." };
+    }
+    revalidatePath("/");
+    revalidatePath(`/services/${existing.slug}`);
+    return { success: true, message: "Alt text saved." };
+  }
+
+  if (file.size > MAX_IMAGE_BYTES) return { message: "Images must be 5 MB or smaller." };
+  const imageType = imageTypes[file.type as keyof typeof imageTypes];
+  if (!imageType) return { message: "Use a JPEG, PNG, WebP, or AVIF image." };
+  const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  if (!imageType.signature(bytes)) return { message: "The file contents do not match the selected image type." };
 
   const path = `services/${serviceId}/${randomUUID()}.${imageType.extension}`;
   const { error: uploadError } = await supabase.storage
@@ -914,9 +930,30 @@ export async function saveHomepageHeroImage(
     }
   }
 
-  const imageResult = await validateImageFile(formData, "image", true);
-  if (imageResult.error || !imageResult.image) {
-    return { message: imageResult.error ?? "Choose a hero image." };
+  const imageResult = await validateImageFile(formData, "image", false);
+  if (imageResult.error) return { message: imageResult.error };
+  if (!imageResult.image) {
+    // No new file: keep the current image (custom or stock) and save only the alt text and approval box.
+    if (!currentHero.imagePath && parsed.data.is_project_photo) {
+      return { message: "Upload your own photo before marking it as an approved Crown project photo." };
+    }
+    const { error: detailsError } = await supabase.from("site_settings").upsert({
+      key: "home_hero",
+      value: {
+        image_path: currentHero.imagePath,
+        image_alt: parsed.data.image_alt,
+        is_project_photo: parsed.data.is_project_photo,
+      },
+      is_public: true,
+      updated_by: user.id,
+    });
+    if (detailsError) {
+      console.error("Unable to save homepage hero image details.", { code: detailsError.code });
+      return { message: "The image details could not be saved. Please try again." };
+    }
+    revalidatePath("/", "layout");
+    revalidatePath("/admin/content");
+    return { success: true, message: "Hero image details saved." };
   }
 
   const upload = await uploadHomepageImage(supabase, "hero", imageResult.image);
@@ -1128,9 +1165,33 @@ export async function saveHomepageAboutImage(
   const current = await readCurrentHomepageAbout(supabase);
   if (current.error) return { message: current.error };
 
-  const imageResult = await validateImageFile(formData, "image", true);
-  if (imageResult.error || !imageResult.image) {
-    return { message: imageResult.error ?? "Choose an About section image." };
+  const imageResult = await validateImageFile(formData, "image", false);
+  if (imageResult.error) return { message: imageResult.error };
+  if (!imageResult.image) {
+    // No new file: keep the current image (custom or stock) and save only the alt text and approval box.
+    if (!current.about.imagePath && parsed.data.is_project_photo) {
+      return { message: "Upload your own photo before marking it as an approved Crown project photo." };
+    }
+    const { error: detailsError } = await supabase.from("site_settings").upsert({
+      key: "home_about",
+      value: {
+        eyebrow: current.about.eyebrow,
+        headline: current.about.headline,
+        body: current.about.body,
+        image_path: current.about.imagePath,
+        image_alt: parsed.data.image_alt,
+        is_project_photo: parsed.data.is_project_photo,
+      },
+      is_public: true,
+      updated_by: user.id,
+    });
+    if (detailsError) {
+      console.error("Unable to save homepage about image details.", { code: detailsError.code });
+      return { message: "The image details could not be saved. Please try again." };
+    }
+    revalidatePath("/");
+    revalidatePath("/admin/content");
+    return { success: true, message: "About Crown image details saved." };
   }
 
   const upload = await uploadHomepageImage(supabase, "about", imageResult.image);
@@ -1807,9 +1868,28 @@ async function saveAboutPageImage(
   const current = await readCurrentAboutPage(supabase);
   if (current.error) return { message: current.error };
 
-  const imageResult = await validateImageFile(formData, "image", true);
-  if (imageResult.error || !imageResult.image) {
-    return { message: imageResult.error ?? "Choose an image." };
+  const imageResult = await validateImageFile(formData, "image", false);
+  if (imageResult.error) return { message: imageResult.error };
+  if (!imageResult.image) {
+    // No new file: keep the current image (custom or stock) and save only the alt text and approval box.
+    if (!current.settings[section].imagePath && parsed.data.is_project_photo) {
+      return { message: "Upload your own photo before marking it as an approved Crown project photo." };
+    }
+    const keepSettings: AboutPageSettings = {
+      ...current.settings,
+      [section]: {
+        ...current.settings[section],
+        imageAlt: parsed.data.image_alt,
+        isProjectPhoto: parsed.data.is_project_photo,
+      },
+    };
+    const { error: detailsError } = await writeAboutPage(supabase, user.id, keepSettings);
+    if (detailsError) {
+      console.error("Unable to save the About page image details.", { code: detailsError.code });
+      return { message: "The image details could not be saved. Please try again." };
+    }
+    refreshAboutPage();
+    return { success: true, message: "About page image details saved." };
   }
 
   const upload = await uploadHomepageImage(supabase, "about-page", imageResult.image);
@@ -2033,9 +2113,25 @@ export async function saveServiceRequestImage(
   const current = await readCurrentServiceRequestImage(supabase, slug);
   if (current.error) return { message: current.error };
 
-  const imageResult = await validateImageFile(formData, "image", true);
-  if (imageResult.error || !imageResult.image) {
-    return { message: imageResult.error ?? "Choose an image." };
+  const imageResult = await validateImageFile(formData, "image", false);
+  if (imageResult.error) return { message: imageResult.error };
+  if (!imageResult.image) {
+    // No new file: keep the current image (custom or stock) and save only the alt text and approval box.
+    if (!current.settings.imagePath && parsed.data.is_project_photo) {
+      return { message: "Upload your own photo before marking it as an approved Crown project photo." };
+    }
+    const { error: detailsError } = await writeServiceRequestImage(supabase, user.id, slug, {
+      imagePath: current.settings.imagePath,
+      imageAlt: parsed.data.image_alt,
+      isProjectPhoto: parsed.data.is_project_photo,
+    });
+    if (detailsError) {
+      console.error("Unable to save the service page image details.", { code: detailsError.code });
+      return { message: "The image details could not be saved. Please try again." };
+    }
+    revalidatePath("/services/[slug]", "page");
+    revalidatePath("/admin/content");
+    return { success: true, message: "Page image details saved." };
   }
 
   const upload = await uploadHomepageImage(supabase, "service-pages", imageResult.image);

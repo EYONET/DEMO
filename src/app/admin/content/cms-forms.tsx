@@ -208,12 +208,12 @@ function ServiceImageForm({ service }: { service: ServiceRow }) {
     <form className="cms-form cms-image-form" action={action}>
       <input type="hidden" name="service_id" value={service.id} />
       <h4>Service image</h4>
-      {service.image_path && <p>Current image is set. Uploading a replacement removes the previous file.</p>}
-      <label>Image file<input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/avif" required /></label>
+      {service.image_path && <p>Current image is set. Uploading a replacement removes the previous file. Leave the file empty to change only the alt text.</p>}
+      <label>Image file<input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/avif" required={!service.image_path} /></label>
       <label>Descriptive alt text<input name="image_alt" required maxLength={300} defaultValue={service.image_alt ?? ""} /></label>
       <p className="cms-help">JPEG, PNG, WebP, or AVIF; maximum 5 MB. These files are publicly readable; upload only photos approved for public use and remove location metadata first.</p>
       <Result state={state} />
-      <button className="button button-small button-outline" disabled={pending}>{pending ? "Uploading…" : "Upload image"}</button>
+      <button className="button button-small button-outline" disabled={pending}>{pending ? "Saving…" : service.image_path ? "Save image" : "Upload image"}</button>
     </form>
   );
 }
@@ -469,7 +469,6 @@ function HomepageSingleImageForm({
             type="file"
             name="image"
             accept="image/jpeg,image/png,image/webp,image/avif"
-            required
           />
         </label>
         <label>
@@ -490,6 +489,7 @@ function HomepageSingleImageForm({
           Approved Crown project photo; permission to publish is confirmed
         </label>
         <p className="cms-help">
+          To change only the alt text, leave the file empty and save. 
           JPEG, PNG, WebP, or AVIF; maximum 5 MB. Without the approval box, the
           image is labeled as illustrative stock, not Crown project work. Upload
           only licensed or permission-approved images and remove location
